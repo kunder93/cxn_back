@@ -27,7 +27,8 @@ package es.org.cxn.backapp.config;
  */
 
 import static org.springframework.security.config.Customizer.withDefaults;
-
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.cors.CorsConfigurationSource;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -126,12 +127,16 @@ public class SecurityConfiguration {
      * @return A configured {@link UrlBasedCorsConfigurationSource} instance.
      */
     @Bean
-    public UrlBasedCorsConfigurationSource corsConfigurationSource() {
-        LOGGER.info("Configuring CORS");
+    public CorsConfigurationSource corsConfigurationSource(
+        @Value("${app.cors.allowed-origins:http://localhost:3000}") final List<String> allowedOrigins) {
+        LOGGER.info("Configuring CORS for origins: {}", allowedOrigins);
         final CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("*"));
-        configuration.setAllowedMethods(List.of("*"));
-        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setAllowedOrigins(allowedOrigins);
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With"));
+        configuration.setExposedHeaders(List.of("Authorization"));
+        configuration.setAllowCredentials(true);
+        configuration.setMaxAge(3600L);
 
         final UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
@@ -155,8 +160,8 @@ public class SecurityConfiguration {
                 .addFilterBefore(jwtRequestFilter(), UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/h2-console/**", AppURL.SIGN_UP_URL, AppURL.SIGN_IN_URL, "/swagger-ui/**",
-                                "/v3/api-docs/**", AppURL.CHESS_QUESTION_URL, AppURL.PARTICIPANTS_URL,
-                                "/api/activities", "/api/activities/*/image", "/api/address/**")
+                            "/v3/api-docs/**", AppURL.CHESS_QUESTION_URL, AppURL.PARTICIPANTS_URL,
+                            "/api/activities", "/api/activities/*/image", "/api/address/**")
                         .permitAll().requestMatchers(HttpMethod.GET, "/api/*/lichessAuth").permitAll()
                         .requestMatchers("/api/ott/my-generate-url").permitAll()
                         .requestMatchers("/api/ott/my-generate-url/password/reset").permitAll()
