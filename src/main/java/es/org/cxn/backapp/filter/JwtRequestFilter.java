@@ -34,6 +34,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.http.HttpMethod;
 
 import es.org.cxn.backapp.AppURL;
 import es.org.cxn.backapp.security.DefaultJwtUtils;
@@ -128,6 +129,10 @@ public class JwtRequestFilter extends OncePerRequestFilter {
             final FilterChain chain) throws ServletException, IOException {
 
         final String authorizationHeader = request.getHeader("Authorization");
+        if (HttpMethod.OPTIONS.matches(request.getMethod())) {
+            chain.doFilter(request, response);
+            return;
+        }
 
         if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
             final String jwt = authorizationHeader.substring(BEARER_PREFIX_LENGTH);
@@ -187,11 +192,14 @@ public class JwtRequestFilter extends OncePerRequestFilter {
      */
     @Override
     protected boolean shouldNotFilter(final HttpServletRequest request) {
+        if (HttpMethod.OPTIONS.matches(request.getMethod())) {
+            return true;
+        }
         final String requestURI = request.getRequestURI();
         final String httpMethod = request.getMethod();
 
         final boolean shouldSkip = isUnprotectedUri(requestURI) || isUnprotectedMethod(requestURI, httpMethod);
-        logger.debug("Skipping JWT filter: ");
+        logger.debug("Skipping JWT filter for " + httpMethod + " " + requestURI + ": " + shouldSkip);
         return shouldSkip;
     }
 
