@@ -140,7 +140,9 @@ class UserDetailsServiceIT {
                 "password123", // Password
                 "john.doe@example.com", // Email
                 addressDetails, // Address Details
-                UserType.SOCIO_NUMERO // Kind of Member
+                UserType.SOCIO_NUMERO, // Kind of Member
+                false, // Is dependent family member
+                null // Dependent sponsor full name
         );
 
         userService.add(userDto);
