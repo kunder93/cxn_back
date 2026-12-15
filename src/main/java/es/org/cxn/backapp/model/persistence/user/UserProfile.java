@@ -12,10 +12,10 @@ package es.org.cxn.backapp.model.persistence.user;
  * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
- *
+ * 
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- *
+ * 
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -36,7 +36,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 
 /**
- * Encapsulates basic user profile details.
+ * Encapsulates basic user profile details, including dependent family member
+ * metadata.
  */
 @Embeddable
 @Data
@@ -88,6 +89,19 @@ public class UserProfile implements Serializable {
      */
     @Column(name = "gender", nullable = false, unique = false)
     private String gender;
+
+    /**
+     * Indicates whether the user is a dependent family member.
+     */
+    @Column(name = "is_dependent_family_member", nullable = true, unique = false)
+    private Boolean isDependentFamilyMember;
+
+    /**
+     * Full name of the sponsor or responsible member when the user is a dependent
+     * family member.
+     */
+    @Column(name = "dependent_sponsor_full_name", nullable = true, unique = false)
+    private String dependentSponsorFullName;
 
     /**
      * Default constructor for UserProfile.

@@ -101,15 +101,16 @@ public class UserDataInitializer {
      * @param signUpRequestForm the sign-up request form containing user
      *                          information.
      * @param addressDetails    the address details for the user.
-     * @return a {@link UserRegistrationDetailsDto} containing user and address
-     *         details.
+     * @return a {@link UserRegistrationDetailsDto} containing user, address, and
+     *         dependent family member details.
      */
     private static UserRegistrationDetailsDto createUserDetails(final SignUpRequestForm signUpRequestForm,
             final AddressRegistrationDetailsDto addressDetails) {
         return new UserRegistrationDetailsDto(signUpRequestForm.dni(), signUpRequestForm.name(),
                 signUpRequestForm.firstSurname(), signUpRequestForm.secondSurname(), signUpRequestForm.birthDate(),
                 signUpRequestForm.gender(), signUpRequestForm.password(), signUpRequestForm.email(), addressDetails,
-                signUpRequestForm.kindMember());
+                signUpRequestForm.kindMember(), signUpRequestForm.isDependentFamilyMember(),
+                signUpRequestForm.dependentSponsorFullName());
     }
 
     /**
@@ -135,7 +136,9 @@ public class UserDataInitializer {
                     "Narón", // Ciudad
                     UserType.SOCIO_NUMERO, // Tipo de miembro
                     724, // Código numérico de país
-                    "A Coruña" // Subdivisión del país
+                    "A Coruña", // Subdivisión del país
+                    false, // Es socio familiar dependiente
+                    null // Nombre y apellidos del socio familiar
             );
             final var adminRole = UserRoleName.ROLE_ADMIN;
             final var initialUserRolesSet = new ArrayList<UserRoleName>();

@@ -221,10 +221,10 @@ public final class DefaultUserService implements UserService {
      */
     private static boolean validateKindMemberChange(final UserType userType, final UserEntity user) {
         return switch (userType) {
-        case SOCIO_NUMERO -> true;
-        case SOCIO_ASPIRANTE -> checkAgeUnder18(user);
-        case SOCIO_HONORARIO -> true;
-        case SOCIO_FAMILIAR -> true;
+            case SOCIO_NUMERO -> true;
+            case SOCIO_ASPIRANTE -> checkAgeUnder18(user);
+            case SOCIO_HONORARIO -> true;
+            case SOCIO_FAMILIAR -> true;
         };
     }
 
@@ -272,6 +272,8 @@ public final class DefaultUserService implements UserService {
             userProfile.setSecondSurname(userDetails.secondSurname());
             userProfile.setGender(userDetails.gender());
             userProfile.setBirthDate(userDetails.birthDate());
+            userProfile.setIsDependentFamilyMember(userDetails.isDependentFamilyMember());
+            userProfile.setDependentSponsorFullName(userDetails.dependentSponsorFullName());
             final var saveBuidler = PersistentUserEntity.builder().dni(dni).enabled(true)
                     .password(new BCryptPasswordEncoder().encode(userDetails.password())).profile(userProfile)
                     .email(email).kindMember(UserType.SOCIO_NUMERO); // Set kindMember directly
@@ -439,17 +441,17 @@ public final class DefaultUserService implements UserService {
         BigDecimal amountOfPayment = null;
 
         switch (kindMember) {
-        case SOCIO_ASPIRANTE:
-            amountOfPayment = BigDecimal.valueOf(SOCIO_ASPIRANTE_PAYMENT_AMOUNT);
-            break;
-        case SOCIO_NUMERO:
-            amountOfPayment = BigDecimal.valueOf(SOCIO_NUMERARIO_PAYMENT_AMOUNT);
-            break;
-        case SOCIO_FAMILIAR:
-            break;
-        case SOCIO_HONORARIO:
-            // No payments required for these types
-            return;
+            case SOCIO_ASPIRANTE:
+                amountOfPayment = BigDecimal.valueOf(SOCIO_ASPIRANTE_PAYMENT_AMOUNT);
+                break;
+            case SOCIO_NUMERO:
+                amountOfPayment = BigDecimal.valueOf(SOCIO_NUMERARIO_PAYMENT_AMOUNT);
+                break;
+            case SOCIO_FAMILIAR:
+                break;
+            case SOCIO_HONORARIO:
+                // No payments required for these types
+                return;
         }
 
         if (amountOfPayment != null) {
@@ -556,6 +558,8 @@ public final class DefaultUserService implements UserService {
         userProfile.setBirthDate(birthDate);
         final var gender = userForm.gender();
         userProfile.setGender(gender);
+        userProfile.setIsDependentFamilyMember(userForm.isDependentFamilyMember());
+        userProfile.setDependentSponsorFullName(userForm.dependentSponsorFullName());
         userEntity.setProfile(userProfile);
         return userRepository.save(asPersistentUserEntity(userEntity));
     }

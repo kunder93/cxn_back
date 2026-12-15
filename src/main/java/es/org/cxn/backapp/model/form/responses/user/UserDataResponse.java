@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.model.form.responses.user;
 
 /*-
@@ -56,33 +55,39 @@ import es.org.cxn.backapp.model.persistence.user.UserType;
  * also includes a nested {@link AddressResponse} record for the user's address.
  * </p>
  *
- * @param dni               The user's DNI (identification number).
- * @param name              The user's first name.
- * @param firstSurname      The user's first surname.
- * @param secondSurname     The user's second surname.
- * @param gender            The user's gender.
- * @param birthDate         The user's birth date.
- * @param email             The user's email address.
- * @param kindMember        The type of membership the user holds, represented
- *                          by {@link UserType}.
- * @param userAddress       The user's address, represented by
- *                          {@link AddressResponse}.
- * @param userRoles         The set of role names associated with the user,
- *                          represented by {@link UserRoleName}.
- * @param assignedTeamName  The team name assigned to this user. Can be null.
- * @param preferredTeamName The team name that user preferred.
- * @param federateState     The user federate state.
- * @param unsubscribeDate   Unsubscribe date when user initiate process. Date
- *                          with no time.
+ * @param dni                      The user's DNI (identification number).
+ * @param name                     The user's first name.
+ * @param firstSurname             The user's first surname.
+ * @param secondSurname            The user's second surname.
+ * @param gender                   The user's gender.
+ * @param birthDate                The user's birth date.
+ * @param email                    The user's email address.
+ * @param kindMember               The type of membership the user holds,
+ *                                 represented by {@link UserType}.
+ * @param userAddress              The user's address, represented by
+ *                                 {@link AddressResponse}.
+ * @param userRoles                The set of role names associated with the
+ *                                 user, represented by {@link UserRoleName}.
+ * @param assignedTeamName         The team name assigned to this user. Can be
+ *                                 null.
+ * @param preferredTeamName        The team name that user preferred.
+ * @param federateState            The user federate state.
+ * @param unsubscribeDate          Unsubscribe date when user initiate process.
+ *                                 Date with no time.
+ * @param isDependentFamilyMember  Indicates whether the user is registered as a
+ *                                 dependent family member.
+ * @param dependentSponsorFullName Full name of the sponsoring family member
+ *                                 when applicable. Can be null.
  *
  * @author Santiago Paz Perez
  */
 public record UserDataResponse(String dni, String name, String firstSurname, String secondSurname, String gender,
         LocalDate birthDate, String email, UserType kindMember, AddressResponse userAddress,
         Set<UserRoleName> userRoles, String assignedTeamName, String preferredTeamName, FederateState federateState,
-        String unsubscribeDate) {
+        String unsubscribeDate, boolean isDependentFamilyMember, String dependentSponsorFullName) {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
     /**
      * Constructs a {@code UserDataResponse} record from all parameters.
      * <p>
@@ -90,29 +95,35 @@ public record UserDataResponse(String dni, String name, String firstSurname, Str
      * provided values for each of the parameters.
      * </p>
      *
-     * @param dni               The user's DNI (identification number).
-     * @param name              The user's first name.
-     * @param firstSurname      The user's first surname.
-     * @param secondSurname     The user's second surname.
-     * @param gender            The user's gender.
-     * @param birthDate         The user's birth date.
-     * @param email             The user's email address.
-     * @param kindMember        The type of membership the user holds, represented
-     *                          by {@link UserType}.
-     * @param userAddress       The user's address, represented by
-     *                          {@link AddressResponse}.
-     * @param userRoles         The set of role names associated with the user,
-     *                          represented by {@link UserRoleName}.
-     * @param assignedTeamName  The team name assigned to this user. Can be null.
-     * @param preferredTeamName The team name that user preferred.
-     * @param federateState     The federate state.
-     * @param unsubscribeDate   Unsubscribe date when user initiate process. Date
-     *                          with no time.
+     * @param dni                      The user's DNI (identification number).
+     * @param name                     The user's first name.
+     * @param firstSurname             The user's first surname.
+     * @param secondSurname            The user's second surname.
+     * @param gender                   The user's gender.
+     * @param birthDate                The user's birth date.
+     * @param email                    The user's email address.
+     * @param kindMember               The type of membership the user holds,
+     *                                 represented by {@link UserType}.
+     * @param userAddress              The user's address, represented by
+     *                                 {@link AddressResponse}.
+     * @param userRoles                The set of role names associated with the
+     *                                 user, represented by {@link UserRoleName}.
+     * @param assignedTeamName         The team name assigned to this user. Can be
+     *                                 null.
+     * @param preferredTeamName        The team name that user preferred.
+     * @param federateState            The federate state.
+     * @param unsubscribeDate          Unsubscribe date when user initiate process.
+     *                                 Date with no time.
+     * @param isDependentFamilyMember  Indicates whether the user is registered as a
+     *                                 dependent family member.
+     * @param dependentSponsorFullName Full name of the sponsoring family member
+     *                                 when applicable. Can be null.
      */
     public UserDataResponse(final String dni, final String name, final String firstSurname, final String secondSurname,
             final String gender, final LocalDate birthDate, final String email, final UserType kindMember,
             final AddressResponse userAddress, final Set<UserRoleName> userRoles, final String assignedTeamName,
-            final String preferredTeamName, final FederateState federateState, String unsubscribeDate) {
+            final String preferredTeamName, final FederateState federateState, final String unsubscribeDate,
+            final boolean isDependentFamilyMember, final String dependentSponsorFullName) {
         this.dni = dni;
         this.name = name;
         this.firstSurname = firstSurname;
@@ -127,6 +138,8 @@ public record UserDataResponse(String dni, String name, String firstSurname, Str
         this.preferredTeamName = preferredTeamName;
         this.federateState = federateState;
         this.unsubscribeDate = unsubscribeDate;
+        this.isDependentFamilyMember = isDependentFamilyMember;
+        this.dependentSponsorFullName = dependentSponsorFullName;
     }
 
     /**
@@ -145,8 +158,11 @@ public record UserDataResponse(String dni, String name, String firstSurname, Str
                 user.getEmail(), user.getKindMember(), new AddressResponse(user.getAddress()), extractUserRoles(user),
                 Optional.ofNullable(user.getTeamAssigned()).map(TeamEntity::getName).orElse(null),
                 Optional.ofNullable(user.getTeamPreferred()).map(TeamEntity::getName).orElse(null),
-                user.getFederateState().getState(), Optional.ofNullable(user.getUnsubscribeDate())
-                        .map(dateTime -> dateTime.toLocalDate().format(DATE_FORMATTER)).orElse(null));
+                user.getFederateState().getState(),
+                Optional.ofNullable(user.getUnsubscribeDate())
+                        .map(dateTime -> dateTime.toLocalDate().format(DATE_FORMATTER)).orElse(null),
+                Boolean.TRUE.equals(user.getProfile().getIsDependentFamilyMember()),
+                user.getProfile().getDependentSponsorFullName());
     }
 
     /**

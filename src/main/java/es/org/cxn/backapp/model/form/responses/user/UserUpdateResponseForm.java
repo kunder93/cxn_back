@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.model.form.responses.user;
 
 /*-
@@ -38,19 +37,22 @@ import es.org.cxn.backapp.model.UserEntity;
  * <p>
  * The record is immutable and provides an automatic implementation of equals,
  * hashCode, and toString methods. The fields include the user's name, surnames,
- * birth date, and gender.
+ * birth date, gender, and dependent family member metadata.
  * </p>
  *
- * @param name          The user's first name.
- * @param firstSurname  The user's first surname.
- * @param secondSurname The user's second surname.
- * @param birthDate     The user's birth date.
- * @param gender        The user's gender.
+ * @param name                     The user's first name.
+ * @param firstSurname             The user's first surname.
+ * @param secondSurname            The user's second surname.
+ * @param birthDate                The user's birth date.
+ * @param gender                   The user's gender.
+ * @param isDependentFamilyMember  Whether the user is a dependent family
+ *                                 member.
+ * @param dependentSponsorFullName Full name of the sponsor/responsible member.
  *
  * @author Santiago Paz Perez
  */
 public record UserUpdateResponseForm(String name, String firstSurname, String secondSurname, LocalDate birthDate,
-        String gender) {
+        String gender, Boolean isDependentFamilyMember, String dependentSponsorFullName) {
 
     /**
      * Constructs a {@code UserUpdateResponseForm} from a {@link UserEntity}.
@@ -60,6 +62,8 @@ public record UserUpdateResponseForm(String name, String firstSurname, String se
      */
     public UserUpdateResponseForm(final UserEntity user) {
         this(user.getProfile().getName(), user.getProfile().getFirstSurname(), user.getProfile().getSecondSurname(),
-                user.getProfile().getBirthDate(), user.getProfile().getGender());
+                user.getProfile().getBirthDate(), user.getProfile().getGender(),
+                user.getProfile().getIsDependentFamilyMember(),
+                user.getProfile().getDependentSponsorFullName());
     }
 }

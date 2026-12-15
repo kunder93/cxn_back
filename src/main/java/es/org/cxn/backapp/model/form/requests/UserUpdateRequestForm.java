@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.model.form.requests;
 
 /*-
@@ -47,36 +46,48 @@ import java.time.LocalDate;
  * </p>
  *
  * <ul>
- *   <li>{@code name}: The user's name. Must not be empty.</li>
- *   <li>{@code firstSurname}: The user's first surname. Must not be
- *   empty.</li>
- *   <li>{@code secondSurname}: The user's second surname. Must not be
- *   empty.</li>
- *   <li>{@code birthDate}: The user's birth date. Must be a past date and not
- *   null.</li>
- *   <li>{@code gender}: The user's gender. Must not be empty.</li>
+ * <li>{@code name}: The user's name. Must not be empty.</li>
+ * <li>{@code firstSurname}: The user's first surname. Must not be
+ * empty.</li>
+ * <li>{@code secondSurname}: The user's second surname. Must not be
+ * empty.</li>
+ * <li>{@code birthDate}: The user's birth date. Must be a past date and not
+ * null.</li>
+ * <li>{@code gender}: The user's gender. Must not be empty.</li>
+ * <li>{@code isDependentFamilyMember}: Whether the user is a dependent family
+ * member.</li>
+ * <li>{@code dependentSponsorFullName}: Full name of the sponsor/responsible
+ * member when dependent.</li>
  * </ul>
  *
- * @param name         The name of the user. This field must not be empty.
- * @param firstSurname The first surname of the user. This field must not be
- * empty.
- * @param secondSurname The second surname of the user. This field must not be
- * empty.
- * @param birthDate    The birth date of the user. This field must be a past
- * date and not null.
- * @param gender       The gender of the user. This field must not be empty.
+ * @param name                     The name of the user. This field must not be
+ *                                 empty.
+ * @param firstSurname             The first surname of the user. This field
+ *                                 must not be
+ *                                 empty.
+ * @param secondSurname            The second surname of the user. This field
+ *                                 must not be
+ *                                 empty.
+ * @param birthDate                The birth date of the user. This field must
+ *                                 be a past
+ *                                 date and not null.
+ * @param gender                   The gender of the user. This field must not
+ *                                 be empty.
+ * @param isDependentFamilyMember  Whether the user is a dependent family
+ *                                 member.
+ * @param dependentSponsorFullName Full name of the sponsor/responsible member
+ *                                 when
+ *                                 dependent.
  *
  * @author Santiago Paz Perez
  */
 public record UserUpdateRequestForm(
-      @NotEmpty(message = "Name must not be empty")
-      String name, @NotEmpty(message = "First surname must not be empty")
-      String firstSurname,
-      @NotEmpty(message = "Second surname must not be empty")
-      String secondSurname, @NotNull(message = "Birth date must not be null")
-      @Past(message = "Birth date must be a past date")
-      LocalDate birthDate, @NotEmpty(message = "Gender must not be empty")
-      String gender
-) {
+            @NotEmpty(message = "Name must not be empty") String name,
+            @NotEmpty(message = "First surname must not be empty") String firstSurname,
+            @NotEmpty(message = "Second surname must not be empty") String secondSurname,
+            @NotNull(message = "Birth date must not be null") @Past(message = "Birth date must be a past date") LocalDate birthDate,
+            @NotEmpty(message = "Gender must not be empty") String gender,
+            Boolean isDependentFamilyMember,
+            String dependentSponsorFullName) {
 
 }

@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-dependent-family-member-columns-to-users
+      author: Santiago
+      changes:
+        - addColumn:
+            tableName: users
+            columns:
+              - column:
+                  name: is_dependent_family_member
+                  type: BOOLEAN
+                  constraints:
+                    nullable: true
+              - column:
+                  name: dependent_sponsor_full_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: true
