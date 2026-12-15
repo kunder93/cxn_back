@@ -129,13 +129,12 @@ class UserDataResponseTest {
         Set<UserRoleName> roles = EnumSet.of(UserRoleName.ROLE_ADMIN, UserRoleName.ROLE_PRESIDENTE);
         String assignedTeamName = "TeamChess";
         String preferredTeamName = "TeamChess";
-        boolean isDependentFamilyMember = true;
         String dependentSponsorFullName = "Sponsor Full Name";
 
         // Act
         UserDataResponse response = new UserDataResponse(USER_DNI, USER_NAME, USER_FIRST_SURNAME, USER_SECOND_SURNAME,
                 USER_GENDER, USER_BIRTH_DATE, USER_EMAIL, kindMember, address, roles, assignedTeamName,
-                preferredTeamName, FederateState.FEDERATE, null, isDependentFamilyMember, dependentSponsorFullName);
+                preferredTeamName, FederateState.FEDERATE, null, dependentSponsorFullName);
 
         // Assert
         assertEquals(USER_DNI, response.dni());
@@ -148,7 +147,6 @@ class UserDataResponseTest {
         assertEquals(kindMember, response.kindMember());
         assertEquals(address, response.userAddress());
         assertEquals(roles, response.userRoles());
-        assertEquals(isDependentFamilyMember, response.isDependentFamilyMember());
         assertEquals(dependentSponsorFullName, response.dependentSponsorFullName());
     }
 
@@ -216,7 +214,7 @@ class UserDataResponseTest {
         UserDataResponse response = new UserDataResponse(USER_DNI, USER_NAME, USER_FIRST_SURNAME, USER_SECOND_SURNAME,
                 USER_GENDER, USER_BIRTH_DATE, USER_EMAIL, UserType.SOCIO_NUMERO,
                 new AddressResponse("PostalCode", "Apartment", "Building", "Street", "City", "Country", "SubCountry"),
-                roles, assignedTeamName, preferredTeamName, FederateState.FEDERATE, null, false, null);
+                roles, assignedTeamName, preferredTeamName, FederateState.FEDERATE, null, null);
 
         // Act
         Set<UserRoleName> responseRoles = response.userRoles();

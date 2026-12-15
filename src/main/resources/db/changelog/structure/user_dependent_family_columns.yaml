@@ -16,3 +16,15 @@ databaseChangeLog:
                   type: VARCHAR(255)
                   constraints:
                     nullable: true
+  - changeSet:
+      id: drop-is-dependent-family-member-column-from-users
+      author: Santiago
+      preConditions:
+        - onFail: MARK_RAN
+        - columnExists:
+            tableName: users
+            columnName: is_dependent_family_member
+      changes:
+        - dropColumn:
+            tableName: users
+            columnName: is_dependent_family_member

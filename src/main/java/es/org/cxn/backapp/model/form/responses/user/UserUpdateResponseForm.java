@@ -52,7 +52,7 @@ import es.org.cxn.backapp.model.UserEntity;
  * @author Santiago Paz Perez
  */
 public record UserUpdateResponseForm(String name, String firstSurname, String secondSurname, LocalDate birthDate,
-        String gender, Boolean isDependentFamilyMember, String dependentSponsorFullName) {
+        String gender, String dependentSponsorFullName) {
 
     /**
      * Constructs a {@code UserUpdateResponseForm} from a {@link UserEntity}.
@@ -63,7 +63,6 @@ public record UserUpdateResponseForm(String name, String firstSurname, String se
     public UserUpdateResponseForm(final UserEntity user) {
         this(user.getProfile().getName(), user.getProfile().getFirstSurname(), user.getProfile().getSecondSurname(),
                 user.getProfile().getBirthDate(), user.getProfile().getGender(),
-                user.getProfile().getIsDependentFamilyMember(),
                 user.getProfile().getDependentSponsorFullName());
     }
 }

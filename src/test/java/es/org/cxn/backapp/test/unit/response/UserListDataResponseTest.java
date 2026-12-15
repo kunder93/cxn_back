@@ -143,9 +143,9 @@ class UserListDataResponseTest {
                 // Mock UserEntities with required parameters
                 UserProfile profile1 = new UserProfile(USER_NAME, USER_FIRST_SURNAME, USER_SECOND_SURNAME,
                                 USER_BIRTH_DATE,
-                                USER_EMAIL, false, null);
+                                USER_EMAIL, null);
                 UserProfile profile2 = new UserProfile(SEC_USER_NAME, SEC_USER_FIRST_SURNAME, SEC_USER_SECOND_SURNAME,
-                                SEC_USER_BIRTH_DATE, SEC_USER_EMAIL, false, null);
+                                SEC_USER_BIRTH_DATE, SEC_USER_EMAIL, null);
 
                 PersistentRoleEntity role = new PersistentRoleEntity(); // Mock role
 
@@ -181,7 +181,7 @@ class UserListDataResponseTest {
                 // Mock UserProfile with required parameters
                 UserProfile profile = new UserProfile(USER_NAME, USER_FIRST_SURNAME, USER_SECOND_SURNAME,
                                 USER_BIRTH_DATE,
-                                USER_EMAIL, false, null);
+                                USER_EMAIL, null);
 
                 // Mock PersistentRoleEntity (add necessary constructor arguments based on your
                 // entity structure)
@@ -235,7 +235,7 @@ class UserListDataResponseTest {
                                                 "SubCountry" // subCountryName
                                 ), // userAddress (mocked value)
                                 Set.of(UserRoleName.ROLE_SOCIO), // userRoles (mocked value)
-                                "TeamNameAssigned", "TeamNamePreferred", FederateState.FEDERATE, null, false, null);
+                                "TeamNameAssigned", "TeamNamePreferred", FederateState.FEDERATE, null, null);
 
                 List<UserDataResponse> users = List.of(user1);
                 UserListDataResponse response = new UserListDataResponse(users);
@@ -259,7 +259,7 @@ class UserListDataResponseTest {
                                                 "Other SubCountry" // subCountryName
                                 ), // userAddress (mocked value)
                                 Set.of(UserRoleName.ROLE_ADMIN), // userRoles (mocked value)
-                                "TeamNameAssigned", "TeamNamePreferred", FederateState.FEDERATE, null, true,
+                                "TeamNameAssigned", "TeamNamePreferred", FederateState.FEDERATE, null,
                                 "Sponsor Full Name"));
 
                 assertEquals(1, response.usersList().size()); // Ensure original list is unchanged

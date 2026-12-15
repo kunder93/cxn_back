@@ -207,6 +207,7 @@ class UserServiceTest {
         @BeforeEach
         void setUp() {
                 MockitoAnnotations.openMocks(this);
+                Mockito.lenient().when(passwordEncoder.encode(anyString())).thenReturn("encodedPassword");
                 final int yearOfBirth = 1991;
                 final int monthOfBirth = 5;
                 final int dayOfBirth = 5;
@@ -1320,10 +1321,6 @@ class UserServiceTest {
 
                 assertThat(result.getProfile().getGender()).as("Checking updated user's gender").isEqualTo(testGender);
 
-                assertThat(result.getProfile().getIsDependentFamilyMember())
-                                .as("Checking updated dependent family member flag")
-                                .isEqualTo(testIsDependentFamilyMember);
-
                 assertThat(result.getProfile().getDependentSponsorFullName())
                                 .as("Checking updated dependent sponsor full name")
                                 .isEqualTo(testDependentSponsorFullName);
@@ -1335,8 +1332,6 @@ class UserServiceTest {
                                                 && user.getProfile().getSecondSurname().equals(testSecondSurname)
                                                 && user.getProfile().getBirthDate().equals(testBirthDate)
                                                 && user.getProfile().getGender().equals(testGender)
-                                                && Objects.equals(user.getProfile().getIsDependentFamilyMember(),
-                                                                testIsDependentFamilyMember)
                                                 && Objects.equals(user.getProfile().getDependentSponsorFullName(),
                                                                 testDependentSponsorFullName),
                                 "User properties should match the updated values");

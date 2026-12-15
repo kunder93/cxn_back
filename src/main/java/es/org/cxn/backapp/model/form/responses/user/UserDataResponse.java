@@ -73,9 +73,7 @@ import es.org.cxn.backapp.model.persistence.user.UserType;
  * @param preferredTeamName        The team name that user preferred.
  * @param federateState            The user federate state.
  * @param unsubscribeDate          Unsubscribe date when user initiate process.
- *                                 Date with no time.
- * @param isDependentFamilyMember  Indicates whether the user is registered as a
- *                                 dependent family member.
+ * 
  * @param dependentSponsorFullName Full name of the sponsoring family member
  *                                 when applicable. Can be null.
  *
@@ -84,7 +82,7 @@ import es.org.cxn.backapp.model.persistence.user.UserType;
 public record UserDataResponse(String dni, String name, String firstSurname, String secondSurname, String gender,
         LocalDate birthDate, String email, UserType kindMember, AddressResponse userAddress,
         Set<UserRoleName> userRoles, String assignedTeamName, String preferredTeamName, FederateState federateState,
-        String unsubscribeDate, boolean isDependentFamilyMember, String dependentSponsorFullName) {
+        String unsubscribeDate, String dependentSponsorFullName) {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -114,8 +112,6 @@ public record UserDataResponse(String dni, String name, String firstSurname, Str
      * @param federateState            The federate state.
      * @param unsubscribeDate          Unsubscribe date when user initiate process.
      *                                 Date with no time.
-     * @param isDependentFamilyMember  Indicates whether the user is registered as a
-     *                                 dependent family member.
      * @param dependentSponsorFullName Full name of the sponsoring family member
      *                                 when applicable. Can be null.
      */
@@ -123,7 +119,7 @@ public record UserDataResponse(String dni, String name, String firstSurname, Str
             final String gender, final LocalDate birthDate, final String email, final UserType kindMember,
             final AddressResponse userAddress, final Set<UserRoleName> userRoles, final String assignedTeamName,
             final String preferredTeamName, final FederateState federateState, final String unsubscribeDate,
-            final boolean isDependentFamilyMember, final String dependentSponsorFullName) {
+            final String dependentSponsorFullName) {
         this.dni = dni;
         this.name = name;
         this.firstSurname = firstSurname;
@@ -138,7 +134,6 @@ public record UserDataResponse(String dni, String name, String firstSurname, Str
         this.preferredTeamName = preferredTeamName;
         this.federateState = federateState;
         this.unsubscribeDate = unsubscribeDate;
-        this.isDependentFamilyMember = isDependentFamilyMember;
         this.dependentSponsorFullName = dependentSponsorFullName;
     }
 
@@ -161,7 +156,6 @@ public record UserDataResponse(String dni, String name, String firstSurname, Str
                 user.getFederateState().getState(),
                 Optional.ofNullable(user.getUnsubscribeDate())
                         .map(dateTime -> dateTime.toLocalDate().format(DATE_FORMATTER)).orElse(null),
-                Boolean.TRUE.equals(user.getProfile().getIsDependentFamilyMember()),
                 user.getProfile().getDependentSponsorFullName());
     }
 

@@ -203,13 +203,34 @@ public final class DefaultUserService implements UserService {
 
     }
 
-    private static boolean checkAgeUnder18(final UserEntity user) {
-
-        final var birthDate = user.getProfile().getBirthDate();
+    private static boolean checkAgeUnder18(final LocalDate birthDate) {
+        if (birthDate == null) {
+            return false;
+        }
         final var today = LocalDate.now();
         final var age = Period.between(birthDate, today).getYears();
-        // Return if under 18.
         return age < AGE_LIMIT;
+    }
+
+    private static void validateCanBeFamiliar(final LocalDate birthDate) throws UserServiceException {
+        if (birthDate == null) {
+            throw new UserServiceException("Birth date is required for dependent family members.");
+        }
+    }
+
+    private static UserType resolveKindMember(
+            final Boolean isDependentFamilyMember,
+            final String dependentSponsorFullName,
+            final LocalDate birthDate) throws UserServiceException {
+        if (Boolean.TRUE.equals(isDependentFamilyMember)) {
+            if (dependentSponsorFullName == null || dependentSponsorFullName.isBlank()) {
+                throw new UserServiceException(
+                        "Dependent sponsor full name is required for dependent family members.");
+            }
+            validateCanBeFamiliar(birthDate);
+            return UserType.SOCIO_FAMILIAR;
+        }
+        return checkAgeUnder18(birthDate) ? UserType.SOCIO_ASPIRANTE : UserType.SOCIO_NUMERO;
     }
 
     /**
@@ -220,9 +241,10 @@ public final class DefaultUserService implements UserService {
      * @return true if can change false if not.
      */
     private static boolean validateKindMemberChange(final UserType userType, final UserEntity user) {
+        final LocalDate birthDate = user.getProfile().getBirthDate();
         return switch (userType) {
             case SOCIO_NUMERO -> true;
-            case SOCIO_ASPIRANTE -> checkAgeUnder18(user);
+            case SOCIO_ASPIRANTE -> checkAgeUnder18(birthDate);
             case SOCIO_HONORARIO -> true;
             case SOCIO_FAMILIAR -> true;
         };
@@ -252,9 +274,6 @@ public final class DefaultUserService implements UserService {
         return savedUser;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public UserEntity add(final UserRegistrationDetailsDto userDetails) throws UserServiceException {
         final var dni = userDetails.dni();
@@ -265,61 +284,72 @@ public final class DefaultUserService implements UserService {
         final var email = normalizeEmail(userDetails.email());
         if (userRepository.findByEmail(email).isPresent()) {
             throw new UserServiceException(USER_EMAIL_EXISTS_MESSAGE);
-        } else {
-            final UserProfile userProfile = new UserProfile();
-            userProfile.setName(userDetails.name());
-            userProfile.setFirstSurname(userDetails.firstSurname());
-            userProfile.setSecondSurname(userDetails.secondSurname());
-            userProfile.setGender(userDetails.gender());
-            userProfile.setBirthDate(userDetails.birthDate());
-            userProfile.setIsDependentFamilyMember(userDetails.isDependentFamilyMember());
-            userProfile.setDependentSponsorFullName(userDetails.dependentSponsorFullName());
-            final var saveBuidler = PersistentUserEntity.builder().dni(dni).enabled(true)
-                    .password(new BCryptPasswordEncoder().encode(userDetails.password())).profile(userProfile)
-                    .email(email).kindMember(UserType.SOCIO_NUMERO); // Set kindMember directly
-            // Build the instance
-            final var save = saveBuidler.build();
-            final var addressDetails = userDetails.addressDetails();
-            final var apartmentNumber = addressDetails.apartmentNumber();
-            final var building = addressDetails.building();
-            final var city = addressDetails.city();
-            final var postalCode = addressDetails.postalCode();
-            final var street = addressDetails.street();
-            final var countryNumericCode = addressDetails.countryNumericCode();
-
-            final var address = new PersistentAddressEntity();
-            address.setApartmentNumber(apartmentNumber);
-            address.setBuilding(building);
-            address.setCity(city);
-            address.setPostalCode(postalCode);
-            address.setStreet(street);
-            // FindById in country entity (Id = numericCode)
-            final var countryOptional = countryRepository.findById(countryNumericCode);
-            if (countryOptional.isEmpty()) {
-                throw new UserServiceException("Country with code: " + countryNumericCode + " not found.");
-            }
-            final var countryEntity = countryOptional.get();
-            address.setCountry(countryEntity);
-            final var countrySubdivisionName = addressDetails.countrySubdivisionName();
-            final var countryDivisionOptional = countrySubdivisionRepo.findByName(countrySubdivisionName);
-            if (countryDivisionOptional.isEmpty()) {
-                throw new UserServiceException(
-                        "Country subdivision with code: " + countrySubdivisionName + " not found.");
-            }
-            address.setCountrySubdivision(countryDivisionOptional.get());
-            address.setUser(save);
-            save.setAddress(address);
-            final PersistentFederateStateEntity federateState = new PersistentFederateStateEntity();
-            federateState.setUserDni(dni);
-            federateState.setState(FederateState.NO_FEDERATE);
-            federateState.setDniBackImageUrl("");
-            federateState.setDniFrontImageUrl("");
-            federateState.setAutomaticRenewal(false);
-            federateState.setDniLastUpdate(noVeridicDniDate);
-            save.setFederateState(federateState);
-
-            return userRepository.save(save);
         }
+        final boolean isDependent = Boolean.TRUE.equals(userDetails.isDependentFamilyMember());
+        final String sponsorFullName = isDependent ? userDetails.dependentSponsorFullName().trim() : null;
+        final UserType resolvedKindMember = resolveKindMember(
+                userDetails.isDependentFamilyMember(),
+                userDetails.dependentSponsorFullName(),
+                userDetails.birthDate());
+
+        final UserProfile userProfile = new UserProfile();
+        userProfile.setName(userDetails.name());
+        userProfile.setFirstSurname(userDetails.firstSurname());
+        userProfile.setSecondSurname(userDetails.secondSurname());
+        userProfile.setGender(userDetails.gender());
+        userProfile.setBirthDate(userDetails.birthDate());
+        userProfile.setDependentSponsorFullName(sponsorFullName);
+
+        final var saveBuidler = PersistentUserEntity.builder()
+                .dni(dni)
+                .enabled(true)
+                .password(passwordEncoder.encode(userDetails.password()))
+                .profile(userProfile)
+                .email(email)
+                .kindMember(resolvedKindMember);
+
+        final var save = saveBuidler.build();
+        final var addressDetails = userDetails.addressDetails();
+        final var apartmentNumber = addressDetails.apartmentNumber();
+        final var building = addressDetails.building();
+        final var city = addressDetails.city();
+        final var postalCode = addressDetails.postalCode();
+        final var street = addressDetails.street();
+        final var countryNumericCode = addressDetails.countryNumericCode();
+
+        final var address = new PersistentAddressEntity();
+        address.setApartmentNumber(apartmentNumber);
+        address.setBuilding(building);
+        address.setCity(city);
+        address.setPostalCode(postalCode);
+        address.setStreet(street);
+
+        final var countryOptional = countryRepository.findById(countryNumericCode);
+        if (countryOptional.isEmpty()) {
+            throw new UserServiceException("Country with code: " + countryNumericCode + " not found.");
+        }
+        address.setCountry(countryOptional.get());
+
+        final var countrySubdivisionName = addressDetails.countrySubdivisionName();
+        final var countryDivisionOptional = countrySubdivisionRepo.findByName(countrySubdivisionName);
+        if (countryDivisionOptional.isEmpty()) {
+            throw new UserServiceException(
+                    "Country subdivision with code: " + countrySubdivisionName + " not found.");
+        }
+        address.setCountrySubdivision(countryDivisionOptional.get());
+        address.setUser(save);
+        save.setAddress(address);
+
+        final PersistentFederateStateEntity federateState = new PersistentFederateStateEntity();
+        federateState.setUserDni(dni);
+        federateState.setState(FederateState.NO_FEDERATE);
+        federateState.setDniBackImageUrl("");
+        federateState.setDniFrontImageUrl("");
+        federateState.setAutomaticRenewal(false);
+        federateState.setDniLastUpdate(noVeridicDniDate);
+        save.setFederateState(federateState);
+
+        return userRepository.save(save);
     }
 
     /**
@@ -544,23 +574,26 @@ public final class DefaultUserService implements UserService {
     @Transactional
     @Override
     public UserEntity update(final UserServiceUpdateDto userForm, final String userEmail) throws UserServiceException {
-
         final var userEntity = findByEmail(userEmail);
 
         final UserProfile userProfile = new UserProfile();
-        final var name = userForm.name();
-        userProfile.setName(name);
-        final var firstSurname = userForm.firstSurname();
-        userProfile.setFirstSurname(firstSurname);
-        final var secondSurname = userForm.secondSurname();
-        userProfile.setSecondSurname(secondSurname);
-        final var birthDate = userForm.birthDate();
-        userProfile.setBirthDate(birthDate);
-        final var gender = userForm.gender();
-        userProfile.setGender(gender);
-        userProfile.setIsDependentFamilyMember(userForm.isDependentFamilyMember());
-        userProfile.setDependentSponsorFullName(userForm.dependentSponsorFullName());
+        userProfile.setName(userForm.name());
+        userProfile.setFirstSurname(userForm.firstSurname());
+        userProfile.setSecondSurname(userForm.secondSurname());
+        userProfile.setBirthDate(userForm.birthDate());
+        userProfile.setGender(userForm.gender());
+
+        final boolean isDependent = Boolean.TRUE.equals(userForm.isDependentFamilyMember());
+        final UserType resolvedKindMember = resolveKindMember(
+                userForm.isDependentFamilyMember(),
+                userForm.dependentSponsorFullName(),
+                userForm.birthDate());
+        final String sponsorFullName = isDependent ? userForm.dependentSponsorFullName().trim() : null;
+
+        userProfile.setDependentSponsorFullName(sponsorFullName);
         userEntity.setProfile(userProfile);
+        userEntity.setKindMember(resolvedKindMember);
+
         return userRepository.save(asPersistentUserEntity(userEntity));
     }
 

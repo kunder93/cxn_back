@@ -91,12 +91,6 @@ public class UserProfile implements Serializable {
     private String gender;
 
     /**
-     * Indicates whether the user is a dependent family member.
-     */
-    @Column(name = "is_dependent_family_member", nullable = true, unique = false)
-    private Boolean isDependentFamilyMember;
-
-    /**
      * Full name of the sponsor or responsible member when the user is a dependent
      * family member.
      */
