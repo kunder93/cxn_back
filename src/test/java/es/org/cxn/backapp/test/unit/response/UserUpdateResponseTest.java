@@ -93,13 +93,14 @@ class UserUpdateResponseTest {
 
     @Test
     void testConstructorWithNullValues() {
-        UserUpdateResponseForm responseForm = new UserUpdateResponseForm(null, null, null, null, null);
+        UserUpdateResponseForm responseForm = new UserUpdateResponseForm(null, null, null, null, null, null);
 
         assertEquals(null, responseForm.name());
         assertEquals(null, responseForm.firstSurname());
         assertEquals(null, responseForm.secondSurname());
         assertEquals(null, responseForm.birthDate());
         assertEquals(null, responseForm.gender());
+        assertEquals(null, responseForm.dependentSponsorFullName());
     }
 
     @Test
@@ -134,13 +135,16 @@ class UserUpdateResponseTest {
 
     @Test
     void testConstructorWithValidValues() {
+        final String dependentSponsorFullName = "Sponsor Full Name";
+
         UserUpdateResponseForm responseForm = new UserUpdateResponseForm(NAME_ALICE, SURNAME_BROWN, SURNAME_JOHNSON,
-                BIRTHDATE_1990, GENDER_MALE);
+                BIRTHDATE_1990, GENDER_MALE, dependentSponsorFullName);
 
         assertEquals(NAME_ALICE, responseForm.name());
         assertEquals(SURNAME_BROWN, responseForm.firstSurname());
         assertEquals(SURNAME_JOHNSON, responseForm.secondSurname());
         assertEquals(BIRTHDATE_1990, responseForm.birthDate());
         assertEquals(GENDER_MALE, responseForm.gender());
+        assertEquals(dependentSponsorFullName, responseForm.dependentSponsorFullName());
     }
 }

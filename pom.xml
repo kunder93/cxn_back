@@ -21,7 +21,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>3.4.5</version>
+		<version>3.5.16</version>
 		<relativePath />
 	</parent>
 
@@ -78,14 +78,14 @@
 	</distributionManagement>
 
 	<properties>
-		<java.version>23</java.version>
-		<maven.compiler.source>23</maven.compiler.source>
-		<maven.compiler.target>23</maven.compiler.target>
+		<java.version>25</java.version>
+		<maven.compiler.source>25</maven.compiler.source>
+		<maven.compiler.target>25</maven.compiler.target>
 		<!-- Spring Versions -->
 		<springdoc.openapi.starter.version>2.8.6</springdoc.openapi.starter.version>
 		<therapi.runtime.version>0.15.0</therapi.runtime.version>
 		<jjwt.version>0.12.6</jjwt.version>
-		<lombok.version>1.18.36</lombok.version>
+		<lombok.version>1.18.48</lombok.version>
 		<pmd.plugin.version>3.26.0</pmd.plugin.version>
 		<rewrite.maven.plugin.version>6.4.0</rewrite.maven.plugin.version>
 		<rewrite.logging.frameworks.version>3.0.0</rewrite.logging.frameworks.version>
@@ -97,7 +97,7 @@
 		<tika.core.version>3.1.0</tika.core.version>
 		<jetty.ee10.maven.plugin.version>12.0.16</jetty.ee10.maven.plugin.version>
 		<maven.dependency.plugin.version>3.8.1</maven.dependency.plugin.version>
-		<maven.jacoco.plugin.version>0.8.12</maven.jacoco.plugin.version>
+		<maven.jacoco.plugin.version>0.8.16</maven.jacoco.plugin.version>
 		<maven.javadoc.plugin.version>3.11.2</maven.javadoc.plugin.version>
 		<maven.site.plugin.version>3.21.0</maven.site.plugin.version>
 		<maven.surefire.plugin.version>3.5.3</maven.surefire.plugin.version>

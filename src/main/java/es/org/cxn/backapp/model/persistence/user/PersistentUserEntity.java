@@ -309,6 +309,7 @@ public class PersistentUserEntity implements UserEntity {
         return Objects.hash(dni, email);
     }
 
+
     /**
      * Remove role.
      */

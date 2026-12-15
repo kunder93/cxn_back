@@ -369,7 +369,9 @@ public class UserController {
         final var userName = SecurityContextHolder.getContext().getAuthentication().getName();
         final var userServiceUpdateForm = new UserServiceUpdateDto(userUpdateRequestForm.name(),
                 userUpdateRequestForm.firstSurname(), userUpdateRequestForm.secondSurname(),
-                userUpdateRequestForm.birthDate(), userUpdateRequestForm.gender());
+                userUpdateRequestForm.birthDate(), userUpdateRequestForm.gender(),
+                userUpdateRequestForm.isDependentFamilyMember(),
+                userUpdateRequestForm.dependentSponsorFullName());
         try {
             final var userUpdated = userService.update(userServiceUpdateForm, userName);
 

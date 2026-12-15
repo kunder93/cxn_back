@@ -162,15 +162,16 @@ public class AuthController {
      * @param signUpRequestForm the sign-up request form containing user
      *                          information.
      * @param addressDetails    the address details for the user.
-     * @return a {@link UserRegistrationDetailsDto} containing user and address
-     *         details.
+     * @return a {@link UserRegistrationDetailsDto} containing user, address, and
+     *         dependent family member details.
      */
     private static UserRegistrationDetailsDto createUserDetails(final SignUpRequestForm signUpRequestForm,
             final AddressRegistrationDetailsDto addressDetails) {
         return new UserRegistrationDetailsDto(signUpRequestForm.dni(), signUpRequestForm.name(),
                 signUpRequestForm.firstSurname(), signUpRequestForm.secondSurname(), signUpRequestForm.birthDate(),
                 signUpRequestForm.gender(), signUpRequestForm.password(), signUpRequestForm.email(), addressDetails,
-                signUpRequestForm.kindMember());
+                signUpRequestForm.kindMember(), signUpRequestForm.isDependentFamilyMember(),
+                signUpRequestForm.dependentSponsorFullName());
     }
 
     /**
@@ -185,8 +186,8 @@ public class AuthController {
      *                                 locked.
      */
     @PostMapping("/signinn")
-    public ResponseEntity<AuthenticationResponse> authenticateUser(final @Valid
-    @RequestBody AuthenticationRequest loginRequest) {
+    public ResponseEntity<AuthenticationResponse> authenticateUser(
+            final @Valid @RequestBody AuthenticationRequest loginRequest) {
         final var email = loginRequest.email();
         final var password = loginRequest.password();
         try {
@@ -216,8 +217,8 @@ public class AuthController {
      * @throws ResponseStatusException if there is a problem with user registration.
      */
     @PostMapping("/signup")
-    public ResponseEntity<SignUpResponseForm> registerUser(@Valid
-    @RequestBody final SignUpRequestForm signUpRequestForm) throws IOException {
+    public ResponseEntity<SignUpResponseForm> registerUser(
+            @Valid @RequestBody final SignUpRequestForm signUpRequestForm) throws IOException {
 
         final var defaultUserRole = UserRoleName.ROLE_CANDIDATO_SOCIO;
         final var initialUserRolesSet = new ArrayList<UserRoleName>();

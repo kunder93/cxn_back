@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.model;
 
 /*-
@@ -113,7 +112,7 @@ public interface UserEntity extends Serializable {
      *
      * <p>
      * The profile contains personal details such as the user's name, surname,
-     * birthdate, and gender.
+     * birthdate, gender, and dependent family member metadata.
      * </p>
      *
      * @return The {@link UserProfile} associated with the user.
@@ -232,7 +231,7 @@ public interface UserEntity extends Serializable {
      *
      * <p>
      * The profile should include personal details such as the user's name, surname,
-     * birthdate, and gender.
+     * birthdate, gender, and dependent family member metadata.
      * </p>
      *
      * @param value The new {@link UserProfile} to associate with the user.
