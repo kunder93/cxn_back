@@ -238,11 +238,11 @@ public class PersistentUserEntity implements UserEntity {
      * @param rolesEntity     a set of roles associated with the user. Can be null; defaults to an empty set.
      */
     @Builder
-    public PersistentUserEntity(final String dni, final UserProfile usrProfile, final String password,
+    public PersistentUserEntity(final String dni, final UserProfile profile, final String password,
             final String email, final UserType kindMember, final boolean enabled,
             final Set<PersistentRoleEntity> rolesEntity) {
         this.dni = dni;
-        this.profile = usrProfile;
+        this.profile = profile;
         this.password = password;
         this.email = email;
         this.kindMember = kindMember != null ? kindMember : UserType.SOCIO_NUMERO;

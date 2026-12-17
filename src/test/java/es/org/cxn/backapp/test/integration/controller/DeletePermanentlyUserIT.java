@@ -182,7 +182,7 @@ class DeletePermanentlyUserIT {
                                 UserListDataResponse.class);
                 final var beforeDeleteUserListDto = bedoreDeleteUsersResponseList.usersList();
                 Assertions.assertEquals(3, beforeDeleteUserListDto.size(),
-                                "List have 3 users (2 created plus one initialised with bd).");
+                                "List have 3 users).");
                 // Remain user is admin user.
                 Assertions.assertNotEquals(beforeDeleteUserListDto.getFirst(), beforeDeleteUserListDto.getLast(),
                                 "list first user is not the same las user.");

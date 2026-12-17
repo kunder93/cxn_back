@@ -92,7 +92,7 @@
 		<rewrite.migrate.java.version>3.0.0</rewrite.migrate.java.version>
 		<tidy.maven.plugin.version>1.5.1</tidy.maven.plugin.version>
 		<apache.rat.plugin.version>0.18</apache.rat.plugin.version>
-		<license-maven.plugin.version>2.5.0</license-maven.plugin.version>
+		<license-maven.plugin.version>2.10.1</license-maven.plugin.version>
 		<tika.core.version>3.1.0</tika.core.version>
 		<maven.dependency.plugin.version>3.11.0</maven.dependency.plugin.version>
 		<maven.jacoco.plugin.version>0.8.16</maven.jacoco.plugin.version>
@@ -583,53 +583,53 @@
 			</plugin>
 
 
-			<plugin>
-				<groupId>org.codehaus.mojo</groupId>
-				<artifactId>license-maven-plugin</artifactId>
-				<version>${license-maven.plugin.version}</version>
-				<configuration>
+<plugin>
+	<groupId>org.codehaus.mojo</groupId>
+	<artifactId>license-maven-plugin</artifactId>
+	<version>${license-maven.plugin.version}</version>
+	<configuration>
+		<excludedArtifacts>swagger-ui</excludedArtifacts>
+		<licenseName>mit</licenseName>
+		<licenseFile>${basedir}/LICENSE</licenseFile>
+		<outputDirectory>${project.build.directory}/generated-sources/licenses</outputDirectory>
+		<organizationName>Círculo Xadrez Narón</organizationName>
+		<projectName>CXN-back-app</projectName>
+		<includes>
+			<include>**/*.java</include>
+			<include>**/*.xml</include>
+			<include>**/*.sql</include>
+			<include>**/*.html</include>
+			<include>src/**/*.properties</include>
+		</includes>
+		<roots>
+			<root>${project.basedir}</root>
+		</roots>
+	</configuration>
+	<executions>
+		<execution>
+			<id>download-licenses</id>
+			<phase>generate-resources</phase>
+			<goals>
+				<goal>download-licenses</goal>
+			</goals>
+		</execution>
+		<execution>
+			<id>update-headers</id>
+			<phase>process-resources</phase>
+			<goals>
+				<goal>update-file-header</goal>
+			</goals>
+		</execution>
+		<execution>
+			<id>update-project-license</id>
+			<phase>process-resources</phase>
+			<goals>
+				<goal>update-project-license</goal>
+			</goals>
+		</execution>
+	</executions>
+</plugin>
 
-					<excludedArtifacts>swagger-ui</excludedArtifacts>
-					<!-- For avoid warnings <errorRemedy>ignore</errorRemedy> -->
-					<licenseName>mit</licenseName>
-					<licenseFile>${basedir}/LICENSE</licenseFile>
-					<!-- Specify the output directory for the generated license files -->
-					<outputDirectory>${project.build.directory}/generated-sources/licenses</outputDirectory>
-					<organizationName>Círculo Xadrez Narón</organizationName>
-					<projectName>CXN-back-app</projectName>
-					<includes>
-						<include>**/*.java</include>
-						<include>**/*.xml</include>
-						<include>**/*.sql</include>
-						<include>**/*.html</include>
-						<include>src/**/*.properties</include>
-						<include>${basedir}/pom.xml</include>
-					</includes>
-					<roots>
-						<root1>${project.basedir}</root1>
-					</roots>
-				</configuration>
-				<executions>
-					<execution>
-						<id>download-licenses</id>
-						<goals>
-							<goal>download-licenses</goal>
-						</goals>
-					</execution>
-					<execution>
-						<id>update-headers</id>
-						<phase>process-resources</phase>
-						<goals>
-							<goal>update-file-header</goal>
-						</goals>
-					</execution>
-					<execution>
-						<goals>
-							<goal>update-project-license</goal>
-						</goals>
-					</execution>
-				</executions>
-			</plugin>
 
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
