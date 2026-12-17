@@ -90,7 +90,7 @@
 		<rewrite.maven.plugin.version>6.4.0</rewrite.maven.plugin.version>
 		<rewrite.logging.frameworks.version>3.0.0</rewrite.logging.frameworks.version>
 		<rewrite.migrate.java.version>3.0.0</rewrite.migrate.java.version>
-		<tidy.maven.plugin.version>1.4.0</tidy.maven.plugin.version>
+		<tidy.maven.plugin.version>1.5.1</tidy.maven.plugin.version>
 		<apache.rat.plugin.version>0.18</apache.rat.plugin.version>
 		<license-maven.plugin.version>2.5.0</license-maven.plugin.version>
 		<tika.core.version>3.1.0</tika.core.version>
@@ -140,7 +140,8 @@
 			<groupId>com.fasterxml.jackson.datatype</groupId>
 			<artifactId>jackson-datatype-jsr310</artifactId>
 		</dependency>
-		<dependency><!-- Spring boot devtools -->
+		<dependency>
+			<!-- Spring boot devtools -->
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-devtools</artifactId>
 			<scope>runtime</scope>
@@ -268,7 +269,8 @@
 			<version>${jjwt.version}</version>
 			<scope>runtime</scope>
 		</dependency>
-		<dependency><!-- Hikari CP -->
+		<dependency>
+			<!-- Hikari CP -->
 			<groupId>com.zaxxer</groupId>
 			<artifactId>HikariCP</artifactId>
 		</dependency>
@@ -432,7 +434,8 @@
 			</exclusions>
 		</dependency>
 
-		<dependency><!-- Liquibase -->
+		<dependency>
+			<!-- Liquibase -->
 			<groupId>org.liquibase</groupId>
 			<artifactId>liquibase-core</artifactId>
 			<exclusions>
@@ -734,7 +737,8 @@
 					<release>${java.version}</release>
 				</configuration>
 			</plugin>
-			<plugin><!-- JaCoCo -->
+			<plugin>
+				<!-- JaCoCo -->
 				<!-- Generates coverage data from Surefire. -->
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
@@ -783,7 +787,8 @@
 	<!-- ********************************************** -->
 	<reporting>
 		<plugins>
-			<plugin><!-- Project Info -->
+			<plugin>
+				<!-- Project Info -->
 				<!-- Generates general information reports. -->
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-project-info-reports-plugin</artifactId>
@@ -815,24 +820,28 @@
 					</reportSet>
 				</reportSets>
 			</plugin>
-			<plugin><!-- Dependency -->
+			<plugin>
+				<!-- Dependency -->
 				<!-- Generates the dependencies analysis report. -->
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-dependency-plugin</artifactId>
 				<version>${maven.dependency.plugin.version}</version>
 			</plugin>
-			<plugin><!-- Surefire report -->
+			<plugin>
+				<!-- Surefire report -->
 				<!-- Generates the unit tests report. -->
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-report-plugin</artifactId>
 				<version>${maven.surefire.plugin.version}</version>
 			</plugin>
-			<plugin><!-- JaCoCo -->
+			<plugin>
+				<!-- JaCoCo -->
 				<!-- Generates coverage reports from Surefire. -->
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
 			</plugin>
-			<plugin><!-- PMD -->
+			<plugin>
+				<!-- PMD -->
 				<!-- Checks that the code complies with a series of code quality rules. -->
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-pmd-plugin</artifactId>
@@ -854,7 +863,8 @@
 					<failOnError>true</failOnError>
 				</configuration>
 			</plugin>
-			<plugin><!-- JXR -->
+			<plugin>
+				<!-- JXR -->
 				<!-- Generates references to the source files, used by other reports. -->
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-jxr-plugin</artifactId>
