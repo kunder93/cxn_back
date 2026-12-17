@@ -40,23 +40,22 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockitoAnnotations;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.google.gson.GsonBuilder;
-
 import es.org.cxn.backapp.controller.entity.member_resources.BookController;
 import es.org.cxn.backapp.model.form.requests.member_resources.AddBookRequestDto;
 import es.org.cxn.backapp.security.DefaultJwtUtils;
 import es.org.cxn.backapp.service.exceptions.BookServiceException;
 import es.org.cxn.backapp.service.impl.DefaultBookService;
-import es.org.cxn.backapp.test.utils.LocalDateAdapter;
+import es.org.cxn.backapp.test.utils.TestJsonUtils;
 
 /**
  * Unit tests for the {@link LibraryController} class.
@@ -112,6 +111,13 @@ class BookControllerTest {
     private DefaultBookService bookService;
 
     /**
+     * Mocked {@link UserDetailsService} required by security filters in the
+     * {@code @WebMvcTest} slice when service beans are not loaded.
+     */
+    @MockitoBean
+    private UserDetailsService userDetailsService;
+
+    /**
      * Mock of the {@link DefaultJwtUtils} used to simulate interactions with JWT
      * utilities.
      * <p>
@@ -150,10 +156,7 @@ class BookControllerTest {
         // Mock the libraryService to throw an exception when addBook is called
         doThrow(serviceException).when(bookService).add(any(AddBookRequestDto.class), any());
 
-        var gson = new GsonBuilder().setPrettyPrinting().registerTypeAdapter(LocalDate.class, new LocalDateAdapter())
-                .create();
-
-        var bookRequestJson = gson.toJson(bookRequest);
+        var bookRequestJson = TestJsonUtils.GSON.toJson(bookRequest);
 
         // Act and Assert
         mockMvc.perform(MockMvcRequestBuilders.post("/api/resources/book").contentType(MediaType.APPLICATION_JSON)

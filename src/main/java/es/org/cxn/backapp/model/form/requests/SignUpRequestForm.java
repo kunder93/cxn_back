@@ -129,6 +129,16 @@ public record SignUpRequestForm(
 
                 String dependentSponsorFullName) {
 
+        /**
+         * Validates that a dependent family member provides a non-blank sponsor full
+         * name.
+         *
+         * @return {@code true} if the request is not for a dependent family member or
+         *         if
+         *         {@code dependentSponsorFullName} is non-null and non-blank;
+         *         {@code false}
+         *         otherwise.
+         */
         @AssertTrue(message = "El nombre y apellidos del socio familiar son obligatorios cuando se solicita ser socio familiar.")
         public boolean hasValidDependentSponsor() {
                 return !Boolean.TRUE.equals(isDependentFamilyMember)

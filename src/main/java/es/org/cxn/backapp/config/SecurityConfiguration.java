@@ -27,33 +27,35 @@ package es.org.cxn.backapp.config;
  */
 
 import static org.springframework.security.config.Customizer.withDefaults;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.web.cors.CorsConfigurationSource;
+
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
-import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer.FrameOptionsConfig;
-import org.springframework.security.config.annotation.web.configurers.ott.OneTimeTokenLoginConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.DefaultSecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import es.org.cxn.backapp.AppURL;
+import es.org.cxn.backapp.filter.EnableUserRequestFilter;
 import es.org.cxn.backapp.filter.JwtRequestFilter;
 import es.org.cxn.backapp.security.DefaultJwtUtils;
 
@@ -80,129 +82,195 @@ import es.org.cxn.backapp.security.DefaultJwtUtils;
 @EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfiguration {
 
-    /**
-     * Logger for logging security-related messages.
-     */
-    private static final Logger LOGGER = LoggerFactory.getLogger(SecurityConfiguration.class);
+        /**
+         * Logger for logging security-related messages.
+         */
+        private static final Logger LOGGER = LoggerFactory.getLogger(SecurityConfiguration.class);
+        private final EnableUserRequestFilter enableUserRequestFilter;
+        /**
+         * Utility class for working with JWT tokens. Provides methods for token
+         * validation and user extraction.
+         */
+        private final DefaultJwtUtils jwtUtils;
 
-    /**
-     * Utility class for working with JWT tokens. Provides methods for token
-     * validation and user extraction.
-     */
-    private final DefaultJwtUtils jwtUtils;
+        /**
+         * Service to load user details based on the username from the authentication
+         * request.
+         */
+        private final UserDetailsService userDetailsService;
 
-    /**
-     * Service to load user details based on the username from the authentication
-     * request.
-     */
-    private final UserDetailsService userDetailsService;
+        /**
+         * Constructor for SecurityConfiguration.
+         *
+         * @param jwtUtils           Utility class for handling JWT tokens.
+         * @param userDetailsService Service for loading user details.
+         */
+        public SecurityConfiguration(
+                        final DefaultJwtUtils jwtUtils,
+                        final UserDetailsService userDetailsService,
+                        final EnableUserRequestFilter enableUserRequestFilter) {
 
-    /**
-     * Constructor for SecurityConfiguration.
-     *
-     * @param jwtUtils           Utility class for handling JWT tokens.
-     * @param userDetailsService Service for loading user details.
-     */
-    public SecurityConfiguration(final DefaultJwtUtils jwtUtils, final UserDetailsService userDetailsService) {
-        this.jwtUtils = jwtUtils;
-        this.userDetailsService = userDetailsService;
-    }
+                this.jwtUtils = jwtUtils;
+                this.userDetailsService = userDetailsService;
+                this.enableUserRequestFilter = enableUserRequestFilter;
+        }
 
-    /**
-     * Provides the authentication manager.
-     *
-     * @param authConfig The authentication configuration.
-     * @return The authentication manager instance.
-     * @throws Exception if an error occurs while retrieving the authentication
-     *                   manager.
-     */
-    @Bean
-    public AuthenticationManager authenticationManager(final AuthenticationConfiguration authConfig) throws Exception {
-        return authConfig.getAuthenticationManager();
-    }
+        /**
+         * Provides the authentication manager.
+         *
+         * @param authConfig The authentication configuration.
+         * @return The authentication manager instance.
+         * @throws Exception if an error occurs while retrieving the authentication
+         *                   manager.
+         */
+        @Bean
+        public AuthenticationManager authenticationManager(final AuthenticationConfiguration authConfig)
+                        throws Exception {
+                return authConfig.getAuthenticationManager();
+        }
 
-    /**
-     * Configures Cross-Origin Resource Sharing (CORS) settings.
-     *
-     * @return A configured {@link UrlBasedCorsConfigurationSource} instance.
-     */
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource(
-        @Value("${app.cors.allowed-origins:http://localhost:3000}") final List<String> allowedOrigins) {
-        LOGGER.info("Configuring CORS for origins: {}", allowedOrigins);
-        final CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(allowedOrigins);
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With"));
-        configuration.setExposedHeaders(List.of("Authorization"));
-        configuration.setAllowCredentials(true);
-        configuration.setMaxAge(3600L);
+        /**
+         * Configures Cross-Origin Resource Sharing (CORS) settings.
+         *
+         * @param allowedOrigins List of allowed origin URLs for CORS requests.
+         * @return A configured {@link UrlBasedCorsConfigurationSource} instance.
+         */
+        @Bean
+        public CorsConfigurationSource corsConfigurationSource(
+                        @Value("${app.cors.allowed-origins:http://localhost:3000}") final List<String> allowedOrigins) {
+                LOGGER.info("Configuring CORS for origins: {}", allowedOrigins);
+                final CorsConfiguration configuration = new CorsConfiguration();
+                configuration.setAllowedOrigins(allowedOrigins);
+                configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+                configuration
+                                .setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "Origin",
+                                                "X-Requested-With"));
+                configuration.setExposedHeaders(List.of("Authorization"));
+                configuration.setAllowCredentials(true);
+                configuration.setMaxAge(3600L);
 
-        final UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", configuration);
-        return source;
-    }
+                final UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+                source.registerCorsConfiguration("/**", configuration);
+                return source;
+        }
 
-    /**
-     * Configures the security filter chain, including JWT filters and access rules.
-     *
-     * @param http The {@link HttpSecurity} instance.
-     * @return The configured security filter chain.
-     * @throws Exception If an error occurs during configuration.
-     */
-    @Bean
-    public DefaultSecurityFilterChain filterChain(final HttpSecurity http) throws Exception {
-        LOGGER.info("Configuring Security Filter Chain");
+        /**
+         * Configures the security filter chain, including JWT filters and access rules.
+         *
+         * @param http The {@link HttpSecurity} instance.
+         * @return The configured security filter chain.
+         * @throws Exception If an error occurs during configuration.
+         */
+        @Bean
+        public DefaultSecurityFilterChain filterChain(final HttpSecurity http) throws Exception {
 
-        http.csrf(csrf -> csrf.disable())
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .cors(withDefaults()).headers(headers -> headers.frameOptions(FrameOptionsConfig::sameOrigin))
-                .addFilterBefore(jwtRequestFilter(), UsernamePasswordAuthenticationFilter.class)
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/h2-console/**", AppURL.SIGN_UP_URL, AppURL.SIGN_IN_URL, "/swagger-ui/**",
-                            "/v3/api-docs/**", AppURL.CHESS_QUESTION_URL, AppURL.PARTICIPANTS_URL,
-                            "/api/activities", "/api/activities/*/image", "/api/address/**")
-                        .permitAll().requestMatchers(HttpMethod.GET, "/api/*/lichessAuth").permitAll()
-                        .requestMatchers("/api/ott/my-generate-url").permitAll()
-                        .requestMatchers("/api/ott/my-generate-url/password/reset").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/lichessAuth").authenticated().anyRequest()
-                        .authenticated())
-                .oneTimeTokenLogin((OneTimeTokenLoginConfigurer<HttpSecurity> ott) -> {
-                    ott.tokenGeneratingUrl("/api/ott/my-generate-url");
-                    ott.showDefaultSubmitPage(false);
-                });
-        return http.build();
-    }
+                LOGGER.info("Configuring Security Filter Chain");
 
-    /**
-     * Creates a JWT authentication filter.
-     *
-     * @return An instance of {@link JwtRequestFilter}.
-     */
-    @Bean
-    public JwtRequestFilter jwtRequestFilter() {
-        return new JwtRequestFilter(jwtUtils, userDetailsService);
-    }
+                http.csrf(csrf -> csrf.disable())
+                                .sessionManagement(session -> session
+                                                .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                                .cors(withDefaults())
+                                .headers(headers -> headers
+                                                .frameOptions(frameOptions -> frameOptions.sameOrigin()))
 
-    /**
-     * Provides a password encoder bean using BCrypt.
-     *
-     * @return A {@link BCryptPasswordEncoder} instance.
-     */
-    @Bean
-    public BCryptPasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
+                                .addFilterBefore(
+                                                jwtRequestFilter(),
+                                                UsernamePasswordAuthenticationFilter.class)
 
-    /**
-     * Configures web security to ignore specific endpoints such as H2 Console and
-     * API documentation.
-     *
-     * @return A {@link WebSecurityCustomizer} instance.
-     */
-    @Bean
-    public WebSecurityCustomizer webSecurityCustomizer() {
-        return web -> web.ignoring().requestMatchers(new AntPathRequestMatcher("/h2-console/**"),
-                new AntPathRequestMatcher("/v3/api-docs/**"), new AntPathRequestMatcher("/swagger-ui/**"));
-    }
+                                .addFilterAfter(
+                                                enableUserRequestFilter,
+                                                JwtRequestFilter.class)
+
+                                .authorizeHttpRequests(auth -> auth
+                                                .requestMatchers(
+                                                                "/h2-console/**",
+                                                                AppURL.SIGN_UP_URL,
+                                                                AppURL.SIGN_IN_URL,
+                                                                "/swagger-ui/**",
+                                                                "/v3/api-docs/**",
+                                                                AppURL.CHESS_QUESTION_URL,
+                                                                AppURL.PARTICIPANTS_URL,
+                                                                "/api/activities",
+                                                                "/api/activities/*/image",
+                                                                "/api/address/**")
+                                                .permitAll()
+                                                .requestMatchers(HttpMethod.GET, "/api/*/lichessAuth")
+                                                .permitAll()
+                                                .requestMatchers("/api/ott/my-generate-url")
+                                                .permitAll()
+                                                .requestMatchers("/api/ott/my-generate-url/password/reset")
+                                                .permitAll()
+                                                .requestMatchers(HttpMethod.POST, "/api/lichessAuth")
+                                                .authenticated()
+                                                .anyRequest()
+                                                .authenticated())
+
+                                .exceptionHandling(ex -> ex
+                                                .authenticationEntryPoint(
+                                                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+
+                                .oneTimeTokenLogin(ott -> {
+                                        ott.tokenGeneratingUrl("/api/ott/my-generate-url");
+                                        ott.showDefaultSubmitPage(false);
+                                });
+
+                return http.build();
+        }
+
+        /**
+         * Creates a JWT authentication filter.
+         *
+         * @return An instance of {@link JwtRequestFilter}.
+         */
+        @Bean
+        public JwtRequestFilter jwtRequestFilter() {
+                return new JwtRequestFilter(jwtUtils, userDetailsService);
+        }
+
+        /**
+         * Provides a password encoder bean using BCrypt.
+         *
+         * @return A {@link BCryptPasswordEncoder} instance.
+         */
+        @Bean
+        public BCryptPasswordEncoder passwordEncoder() {
+                return new BCryptPasswordEncoder();
+        }
+
+        /**
+         * Configures web security to ignore specific endpoints such as H2 Console and
+         * API documentation.
+         *
+         * @return A {@link WebSecurityCustomizer} instance.
+         */
+        @Bean
+        public WebSecurityCustomizer webSecurityCustomizer() {
+                return web -> web.ignoring().requestMatchers(
+                                "/h2-console/**",
+                                "/v3/api-docs/**",
+                                "/swagger-ui/**");
+        }
+
+        @Bean
+        public FilterRegistrationBean<JwtRequestFilter> jwtFilterRegistration(
+                        final JwtRequestFilter filter) {
+
+                final FilterRegistrationBean<JwtRequestFilter> registration = new FilterRegistrationBean<>(filter);
+
+                registration.setEnabled(false);
+
+                return registration;
+        }
+
+        @Bean
+        public FilterRegistrationBean<EnableUserRequestFilter> enableUserFilterRegistration(
+                        final EnableUserRequestFilter filter) {
+
+                final FilterRegistrationBean<EnableUserRequestFilter> registration = new FilterRegistrationBean<>(
+                                filter);
+
+                registration.setEnabled(false);
+
+                return registration;
+        }
 }

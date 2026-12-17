@@ -45,8 +45,6 @@ import es.org.cxn.backapp.model.UserEntity;
  * @param secondSurname            The user's second surname.
  * @param birthDate                The user's birth date.
  * @param gender                   The user's gender.
- * @param isDependentFamilyMember  Whether the user is a dependent family
- *                                 member.
  * @param dependentSponsorFullName Full name of the sponsor/responsible member.
  *
  * @author Santiago Paz Perez

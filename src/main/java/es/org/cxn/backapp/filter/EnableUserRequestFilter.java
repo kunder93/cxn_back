@@ -110,7 +110,6 @@ public class EnableUserRequestFilter extends OncePerRequestFilter {
 
             if (authentication.getPrincipal() instanceof UserDetails userDetails) {
                 if (!userDetails.isEnabled()) {
-                    LOGGER.warn("User '{}' is disabled. Clearing security context.", email);
                     SecurityContextHolder.clearContext();
                     throw new DisabledUserException("User is disabled.");
                 }
@@ -118,7 +117,6 @@ public class EnableUserRequestFilter extends OncePerRequestFilter {
                 // Fallback to loading from UserDetailsService if not available
                 final boolean isUserEnabled = userDetailsService.loadUserByUsername(email).isEnabled();
                 if (!isUserEnabled) {
-                    LOGGER.warn("User '{}' is disabled. Clearing security context.", email);
                     SecurityContextHolder.clearContext();
                     throw new DisabledUserException("User is disabled.");
                 }

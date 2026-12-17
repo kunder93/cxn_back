@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.service.impl;
 
 /*-
@@ -44,6 +43,10 @@ import es.org.cxn.backapp.service.exceptions.RecoverPasswordServiceException;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
 import jakarta.mail.MessagingException;
 
+/**
+ * Default implementation of {@link RecoverPasswordService} using one-time
+ * tokens.
+ */
 @Service
 public final class DefaultRecoverPasswordService implements RecoverPasswordService {
 
@@ -51,6 +54,15 @@ public final class DefaultRecoverPasswordService implements RecoverPasswordServi
     private final EmailService emailService;
     private final UserService userService;
 
+    /**
+     * Constructs a {@code DefaultRecoverPasswordService} with required
+     * dependencies.
+     *
+     * @param oneTimeTokenServ Service for generating and consuming one-time tokens.
+     * @param emailServ        Service for sending recovery emails.
+     * @param userServ         Service for user lookup and password updates.
+     * @throws NullPointerException If any dependency is {@code null}.
+     */
     public DefaultRecoverPasswordService(final OneTimeTokenService oneTimeTokenServ, final EmailService emailServ,
             final UserService userServ) {
         oneTimeTokenService = Preconditions.checkNotNull(oneTimeTokenServ,
@@ -59,6 +71,14 @@ public final class DefaultRecoverPasswordService implements RecoverPasswordServi
         userService = Preconditions.checkNotNull(userServ, "Received a null pointer as user service.");
     }
 
+    /**
+     * Normalizes an email address by trimming whitespace and converting to
+     * lowercase.
+     *
+     * @param email Raw email address.
+     * @return Normalized email address, or {@code null} if {@code email} is
+     *         {@code null}.
+     */
     private String normalizeEmail(String email) {
         return email != null ? email.trim().toLowerCase() : null;
     }

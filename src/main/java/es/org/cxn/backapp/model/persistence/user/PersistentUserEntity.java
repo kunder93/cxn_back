@@ -229,7 +229,7 @@ public class PersistentUserEntity implements UserEntity {
      *
      * @param dni             the user's DNI (identification number). Must not be null or empty if
      *                        {@code federateState} is to be initialized.
-     * @param usrProfile      the user's profile details including name, surname, birthdate, and gender. Must not be
+     * @param profile         the user's profile details including name, surname, birthdate, and gender. Must not be
      *  null.
      * @param password        the user's password. Must not be null.
      * @param email           the user's email address. Must not be null.
@@ -238,11 +238,11 @@ public class PersistentUserEntity implements UserEntity {
      * @param rolesEntity     a set of roles associated with the user. Can be null; defaults to an empty set.
      */
     @Builder
-    public PersistentUserEntity(final String dni, final UserProfile usrProfile, final String password,
+    public PersistentUserEntity(final String dni, final UserProfile profile, final String password,
             final String email, final UserType kindMember, final boolean enabled,
             final Set<PersistentRoleEntity> rolesEntity) {
         this.dni = dni;
-        this.profile = usrProfile;
+        this.profile = profile;
         this.password = password;
         this.email = email;
         this.kindMember = kindMember != null ? kindMember : UserType.SOCIO_NUMERO;

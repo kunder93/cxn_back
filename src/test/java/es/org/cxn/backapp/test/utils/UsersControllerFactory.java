@@ -164,7 +164,7 @@ public final class UsersControllerFactory {
     /**
      * User B birth date.
      */
-    public static final LocalDate USER_B_BIRTH_DATE = LocalDate.of(1996, 2, 8);
+    public static final LocalDate USER_B_BIRTH_DATE = LocalDate.of(2020, 2, 8);
     /**
      * User B gender.
      */

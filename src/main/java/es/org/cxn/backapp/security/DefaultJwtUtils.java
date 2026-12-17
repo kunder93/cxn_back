@@ -130,7 +130,7 @@ public class DefaultJwtUtils {
      * @return Instant representing token expiration time
      */
     public Instant extractExpiration(final String token) {
-        return extractClaim(token, Claims::getExpiration).toInstant();
+        return extractClaim(token, claims -> claims.getExpiration()).toInstant();
     }
 
     /**
@@ -140,7 +140,7 @@ public class DefaultJwtUtils {
      * @return Username stored in the token subject
      */
     public String extractUsername(final String token) {
-        return extractClaim(token, Claims::getSubject);
+        return extractClaim(token, claims -> claims.getSubject());
     }
 
     /**
