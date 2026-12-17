@@ -49,7 +49,6 @@ import es.org.cxn.backapp.service.dto.UserRegistrationDetailsDto;
  * Initialize a user with admin privileges for start using app.
  */
 @Configuration
-@Profile("!test")
 public class UserDataInitializer {
 
     /**
@@ -71,8 +70,8 @@ public class UserDataInitializer {
      * Default public constructor.
      *
      * @param userServ The user service for use in this class.
-     * @param userRepo user repository for use in this class.
-     * @param roleServ The role service.
+     * @param userRepo The user repository for use in this class.
+     * @param roleServ The role service for use in this class.
      */
     public UserDataInitializer(final UserService userServ, final UserEntityRepository userRepo,
             final RoleService roleServ) {
@@ -157,4 +156,51 @@ public class UserDataInitializer {
 
         };
     }
+
+    /**
+     * Creates an initial treasurer user, only for the test profile.
+     *
+     * @return Creates the treasurer user if it does not exist.
+     */
+    @Bean
+    @Profile("test")
+    CommandLineRunner initTreasurer() {
+        return _ -> {
+            final var treasurerUserRequest = new SignUpRequestForm(
+                    "00000000T", // DNI de pruebas
+                    "Usuario",
+                    "Tesorero",
+                    "Test",
+                    LocalDate.of(1990, 1, 1),
+                    "male",
+                    "123123",
+                    "tesorero@test.es",
+                    "15570",
+                    "1ºD",
+                    "Piso",
+                    "Calle marina española",
+                    "Narón",
+                    UserType.SOCIO_NUMERO,
+                    724,
+                    "A Coruña",
+                    false,
+                    null);
+
+            final var treasurerRole = UserRoleName.ROLE_TESORERO;
+            final var initialUserRolesSet = new ArrayList<UserRoleName>();
+            initialUserRolesSet.add(treasurerRole);
+
+            final var addressDetails = createAddressDetails(treasurerUserRequest);
+            final var userDetails = createUserDetails(treasurerUserRequest, addressDetails);
+
+            final var dniExists = userRepository.findByDni(treasurerUserRequest.dni()).isPresent();
+            final var emailExists = userRepository.findByEmail(treasurerUserRequest.email()).isPresent();
+
+            if (!dniExists && !emailExists) {
+                userService.add(userDetails);
+                roleService.changeUserRoles(treasurerUserRequest.email(), initialUserRolesSet);
+            }
+        };
+    }
+
 }

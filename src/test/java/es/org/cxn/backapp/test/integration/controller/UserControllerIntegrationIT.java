@@ -42,14 +42,11 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -58,7 +55,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 
 import es.org.cxn.backapp.model.form.requests.AuthenticationRequest;
@@ -139,22 +135,6 @@ class UserControllerIntegrationIT {
         private DefaultEmailService defaultEmailService;
 
         /**
-         * Mocked {@link SecurityContext} used in the test to simulate the security
-         * context for authentication. It represents the context for a specific user's
-         * security information, such as authentication and authorization details.
-         */
-        @MockitoBean
-        private SecurityContext securityContext;
-
-        /**
-         * Mocked {@link Authentication} used in the test to simulate the authenticated
-         * user information. This object contains details about the currently
-         * authenticated user, such as the username, roles, and credentials.
-         */
-        @MockitoBean
-        private Authentication authentication;
-
-        /**
          * Provides the ability to perform HTTP requests and receive responses for
          * testing. Used for sending HTTP requests to the controllers and verifying the
          * responses in integration tests.
@@ -209,6 +189,16 @@ class UserControllerIntegrationIT {
         }
 
         /**
+         * Authenticates using the administrator account already stored in the database.
+         *
+         * @return JWT token.
+         * @throws Exception When authentication fails.
+         */
+        private String authenticateAsAdmin() throws Exception {
+                return authenticateAndGetToken("santi@santi.es", "123123");
+        }
+
+        /**
          * Test that check that change not existing user kind of member returns a http
          * status 400 bad request.
          *
@@ -217,23 +207,26 @@ class UserControllerIntegrationIT {
         @Test
         @Transactional
         void testChangeKindOfMemberNotExistingMemberBadRequest() throws Exception {
-                // Configurar el comportamiento del mock JavaMailSender
                 when(javaMailSender.createMimeMessage()).thenReturn(mimeMessage);
-                var memberRequest = UsersControllerFactory.getSignUpRequestFormUserA();
-                var memberRequestJson = gson.toJson(memberRequest);
-                mockMvc.perform(post(SIGN_UP_URL).contentType(MediaType.APPLICATION_JSON).content(memberRequestJson))
-                                .andExpect(MockMvcResultMatchers.status().isCreated());
-                var jwtToken = authenticateAndGetToken(UsersControllerFactory.USER_A_EMAIL,
-                                UsersControllerFactory.USER_A_PASSWORD);
 
-                var changeKindMemberRequest = new UserChangeKindMemberRequest(UsersControllerFactory.USER_B_EMAIL,
+                var memberRequest = UsersControllerFactory.getSignUpRequestFormUserA();
+
+                mockMvc.perform(post(SIGN_UP_URL)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(gson.toJson(memberRequest)))
+                                .andExpect(status().isCreated());
+
+                String adminToken = authenticateAsAdmin();
+
+                var changeKindMemberRequest = new UserChangeKindMemberRequest(
+                                UsersControllerFactory.USER_B_EMAIL,
                                 UserType.SOCIO_HONORARIO);
-                var changeKindMemberRequestJson = gson.toJson(changeKindMemberRequest);
-                mockMvc.perform(patch(CHANGE_KIND_MEMBER_URL).contentType(MediaType.APPLICATION_JSON)
-                                .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken)
-                                .content(changeKindMemberRequestJson))
-                                .andExpect(MockMvcResultMatchers.status().is4xxClientError()).andReturn().getResponse()
-                                .getContentAsString();
+
+                mockMvc.perform(patch(CHANGE_KIND_MEMBER_URL)
+                                .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(gson.toJson(changeKindMemberRequest)))
+                                .andExpect(status().isBadRequest());
         }
 
         /**
@@ -243,118 +236,123 @@ class UserControllerIntegrationIT {
          *
          * @throws Exception When fails.
          */
+
         @Test
         @Transactional
-        @WithMockUser(username = "userA", roles = { "ADMIN" })
         void testChangeKindOfMemberSocioNumeroSocioAspirante() throws Exception {
-                // Age under 18.
                 final var userAgeUnder18 = LocalDate.of(2010, 2, 2);
-                var userARequest = new SignUpRequestForm(UsersControllerFactory.USER_A_DNI,
+
+                var userARequest = new SignUpRequestForm(
+                                UsersControllerFactory.USER_A_DNI,
                                 UsersControllerFactory.USER_A_NAME,
                                 UsersControllerFactory.USER_A_FIRST_SURNAME,
                                 UsersControllerFactory.USER_A_SECOND_SURNAME,
-                                userAgeUnder18, UsersControllerFactory.USER_A_GENDER,
+                                userAgeUnder18,
+                                UsersControllerFactory.USER_A_GENDER,
                                 UsersControllerFactory.USER_A_PASSWORD,
-                                UsersControllerFactory.USER_A_EMAIL, UsersControllerFactory.USER_A_POSTAL_CODE,
-                                UsersControllerFactory.USER_A_APARTMENT_NUMBER, UsersControllerFactory.USER_A_BUILDING,
-                                UsersControllerFactory.USER_A_STREET, UsersControllerFactory.USER_A_CITY,
+                                UsersControllerFactory.USER_A_EMAIL,
+                                UsersControllerFactory.USER_A_POSTAL_CODE,
+                                UsersControllerFactory.USER_A_APARTMENT_NUMBER,
+                                UsersControllerFactory.USER_A_BUILDING,
+                                UsersControllerFactory.USER_A_STREET,
+                                UsersControllerFactory.USER_A_CITY,
                                 UsersControllerFactory.USER_A_KIND_MEMBER,
                                 UsersControllerFactory.USER_A_COUNTRY_NUMERIC_CODE,
                                 UsersControllerFactory.USER_A_COUNTRY_SUBDIVISION_NAME,
                                 false,
                                 null);
-                // Configurar el comportamiento del mock JavaMailSender
+
                 when(javaMailSender.createMimeMessage()).thenReturn(mimeMessage);
-                var userARequestJson = gson.toJson(userARequest);
-                // Register user correctly
-                mockMvc.perform(post(SIGN_UP_URL).contentType(MediaType.APPLICATION_JSON).content(userARequestJson))
-                                .andExpect(MockMvcResultMatchers.status().isCreated());
 
-                var jwtToken = authenticateAndGetToken(UsersControllerFactory.USER_A_EMAIL,
-                                UsersControllerFactory.USER_A_PASSWORD);
+                mockMvc.perform(post(SIGN_UP_URL)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(gson.toJson(userARequest)))
+                                .andExpect(status().isCreated());
 
-                var changeKindMemberRequest = new UserChangeKindMemberRequest(UsersControllerFactory.USER_A_EMAIL,
+                String adminToken = authenticateAsAdmin();
+
+                var changeKindMemberRequest = new UserChangeKindMemberRequest(
+                                UsersControllerFactory.USER_A_EMAIL,
                                 UserType.SOCIO_ASPIRANTE);
-                var changeKindMemberRequestJson = gson.toJson(changeKindMemberRequest);
-                // Update kind of member.
-                var changeKindMemberResponseJson = mockMvc
-                                .perform(patch(CHANGE_KIND_MEMBER_URL).contentType(MediaType.APPLICATION_JSON)
-                                                .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken)
-                                                .content(changeKindMemberRequestJson))
-                                .andExpect(MockMvcResultMatchers.status().isOk()).andReturn().getResponse()
+
+                var responseJson = mockMvc.perform(patch(CHANGE_KIND_MEMBER_URL)
+                                .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(gson.toJson(changeKindMemberRequest)))
+                                .andExpect(status().isOk())
+                                .andReturn()
+                                .getResponse()
                                 .getContentAsString();
-                var changeKindMemberResponse = gson.fromJson(changeKindMemberResponseJson, UserDataResponse.class);
-                Assertions.assertEquals(UserType.SOCIO_ASPIRANTE, changeKindMemberResponse.kindMember(),
-                                "kind of member has been changed.");
-                Assertions.assertEquals(userARequest.email(), changeKindMemberResponse.email(),
-                                "email is the user email.");
+
+                var response = gson.fromJson(responseJson, UserDataResponse.class);
+
+                Assertions.assertEquals(UserType.SOCIO_ASPIRANTE, response.kindMember());
+                Assertions.assertEquals(userARequest.email(), response.email());
         }
 
         /**
-         * TO-DO.
+         * Test change kind of existing member from "socio numero" to "socio aspirante"
          *
          * @throws Exception When fails.
          */
         @Test
         @Transactional
-        @WithMockUser(username = "userA", roles = { "ADMIN" })
         void testChangeKindOfMemberSocioNumeroSocioAspiranteNotAllowedBirthDate() throws Exception {
-                // Configurar el comportamiento del mock JavaMailSender
                 when(javaMailSender.createMimeMessage()).thenReturn(mimeMessage);
-                // User age NOT under 18.
+
                 var userARequest = UsersControllerFactory.getSignUpRequestFormUserA();
-                var userARequestJson = gson.toJson(userARequest);
-                // Register user correctly
-                mockMvc.perform(post(SIGN_UP_URL).contentType(MediaType.APPLICATION_JSON).content(userARequestJson))
-                                .andExpect(MockMvcResultMatchers.status().isCreated());
 
-                var jwtToken = authenticateAndGetToken(UsersControllerFactory.USER_A_EMAIL,
-                                UsersControllerFactory.USER_A_PASSWORD);
+                mockMvc.perform(post(SIGN_UP_URL)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(gson.toJson(userARequest)))
+                                .andExpect(status().isCreated());
 
-                var changeKindMemberRequest = new UserChangeKindMemberRequest(UsersControllerFactory.USER_A_EMAIL,
+                // Autenticar como administrador mediante JWT real
+                String token = authenticateAsAdmin();
+
+                var changeKindMemberRequest = new UserChangeKindMemberRequest(
+                                UsersControllerFactory.USER_A_EMAIL,
                                 UserType.SOCIO_ASPIRANTE);
-                var changeKindMemberRequestJson = gson.toJson(changeKindMemberRequest);
-                // Update kind of member.
-                mockMvc.perform(patch(CHANGE_KIND_MEMBER_URL).contentType(MediaType.APPLICATION_JSON)
-                                .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken)
-                                .content(changeKindMemberRequestJson))
-                                .andExpect(MockMvcResultMatchers.status().isBadRequest()).andReturn().getResponse()
-                                .getContentAsString();
+
+                mockMvc.perform(patch(CHANGE_KIND_MEMBER_URL)
+                                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(gson.toJson(changeKindMemberRequest)))
+                                .andExpect(status().isBadRequest());
         }
 
-        /**
-         * TO-DO.
-         *
-         * @throws Exception When fails.
-         */
         @Test
         @Transactional
-        @WithMockUser(username = "userA", roles = { "ADMIN" })
         void testChangeKindOfMemberSocioNumeroSocioFamiliar() throws Exception {
-                // Configurar el comportamiento del mock JavaMailSender
                 when(javaMailSender.createMimeMessage()).thenReturn(mimeMessage);
-                var userARequest = UsersControllerFactory.getSignUpRequestFormUserA();
-                var userARequestJson = gson.toJson(userARequest);
-                // Register user correctly
-                mockMvc.perform(post(SIGN_UP_URL).contentType(MediaType.APPLICATION_JSON).content(userARequestJson))
-                                .andExpect(MockMvcResultMatchers.status().isCreated());
-                var changeKindMemberRequest = new UserChangeKindMemberRequest(UsersControllerFactory.USER_A_EMAIL,
+
+                var userARequest = UsersControllerFactory.getSignUpRequestFormUserB();
+
+                mockMvc.perform(post(SIGN_UP_URL)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(gson.toJson(userARequest)))
+                                .andExpect(status().isCreated());
+
+                // Autenticar como administrador mediante JWT real
+                String token = authenticateAsAdmin();
+
+                var changeKindMemberRequest = new UserChangeKindMemberRequest(
+                                UsersControllerFactory.USER_B_EMAIL,
                                 UserType.SOCIO_FAMILIAR);
-                var jwtToken = authenticateAndGetToken(UsersControllerFactory.USER_A_EMAIL,
-                                UsersControllerFactory.USER_A_PASSWORD);
-                var changeKindMemberRequestJson = gson.toJson(changeKindMemberRequest);
-                // Update kind of member.
-                var changeKindMemberResponseJson = mockMvc
-                                .perform(patch(CHANGE_KIND_MEMBER_URL).contentType(MediaType.APPLICATION_JSON)
-                                                .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken)
-                                                .content(changeKindMemberRequestJson))
-                                .andExpect(MockMvcResultMatchers.status().isOk()).andReturn().getResponse()
+
+                var responseJson = mockMvc.perform(patch(CHANGE_KIND_MEMBER_URL)
+                                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(gson.toJson(changeKindMemberRequest)))
+                                .andExpect(status().isOk())
+                                .andReturn()
+                                .getResponse()
                                 .getContentAsString();
-                var changeKindMemberResponse = gson.fromJson(changeKindMemberResponseJson, UserDataResponse.class);
-                Assertions.assertEquals(UserType.SOCIO_FAMILIAR, changeKindMemberResponse.kindMember(),
-                                "kind of member has been changed.");
-                Assertions.assertEquals(userARequest.email(), changeKindMemberResponse.email(),
-                                "email is the user email.");
+
+                var response = gson.fromJson(responseJson, UserDataResponse.class);
+
+                Assertions.assertEquals(UserType.SOCIO_FAMILIAR, response.kindMember());
+                Assertions.assertEquals(userARequest.email(), response.email());
         }
 
         /**
@@ -364,33 +362,36 @@ class UserControllerIntegrationIT {
          */
         @Test
         @Transactional
-        @WithMockUser(username = "userA", roles = { "ADMIN" })
         void testChangeKindOfMemberSocioNumeroSocioHonorario() throws Exception {
-                // Configurar el comportamiento del mock JavaMailSender
                 when(javaMailSender.createMimeMessage()).thenReturn(mimeMessage);
-                var userARequest = UsersControllerFactory.getSignUpRequestFormUserA();
-                var memberRequest = UsersControllerFactory.getSignUpRequestFormUserA();
-                var memberRequestJson = gson.toJson(memberRequest);
-                mockMvc.perform(post(SIGN_UP_URL).contentType(MediaType.APPLICATION_JSON).content(memberRequestJson))
-                                .andExpect(MockMvcResultMatchers.status().isCreated());
-                var jwtToken = authenticateAndGetToken(UsersControllerFactory.USER_A_EMAIL,
-                                UsersControllerFactory.USER_A_PASSWORD);
 
-                var changeKindMemberRequest = new UserChangeKindMemberRequest(UsersControllerFactory.USER_A_EMAIL,
+                var userARequest = UsersControllerFactory.getSignUpRequestFormUserA();
+
+                mockMvc.perform(post(SIGN_UP_URL)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(gson.toJson(userARequest)))
+                                .andExpect(status().isCreated());
+
+                // Autenticar como administrador mediante JWT real
+                String token = authenticateAsAdmin();
+
+                var changeKindMemberRequest = new UserChangeKindMemberRequest(
+                                UsersControllerFactory.USER_A_EMAIL,
                                 UserType.SOCIO_HONORARIO);
-                var changeKindMemberRequestJson = gson.toJson(changeKindMemberRequest);
-                // Update kind of member.
-                var changeKindMemberResponseJson = mockMvc
-                                .perform(patch(CHANGE_KIND_MEMBER_URL).contentType(MediaType.APPLICATION_JSON)
-                                                .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken)
-                                                .content(changeKindMemberRequestJson))
-                                .andExpect(MockMvcResultMatchers.status().isOk()).andReturn().getResponse()
+
+                var responseJson = mockMvc.perform(patch(CHANGE_KIND_MEMBER_URL)
+                                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(gson.toJson(changeKindMemberRequest)))
+                                .andExpect(status().isOk())
+                                .andReturn()
+                                .getResponse()
                                 .getContentAsString();
-                var changeKindMemberResponse = gson.fromJson(changeKindMemberResponseJson, UserDataResponse.class);
-                Assertions.assertEquals(UserType.SOCIO_HONORARIO, changeKindMemberResponse.kindMember(),
-                                "kind of member has been changed.");
-                Assertions.assertEquals(userARequest.email(), changeKindMemberResponse.email(),
-                                "email is the user email.");
+
+                var response = gson.fromJson(responseJson, UserDataResponse.class);
+
+                Assertions.assertEquals(UserType.SOCIO_HONORARIO, response.kindMember());
+                Assertions.assertEquals(userARequest.email(), response.email());
         }
 
         /**
@@ -402,33 +403,40 @@ class UserControllerIntegrationIT {
         @Test
         @Transactional
         void testChangeMemberEmail() throws Exception {
-                // Configurar el comportamiento del mock JavaMailSender
-                when(javaMailSender.createMimeMessage()).thenReturn(mimeMessage);
-                var memberEmail = UsersControllerFactory.USER_A_EMAIL;
-                var memberPassword = UsersControllerFactory.USER_A_PASSWORD;
+
+                var memberEmail = "santi@santi.es";
+                var memberPassword = "123123";
                 var newEmail = "newemail@email.es";
 
-                var memberRequest = UsersControllerFactory.getSignUpRequestFormUserA();
-                var memberRequestJson = gson.toJson(memberRequest);
-                mockMvc.perform(post(SIGN_UP_URL).contentType(MediaType.APPLICATION_JSON).content(memberRequestJson))
-                                .andExpect(MockMvcResultMatchers.status().isCreated());
-
+                // Authenticate using the administrator already stored in the database.
                 var jwtToken = authenticateAndGetToken(memberEmail, memberPassword);
 
+                // Prepare the email change request.
                 var changeEmailRequest = new UserChangeEmailRequest(memberEmail, newEmail);
                 var changeEmailRequestJson = gson.toJson(changeEmailRequest);
 
+                // Change the administrator's email.
                 var changeMemberEmailResponseJson = mockMvc
-                                .perform(patch(CHANGE_MEMBER_EMAIL_URL).contentType(MediaType.APPLICATION_JSON)
+                                .perform(patch(CHANGE_MEMBER_EMAIL_URL)
+                                                .contentType(MediaType.APPLICATION_JSON)
                                                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken)
                                                 .content(changeEmailRequestJson))
-                                .andExpect(MockMvcResultMatchers.status().isOk()).andReturn().getResponse()
+                                .andExpect(MockMvcResultMatchers.status().isOk())
+                                .andReturn()
+                                .getResponse()
                                 .getContentAsString();
+
                 var response = gson.fromJson(changeMemberEmailResponseJson, UserDataResponse.class);
 
-                Assertions.assertNotEquals(memberEmail, response.email(),
-                                "Response not cointains in itial member email.");
-                Assertions.assertEquals(newEmail, response.email(), "Response contains new member email.");
+                Assertions.assertNotEquals(
+                                memberEmail,
+                                response.email(),
+                                "Response still contains the initial member email.");
+
+                Assertions.assertEquals(
+                                newEmail,
+                                response.email(),
+                                "Response does not contain the new member email.");
         }
 
         /**
@@ -572,41 +580,36 @@ class UserControllerIntegrationIT {
                                 .andExpect(MockMvcResultMatchers.status().isOk());
         }
 
-        @Transactional
         @Test
-        @WithMockUser(username = "userA", roles = { "ADMIN" })
+        @Transactional
         void testDeleteUserCreateUserWIthSameDataIsAllowed() throws Exception {
-                // Age under 18.
-                var userARequest = new SignUpRequestForm(UsersControllerFactory.USER_A_DNI,
-                                UsersControllerFactory.USER_A_NAME,
-                                UsersControllerFactory.USER_A_FIRST_SURNAME,
-                                UsersControllerFactory.USER_A_SECOND_SURNAME,
-                                UsersControllerFactory.USER_A_BIRTH_DATE, UsersControllerFactory.USER_A_GENDER,
-                                UsersControllerFactory.USER_A_PASSWORD, UsersControllerFactory.USER_A_EMAIL,
-                                UsersControllerFactory.USER_A_POSTAL_CODE,
-                                UsersControllerFactory.USER_A_APARTMENT_NUMBER,
-                                UsersControllerFactory.USER_A_BUILDING, UsersControllerFactory.USER_A_STREET,
-                                UsersControllerFactory.USER_A_CITY, UsersControllerFactory.USER_A_KIND_MEMBER,
-                                UsersControllerFactory.USER_A_COUNTRY_NUMERIC_CODE,
-                                UsersControllerFactory.USER_A_COUNTRY_SUBDIVISION_NAME,
-                                false,
-                                null);
-                // Configurar el comportamiento del mock JavaMailSender
-                when(javaMailSender.createMimeMessage()).thenReturn(mimeMessage);
+                var userARequest = UsersControllerFactory.getSignUpRequestFormUserA();
                 var userARequestJson = gson.toJson(userARequest);
-                // Register user correctly
-                mockMvc.perform(post(SIGN_UP_URL).contentType(MediaType.APPLICATION_JSON).content(userARequestJson))
-                                .andExpect(MockMvcResultMatchers.status().isCreated());
 
-                mockMvc.perform(delete("/api/user" + "/" + UsersControllerFactory.USER_A_EMAIL))
-                                .andExpect(MockMvcResultMatchers.status().isOk())
+                when(javaMailSender.createMimeMessage()).thenReturn(mimeMessage);
+
+                // Registrar usuario.
+                mockMvc.perform(post(SIGN_UP_URL)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(userARequestJson))
+                                .andExpect(status().isCreated());
+
+                // Autenticar al administrador.
+                String adminToken = authenticateAsAdmin();
+
+                // Eliminar usuario como administrador.
+                mockMvc.perform(delete("/api/user/" + UsersControllerFactory.USER_A_EMAIL)
+                                .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                                .andExpect(status().isOk())
                                 .andExpect(MockMvcResultMatchers.content().string(
                                                 "User with email " + UsersControllerFactory.USER_A_EMAIL
                                                                 + " has been permanently deleted."));
 
-                mockMvc.perform(post(SIGN_UP_URL).contentType(MediaType.APPLICATION_JSON).content(userARequestJson))
-                                .andExpect(MockMvcResultMatchers.status().isCreated());
-
+                // Comprobar que se puede volver a registrar con los mismos datos.
+                mockMvc.perform(post(SIGN_UP_URL)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(userARequestJson))
+                                .andExpect(status().isCreated());
         }
 
         /**
@@ -644,24 +647,18 @@ class UserControllerIntegrationIT {
         @Transactional
         @Test
         void testUploadProfileImageNoExistingUserBadRequest() throws Exception {
-                final String uploadImageUrl = "/api/user/uploadProfileImage"; // Renamed to camelCase
-                final String nonExistingUserName = "nonExistingUser"; // User that doesn't exist in the DB
+                final String uploadImageUrl = "/api/user/uploadProfileImage";
+                final String nonExistingUserName = "nonExistingUser";
                 final String newProfileImageUrl = "http://example.com/profile.jpg";
 
-                // Create the requestBody map as JSON
                 Map<String, String> requestBody = new HashMap<>();
                 requestBody.put("profileImageUrl", newProfileImageUrl);
 
-                // Convert the map to JSON string using Jackson ObjectMapper
-                String jsonRequestBody = new ObjectMapper().writeValueAsString(requestBody);
+                String jsonRequestBody = gson.toJson(requestBody);
 
-                // Perform the PATCH request simulating the non-existing user in the security
-                // context
                 mockMvc.perform(patch(uploadImageUrl).contentType(MediaType.APPLICATION_JSON).content(jsonRequestBody)
-                                .with(SecurityMockMvcRequestPostProcessors.user(nonExistingUserName)) // Simulate
-                                                                                                      // non-existing
-                                                                                                      // user
-                ).andExpect(status().isBadRequest());
+                                .with(SecurityMockMvcRequestPostProcessors.user(nonExistingUserName)))
+                                .andExpect(status().isBadRequest());
         }
 
 }

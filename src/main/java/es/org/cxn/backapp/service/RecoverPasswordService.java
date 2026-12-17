@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.service;
 
 /*-
@@ -29,10 +28,31 @@ package es.org.cxn.backapp.service;
 
 import es.org.cxn.backapp.service.exceptions.RecoverPasswordServiceException;
 
+/**
+ * Service interface for password recovery operations using one-time tokens.
+ */
 public interface RecoverPasswordService {
 
+    /**
+     * Resets a user's password after validating a one-time recovery token and user
+     * DNI.
+     *
+     * @param token       One-time recovery token sent to the user.
+     * @param newPassword New password to set for the account.
+     * @param dni         DNI identifying the user requesting the reset.
+     * @throws RecoverPasswordServiceException If the token or user data is invalid
+     *                                         or the reset fails.
+     */
     void resetPassword(String token, String newPassword, String dni) throws RecoverPasswordServiceException;
 
+    /**
+     * Generates and sends a password recovery token to the specified user.
+     *
+     * @param email   Email address where the recovery token will be sent.
+     * @param userDni DNI identifying the target user.
+     * @throws RecoverPasswordServiceException If the user cannot be found or
+     *                                         sending the token fails.
+     */
     void sendToken(String email, String userDni) throws RecoverPasswordServiceException;
 
 }

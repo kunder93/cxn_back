@@ -49,9 +49,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.server.ResponseStatusException;
@@ -73,6 +74,13 @@ class ActivitiesControllerTest {
      */
     @Autowired
     private MockMvc mockMvc;
+
+    /**
+     * Mocked {@link UserDetailsService} required by security filters in the
+     * {@code @WebMvcTest} slice when service beans are not loaded.
+     */
+    @MockitoBean
+    private UserDetailsService userDetailsService;
 
     /**
      * Mock bean for the ActivitiesService, which is used to mock the service layer

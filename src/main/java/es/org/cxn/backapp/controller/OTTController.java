@@ -69,8 +69,9 @@ public class OTTController {
     /**
      * Constructor de {@code OTTController} que inicializa los servicios necesarios.
      *
-     * @param oneTimeTokenServ Servicio para la gestión de tokens de un solo uso.
-     * @param userServ         Servicio de gestión de usuarios.
+     * @param oneTimeTokenServ    Servicio para la gestión de tokens de un solo uso.
+     * @param userServ            Servicio de gestión de usuarios.
+     * @param recoverPasswordServ Servicio para la recuperación de contraseña.
      * @throws NullPointerException si algún parámetro es {@code null}.
      */
     public OTTController(final OneTimeTokenService oneTimeTokenServ, final UserService userServ,

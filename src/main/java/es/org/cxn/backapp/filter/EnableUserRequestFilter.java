@@ -129,6 +129,7 @@ public class EnableUserRequestFilter extends OncePerRequestFilter {
         }
         LOGGER.info("Request processing completed. Passing to the next filter.");
         filterChain.doFilter(request, response);
+        logger.warn("After chain.doFilter -> auth=" + SecurityContextHolder.getContext().getAuthentication());
     }
 
     /**

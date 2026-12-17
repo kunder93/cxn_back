@@ -36,9 +36,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.env.Environment;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -53,13 +50,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.org.cxn.backapp.model.form.responses.lichess.LichessProfileListResponse;
 import es.org.cxn.backapp.model.form.responses.lichess.LichessProfileResponse;
@@ -71,6 +64,8 @@ import es.org.cxn.backapp.service.exceptions.LichessServiceException;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Controller class for handling Lichess OAuth2 authorization. It provides
@@ -131,14 +126,22 @@ public class LichessController {
     private final LichessService lichessService;
 
     /**
+     * JSON mapper used to parse Lichess API responses.
+     */
+    private final ObjectMapper objectMapper;
+
+    /**
      * Main Constructor.
      *
      * @param lichessServ The provided service instance.
      * @param env         The Spring environment.
+     * @param objMapper   The JSON mapper used to parse Lichess responses.
      */
-    public LichessController(final LichessService lichessServ, final Environment env) {
+    public LichessController(final LichessService lichessServ, final Environment env,
+            final ObjectMapper objMapper) {
         lichessService = lichessServ;
         environment = env;
+        objectMapper = objMapper;
     }
 
     /**
@@ -234,40 +237,37 @@ public class LichessController {
             throws LichessServiceException {
         final String lichessApiUrl = "https://lichess.org/api/account";
 
-        final RestTemplate restTemplate = new RestTemplate();
-        final HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setBearerAuth(accessToken);
-
-        final HttpEntity<String> entity = new HttpEntity<>(headers);
+        final RestClient restClient = RestClient.create();
 
         try {
-            final ResponseEntity<String> response = restTemplate.exchange(lichessApiUrl, HttpMethod.GET, entity,
-                    String.class);
+            final ResponseEntity<String> response = restClient.get()
+                    .uri(lichessApiUrl)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .headers(headers -> headers.setBearerAuth(accessToken))
+                    .retrieve()
+                    .toEntity(String.class);
+
             final var statusCode = response.getStatusCode();
-            if (statusCode.equals(HttpStatus.OK)) {
-                // Convertir la respuesta en JSON a un objeto de Java
-                final ObjectMapper objectMapper = new ObjectMapper();
+            if (statusCode.equals(HttpStatus.OK) && response.getBody() != null) {
                 final JsonNode rootNode = objectMapper.readTree(response.getBody());
 
-                // Extraer y mapear los campos necesarios al DTO
-                final String identifier = rootNode.path("id").asText();
-                final String username = rootNode.path("username").asText();
-                // Obtener estadísticas de diferentes modalidades
+                final String identifier = rootNode.path("id").asString();
+                final String username = rootNode.path("username").asString();
                 final SaveGameStatistics blitz = mapSaveGameStatistics(rootNode.path("perfs").path("blitz"));
                 final SaveGameStatistics bullet = mapSaveGameStatistics(rootNode.path("perfs").path("bullet"));
                 final SaveGameStatistics classical = mapSaveGameStatistics(rootNode.path("perfs").path("classical"));
                 final SaveGameStatistics rapid = mapSaveGameStatistics(rootNode.path("perfs").path("rapid"));
                 final SaveGameStatistics puzzle = mapSaveGameStatistics(rootNode.path("perfs").path("puzzle"));
-                // Crear el DTO con la información mapeada
+
                 return new LichessSaveProfileDto(userDni, identifier, username, LocalDateTime.now(), blitz, bullet,
                         classical, rapid, puzzle);
             } else {
                 throw new LichessServiceException("Error al obtener el perfil de Lichess.");
             }
-        } catch (RestClientException | JsonProcessingException e) {
+        } catch (RestClientException | tools.jackson.core.JacksonException e) {
             throw new LichessServiceException("Error en la llamada a la API de Lichess.", e);
         }
+
     }
 
     /**
@@ -341,15 +341,9 @@ public class LichessController {
      *                                 process or while saving the profile.
      */
     @GetMapping("/{userEmail}/lichessAuth")
-    public ResponseEntity<String> handleLichessCallback(@PathVariable
-    @Email
-    @NotBlank final String userEmail,
-            @RequestParam("code")
-            @NotBlank
-            @Size(max = MAX_LENGTH_AUTH_CODE,
-                    message = "MAX SIZE OF AUTH_CODE NOT VALID") final String authorizationCode,
-            @RequestParam
-            @Size(max = MAX_LENGTH_STATE, message = "MAX SIZE OF STATE NOT VALID") final String state)
+    public ResponseEntity<String> handleLichessCallback(@PathVariable @Email @NotBlank final String userEmail,
+            @RequestParam("code") @NotBlank @Size(max = MAX_LENGTH_AUTH_CODE, message = "MAX SIZE OF AUTH_CODE NOT VALID") final String authorizationCode,
+            @RequestParam @Size(max = MAX_LENGTH_STATE, message = "MAX SIZE OF STATE NOT VALID") final String state)
             throws LichessServiceException {
 
         final ResponseEntity<String> responseEntity;
@@ -450,7 +444,7 @@ public class LichessController {
      *
      * @param exception The IO Exception.
      */
-    private void logException(final IOException exception) {
+    private void logException(final tools.jackson.core.JacksonException exception) {
         if (LOGGER.isErrorEnabled()) {
             LOGGER.error("Error parsing the token response", exception);
         }
@@ -489,9 +483,8 @@ public class LichessController {
     private String requestAccessToken(final String code, final String codeVerifier, final String redirectUri,
             final String clientId, final String userEmail) throws LichessServiceException {
 
-        final RestTemplate restTemplate = new RestTemplate();
+        final RestClient restClient = RestClient.create();
 
-        // Use MultiValueMap interface for body
         final MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
         body.add("grant_type", "authorization_code");
         body.add("code", code);
@@ -499,36 +492,32 @@ public class LichessController {
         body.add("redirect_uri", redirectUri);
         body.add("client_id", clientId);
 
-        // Use MultiValueMap for headers
-        final MultiValueMap<String, String> headers = new HttpHeaders();
-        headers.set("Content-Type", "application/x-www-form-urlencoded");
-
-        final HttpEntity<MultiValueMap<String, String>> requestEntity = new HttpEntity<>(body, headers);
-
         String accessToken = null;
 
         try {
-            final ResponseEntity<String> response = restTemplate.exchange("https://lichess.org/api/token",
-                    HttpMethod.POST, requestEntity, String.class);
+            final ResponseEntity<String> response = restClient.post()
+                    .uri("https://lichess.org/api/token")
+                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                    .body(body)
+                    .retrieve()
+                    .toEntity(String.class);
 
-            // Use the encapsulated method to check the status
             if (isResponseSuccessful(response)) {
-                final ObjectMapper objectMapper = new ObjectMapper();
                 final JsonNode root = objectMapper.readTree(response.getBody());
 
-                accessToken = root.path("access_token").asText();
-                final String tokenType = root.path("token_type").asText();
+                accessToken = root.path("access_token").asString();
+                final String tokenType = root.path("token_type").asString();
                 final int expiresIn = root.path("expires_in").asInt();
 
-                // Calculate expiration date
                 final LocalDateTime expirationDate = LocalDateTime.now().plusSeconds(expiresIn);
 
-                // Save token information
                 lichessService.saveAuthToken(tokenType, accessToken, expirationDate, userEmail);
             } else {
                 logError(response);
             }
-        } catch (IOException e) {
+        } catch (RestClientException e) {
+            throw new LichessServiceException("Error en la llamada a Lichess para obtener el token.", e);
+        } catch (tools.jackson.core.JacksonException e) {
             logException(e);
         }
 
@@ -545,12 +534,8 @@ public class LichessController {
      * @return an HTTP response indicating whether the operation was successful
      */
     @PostMapping("/{userEmail}/lichessAuth")
-    public ResponseEntity<HttpStatus> storeCodeVerifier(@PathVariable
-    @Email
-    @NotBlank final String userEmail,
-            @RequestBody
-            @NotBlank
-            @Size(min = CODE_VERIFIER_MIN_SIZE, max = CODE_VERIFIER_MAX_SIZE) final String codeVerifier) {
+    public ResponseEntity<HttpStatus> storeCodeVerifier(@PathVariable @Email @NotBlank final String userEmail,
+            @RequestBody @NotBlank @Size(min = CODE_VERIFIER_MIN_SIZE, max = CODE_VERIFIER_MAX_SIZE) final String codeVerifier) {
 
         final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         final String userName = authentication.getName();
