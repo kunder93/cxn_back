@@ -140,20 +140,15 @@ public class JwtRequestFilter extends OncePerRequestFilter {
             if (jwtUtils.isTokenValid(jwt)) {
                 final String username = jwtUtils.extractUsername(jwt);
                 final var existingAuth = SecurityContextHolder.getContext().getAuthentication();
-                logger.warn("JWT valid for sub='" + username + "', existingAuth=" + existingAuth);
-
                 if (username != null && existingAuth == null) {
                     final UserDetails userDetails = this.userDetailsService.loadUserByUsername(username);
                     final boolean validForUser = jwtUtils.validateToken(jwt, userDetails);
-                    logger.warn("Loaded principal='" + userDetails.getUsername() + "', validateToken=" + validForUser);
 
                     if (validForUser) {
                         final UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                                 userDetails, null, userDetails.getAuthorities());
                         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                         SecurityContextHolder.getContext().setAuthentication(authentication);
-                        logger.warn("After setAuthentication -> auth="
-                                + SecurityContextHolder.getContext().getAuthentication());
                     }
                 }
             }

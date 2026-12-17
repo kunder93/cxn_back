@@ -34,8 +34,6 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.apache.commons.text.StringSubstitutor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
@@ -51,11 +49,6 @@ import jakarta.mail.internet.InternetAddress;
  */
 @Service
 public class DefaultEmailService implements EmailService {
-
-    /**
-     * The service logger.
-     */
-    private static final Logger LOGGER = LoggerFactory.getLogger(DefaultEmailService.class);
 
     /**
      * The JavaMailSender instance used for sending emails.
@@ -103,7 +96,6 @@ public class DefaultEmailService implements EmailService {
             throws MessagingException, IOException {
 
         if (mailSender.isEmpty()) {
-            LOGGER.warn("Email service is disabled. Skipping email...");
 
         } else {
 
@@ -134,7 +126,6 @@ public class DefaultEmailService implements EmailService {
     private void sendEmail(final String toEmail, final String subject, final String templatePath,
             final Map<String, String> placeholders) throws MessagingException, IOException {
         if (mailSender.isEmpty()) {
-            LOGGER.warn("No email send!");
         } else {
             final var message = mailSender.get().createMimeMessage();
             message.setFrom(new InternetAddress("principal@xadreznaron.es", "Xadrez Narón"));

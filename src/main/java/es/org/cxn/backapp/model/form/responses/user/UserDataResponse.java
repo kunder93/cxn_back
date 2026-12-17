@@ -33,7 +33,6 @@ import java.util.Optional;
 import java.util.Set;
 
 import es.org.cxn.backapp.model.FederateState;
-import es.org.cxn.backapp.model.TeamEntity;
 import es.org.cxn.backapp.model.UserEntity;
 import es.org.cxn.backapp.model.UserRoleName;
 import es.org.cxn.backapp.model.form.responses.user.address.AddressResponse;
@@ -151,8 +150,8 @@ public record UserDataResponse(String dni, String name, String firstSurname, Str
         this(user.getDni(), user.getProfile().getName(), user.getProfile().getFirstSurname(),
                 user.getProfile().getSecondSurname(), user.getProfile().getGender(), user.getProfile().getBirthDate(),
                 user.getEmail(), user.getKindMember(), new AddressResponse(user.getAddress()), extractUserRoles(user),
-                Optional.ofNullable(user.getTeamAssigned()).map(TeamEntity::getName).orElse(null),
-                Optional.ofNullable(user.getTeamPreferred()).map(TeamEntity::getName).orElse(null),
+                Optional.ofNullable(user.getTeamAssigned()).map(team -> team.getName()).orElse(null),
+                Optional.ofNullable(user.getTeamPreferred()).map(team -> team.getName()).orElse(null),
                 user.getFederateState().getState(),
                 Optional.ofNullable(user.getUnsubscribeDate())
                         .map(dateTime -> dateTime.toLocalDate().format(DATE_FORMATTER)).orElse(null),

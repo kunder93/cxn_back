@@ -40,7 +40,6 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 import es.org.cxn.backapp.model.PaymentsEntity;
-import es.org.cxn.backapp.model.UserEntity;
 import es.org.cxn.backapp.model.persistence.payments.PaymentsCategory;
 import es.org.cxn.backapp.model.persistence.payments.PaymentsState;
 import es.org.cxn.backapp.model.persistence.payments.PersistentPaymentsEntity;
@@ -246,7 +245,10 @@ public final class DefaultPaymentsService implements PaymentsService {
         // Get all users from the user service
         final var users = userRepository.findAll();
         // Create a map of user DNI to their list of payments
-        return users.stream().collect(Collectors.toMap(UserEntity::getDni, user -> (getUserPayments(user.getDni()))));
+        return users.stream()
+                .collect(Collectors.toMap(
+                        user -> user.getDni(),
+                        user -> getUserPayments(user.getDni())));
     }
 
     private PersistentPaymentsEntity getPaymentEntity(final UUID paymentId) throws PaymentsServiceException {
