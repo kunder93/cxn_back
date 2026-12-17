@@ -94,7 +94,6 @@
 		<apache.rat.plugin.version>0.18</apache.rat.plugin.version>
 		<license-maven.plugin.version>2.5.0</license-maven.plugin.version>
 		<tika.core.version>3.1.0</tika.core.version>
-		<jetty.ee10.maven.plugin.version>12.0.16</jetty.ee10.maven.plugin.version>
 		<maven.dependency.plugin.version>3.11.0</maven.dependency.plugin.version>
 		<maven.jacoco.plugin.version>0.8.16</maven.jacoco.plugin.version>
 		<maven.javadoc.plugin.version>3.11.2</maven.javadoc.plugin.version>
@@ -513,31 +512,6 @@
 						<id>verify</id>
 						<goals>
 							<goal>verify</goal>
-						</goals>
-					</execution>
-				</executions>
-			</plugin>
-			<plugin>
-				<groupId>org.eclipse.jetty.ee10</groupId>
-				<artifactId>jetty-ee10-maven-plugin</artifactId>
-				<version>${jetty.ee10.maven.plugin.version}</version>
-				<configuration>
-					<stopPort>8005</stopPort>
-					<stopKey>STOP</stopKey>
-				</configuration>
-				<executions>
-					<execution>
-						<id>start-jetty</id>
-						<phase>pre-integration-test</phase>
-						<goals>
-							<goal>start</goal>
-						</goals>
-					</execution>
-					<execution>
-						<id>stop-jetty</id>
-						<phase>post-integration-test</phase>
-						<goals>
-							<goal>stop</goal>
 						</goals>
 					</execution>
 				</executions>
