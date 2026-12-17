@@ -229,7 +229,7 @@ public class PersistentUserEntity implements UserEntity {
      *
      * @param dni             the user's DNI (identification number). Must not be null or empty if
      *                        {@code federateState} is to be initialized.
-     * @param usrProfile      the user's profile details including name, surname, birthdate, and gender. Must not be
+     * @param profile         the user's profile details including name, surname, birthdate, and gender. Must not be
      *  null.
      * @param password        the user's password. Must not be null.
      * @param email           the user's email address. Must not be null.

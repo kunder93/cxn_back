@@ -93,19 +93,21 @@
 		<tidy.maven.plugin.version>1.5.1</tidy.maven.plugin.version>
 		<apache.rat.plugin.version>0.18</apache.rat.plugin.version>
 		<license-maven.plugin.version>2.10.1</license-maven.plugin.version>
-		<tika.core.version>3.1.0</tika.core.version>
+		<tika.core.version>4.3.0</tika.core.version>
 		<maven.dependency.plugin.version>3.11.0</maven.dependency.plugin.version>
 		<maven.jacoco.plugin.version>0.8.16</maven.jacoco.plugin.version>
-		<maven.javadoc.plugin.version>3.11.2</maven.javadoc.plugin.version>
+		<maven.javadoc.plugin.version>3.12.0</maven.javadoc.plugin.version>
 		<maven.site.plugin.version>3.22.0</maven.site.plugin.version>
 		<maven.surefire.plugin.version>3.5.3</maven.surefire.plugin.version>
 		<maven.jxr.plugin.version>3.6.0</maven.jxr.plugin.version>
 		<maven.checkstyle.plugin.version>3.6.0</maven.checkstyle.plugin.version>
 		<maven.info.reports.plugin.version>3.9.0</maven.info.reports.plugin.version>
-		<maven.plugin.report.version>3.15.1</maven.plugin.report.version>
+		<maven.plugin.report.version>3.16.0</maven.plugin.report.version>
+		<checkstyle.version>14.5.0</checkstyle.version>
+		<guava.version>33.8.0-jre</guava.version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>	
-		<checkstyle.version>14.5.0</checkstyle.version>
+
 	</properties>
 
 	<dependencies>
@@ -382,11 +384,11 @@
 			<groupId>ch.qos.logback</groupId>
 			<artifactId>logback-classic</artifactId>
 		</dependency>
-        <dependency>
-            <groupId>com.google.guava</groupId>
-            <artifactId>guava</artifactId>
-            <version>33.4.8-jre</version>
-        </dependency>
+<dependency>
+    <groupId>com.google.guava</groupId>
+    <artifactId>guava</artifactId>
+    <version>${guava.version}</version>
+</dependency>
 
 
 		<!-- Java JWT -->
@@ -851,17 +853,19 @@
 				<configuration>
 					<doctitle>API for ${project.name} ${project.version}</doctitle>
 					<windowtitle> API for ${project.name} ${project.version}</windowtitle>
-					<testDoctitle>Test API for ${project.name}
+					<testDoctitle>API for ${project.name}
 						${project.version}</testDoctitle>
-					<testWindowtitle>My Test API for ${project.name}
+					<testWindowtitle>API Test for ${project.name}
 						${project.version}</testWindowtitle>
-					<show>public</show>
-					<additionalOptions>-package</additionalOptions>
+					<show>private</show>
+		<doclint>all</doclint>
+		<failOnWarnings>true</failOnWarnings>
 				</configuration>
 				<reportSets>
 					<reportSet>
 						<reports>
 							<report>javadoc</report>
+							<report>test-javadoc</report>
 						</reports>
 					</reportSet>
 				</reportSets>
