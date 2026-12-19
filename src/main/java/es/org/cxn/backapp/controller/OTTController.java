@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.controller;
 
 /*-
@@ -62,8 +61,21 @@ import es.org.cxn.backapp.service.exceptions.UserServiceException;
 @RestController
 @RequestMapping("/api/ott/my-generate-url")
 public class OTTController {
+
+    /**
+     * Servicio encargado de generar, validar y consumir tokens de un solo uso.
+     */
     private final OneTimeTokenService oneTimeTokenService;
+
+    /**
+     * Servicio de gestión de usuarios utilizado para actualizar la contraseña.
+     */
     private final UserService userService;
+
+    /**
+     * Servicio de recuperación de contraseña encargado de emitir y enviar el token
+     * OTT.
+     */
     private final RecoverPasswordService recoverPasswordService;
 
     /**

@@ -46,8 +46,7 @@ public interface BookService {
     /**
      * Adds a new book.
      *
-     * @param bookRequest The {@link AddBookRequestDto} containing the new book's
-     *                    data.
+     * @param bookRequest The {@link AddBookRequestDto} containing the new book's data.
      * @param imageCover  The book image cover file.
      * @return The newly created {@link BookEntity}.
      * @throws BookServiceException If the book cannot be added.
@@ -75,8 +74,7 @@ public interface BookService {
     /**
      * Retrieves a list of all books.
      *
-     * @return A list of all {@link BookDataImageDto} objects representing the books
-     *         in the library.
+     * @return A list of all {@link BookDataImageDto} objects representing the books in the library.
      */
     List<BookDataImageDto> getAll();
 

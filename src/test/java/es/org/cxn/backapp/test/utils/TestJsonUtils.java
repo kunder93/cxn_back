@@ -54,14 +54,26 @@ public final class TestJsonUtils {
             .registerTypeAdapter(LocalDateTime.class, new LocalDateTimeAdapter())
             .create();
 
+    /**
+     * Prevents instantiation of this utility class.
+     *
+     * @throws UnsupportedOperationException always when invoked
+     */
     private TestJsonUtils() {
         throw new UnsupportedOperationException("Utility class should not be instantiated.");
     }
 
+    /**
+     * Creates a Jackson {@link ObjectMapper} configured with {@link JavaTimeModule}
+     * and ISO-8601 date serialization instead of numeric timestamps.
+     *
+     * @return a configured {@link ObjectMapper} instance for test JSON handling
+     */
     private static ObjectMapper createObjectMapper() {
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new JavaTimeModule());
         mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
         return mapper;
     }
+
 }

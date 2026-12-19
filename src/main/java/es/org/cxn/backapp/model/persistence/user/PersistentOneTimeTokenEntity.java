@@ -34,24 +34,23 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 
 /**
- * Entity representing a one-time token (OTT) used for user authentication and
- * password recovery.
+ * Entity representing a one-time token (OTT) used for user authentication and password recovery.
  *
  * <p>
- * This entity maps to the "one_time_token" table in the database and contains
- * information about the token value, associated user, creation and expiration
- * timestamps, and usage status.
+ * This entity maps to the "one_time_token" table in the database and contains information about the token value,
+ * associated user, creation and expiration timestamps, and usage status.
  * </p>
  *
  * <p>
- * Tokens are unique, linked to a user by their DNI, and have an expiration
- * time. They can be marked as used once consumed.
+ * Tokens are unique, linked to a user by their DNI, and have an expiration time. They can be marked as used once
+ * consumed.
  * </p>
  *
  */
@@ -83,8 +82,7 @@ public class PersistentOneTimeTokenEntity {
     private PersistentUserEntity user;
 
     /**
-     * Timestamp of when the token was created. Defaults to the current instant at
-     * construction.
+     * Timestamp of when the token was created. Defaults to the current instant at construction.
      */
     @Builder.Default
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -97,11 +95,10 @@ public class PersistentOneTimeTokenEntity {
     private Instant expiredAt;
 
     /**
-     * Indicates whether the token has already been used.
+     * Indicates whether the one-time token has already been consumed.
      */
-    @Builder.Default
     @Column(name = "is_used", nullable = false)
-    private boolean used = false;
+    private boolean used;
 
     /**
      * Default constructor required by JPA.

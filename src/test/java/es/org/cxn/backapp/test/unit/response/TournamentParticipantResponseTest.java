@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.response;
 
 /*-
@@ -38,7 +37,20 @@ import org.junit.jupiter.api.Test;
 import es.org.cxn.backapp.model.form.responses.TournamentParticipantResponse;
 import es.org.cxn.backapp.model.persistence.PersistentTournamentParticipantEntity.TournamentCategory;
 
+/**
+ * Unit tests for {@link TournamentParticipantResponse}.
+ *
+ * <p>
+ * Verifies equality and category field values when constructing
+ * {@link TournamentParticipantResponse} instances with different
+ * {@link TournamentCategory} values.
+ * </p>
+ *
+ * @see TournamentParticipantResponse
+ * @see TournamentCategory
+ */
 class TournamentParticipantResponseTest {
+
     /**
      * The participant birth date.
      */
@@ -49,6 +61,18 @@ class TournamentParticipantResponseTest {
      */
     private static final BigInteger FIDE_ID = new BigInteger("12345");
 
+    /**
+     * Default constructor for the test class.
+     */
+    TournamentParticipantResponseTest() {
+        // Default constructor
+    }
+
+    /**
+     * Verifies that {@link TournamentParticipantResponse} instances with distinct
+     * {@link TournamentCategory} values are not considered equal and expose their
+     * respective categories.
+     */
     @Test
     void testDifferentTournamentCategories() {
 

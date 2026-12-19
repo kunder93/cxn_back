@@ -30,6 +30,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import jakarta.transaction.Transactional;
+
 import org.springframework.stereotype.Service;
 
 import es.org.cxn.backapp.model.persistence.PersistentLichessAuthEntity;
@@ -44,7 +46,6 @@ import es.org.cxn.backapp.service.LichessService;
 import es.org.cxn.backapp.service.dto.LichessProfileDto;
 import es.org.cxn.backapp.service.dto.LichessSaveProfileDto;
 import es.org.cxn.backapp.service.exceptions.LichessServiceException;
-import jakarta.transaction.Transactional;
 
 /**
  * Service for manage Authorization and Authentication of lichess profiles.
@@ -92,15 +93,13 @@ public class DefaultLichessService implements LichessService {
     /**
      * Retrieves the authentication token for a user based on their email address.
      *
-     * This method first checks if the user's authentication token has expired. If
-     * the token is expired, it throws a {@link LichessServiceException} with the
-     * message "Token is expired." If the token is valid, it returns the access
+     * This method first checks if the user's authentication token has expired. If the token is expired, it throws a
+     * {@link LichessServiceException} with the message "Token is expired." If the token is valid, it returns the access
      * token associated with the user.
      *
      * @param userEmail the email address of the user whose token is to be retrieved
      * @return the authentication token of the user
-     * @throws LichessServiceException if the token is expired or if there is an
-     *                                 error retrieving the token
+     * @throws LichessServiceException if the token is expired or if there is an error retrieving the token
      */
     @Override
     public String getAuthToken(final String userEmail) throws LichessServiceException {
@@ -265,8 +264,7 @@ public class DefaultLichessService implements LichessService {
      * @param accessToken    The token itself.
      * @param expirationDate The date when token should not be valid.
      * @param userEmail      The user email, user identifier.
-     * @throws LichessServiceException When cannot be added cause user with provided
-     *                                 email not found.
+     * @throws LichessServiceException When cannot be added cause user with provided email not found.
      */
     @Transactional
     @Override
@@ -302,10 +300,11 @@ public class DefaultLichessService implements LichessService {
     }
 
     /**
+     * Saves or updates a user's Lichess profile and its associated game mode statistics.
      *
-     * @param dto The dto with profile data params.
-     * @return The Lichess profile entity stored.
-     * @throws LichessServiceException When user with provided email not found.
+     * @param dto the data transfer object containing profile details and Lichess statistics
+     * @return the persisted Lichess profile entity
+     * @throws LichessServiceException if no user is found for the email specified in {@code dto}
      */
     @Override
     public PersistentLichessProfileEntity saveLichessProfile(final LichessSaveProfileDto dto)

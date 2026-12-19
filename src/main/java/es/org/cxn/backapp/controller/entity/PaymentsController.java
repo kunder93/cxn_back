@@ -36,6 +36,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -55,11 +57,10 @@ import es.org.cxn.backapp.model.form.responses.payments.PaymentResponse;
 import es.org.cxn.backapp.service.PaymentsService;
 import es.org.cxn.backapp.service.dto.PaymentDetails;
 import es.org.cxn.backapp.service.exceptions.PaymentsServiceException;
-import jakarta.validation.Valid;
 
 /**
- * Controller for handling payment-related operations. Provides endpoints for
- * creating, retrieving, updating, and managing payments.
+ * Controller for handling payment-related operations. Provides endpoints for creating, retrieving, updating, and
+ * managing payments.
  */
 @RestController
 @RequestMapping("/api/payments")
@@ -73,8 +74,7 @@ public class PaymentsController {
     /**
      * Constructs a controller with the specified dependencies.
      *
-     * @param service The payments service to be used by this controller. Must not
-     *                be null.
+     * @param service The payments service to be used by this controller. Must not be null.
      * @throws NullPointerException if the provided service is null.
      */
     public PaymentsController(final PaymentsService service) {

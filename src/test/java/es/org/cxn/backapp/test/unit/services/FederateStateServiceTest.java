@@ -84,6 +84,7 @@ import es.org.cxn.backapp.service.impl.storage.FileLocation;
  */
 @ExtendWith(MockitoExtension.class)
 class FederateStateServiceTest {
+
     /**
      * Constant representing the email address of the user. This value is used to
      * identify the user's email in the system.
@@ -171,6 +172,20 @@ class FederateStateServiceTest {
     @InjectMocks
     private DefaultFederateStateService federateStateService;
 
+    /**
+     * Default constructor for the test class.
+     */
+    FederateStateServiceTest() {
+        // Default constructor
+    }
+
+    /**
+     * Verifies that federating a member saves front and back DNI images, creates a
+     * federate payment, and persists the updated state when the current state is
+     * federated.
+     *
+     * @throws Exception if configuring mocks or executing the test fails
+     */
     @Test
     void federateMemberShouldSaveImagesAndUpdateStateWhenStateIsFederate() throws Exception {
         // Arrange
@@ -211,6 +226,13 @@ class FederateStateServiceTest {
         verify(federateStateRepository, times(1)).save(any(PersistentFederateStateEntity.class));
     }
 
+    /**
+     * Verifies that federating a non-federated member saves both DNI images,
+     * creates
+     * a federate payment, and transitions the persisted state to in-progress.
+     *
+     * @throws Exception if configuring mocks or executing the test fails
+     */
     @Test
     void federateMemberShouldSaveImagesAndUpdateStateWhenStateIsNoFederate() throws Exception {
         // Arrange
@@ -253,6 +275,13 @@ class FederateStateServiceTest {
         verify(federateStateRepository, times(1)).save(any(PersistentFederateStateEntity.class));
     }
 
+    /**
+     * Verifies that federating a member throws a federate state service exception
+     * with the expected error message when saving a DNI image fails with an
+     * {@link IOException}.
+     *
+     * @throws Exception if configuring mocks or executing the test fails
+     */
     @Test
     void federateMemberShouldThrowExceptionWhenImageSavingFails() throws Exception {
         // Arrange
@@ -277,6 +306,13 @@ class FederateStateServiceTest {
         verifyNoMoreInteractions(imageStorageService);
     }
 
+    /**
+     * Verifies that federating a member throws a federate state service exception
+     * without invoking image storage when the current federate state is already
+     * in-progress.
+     *
+     * @throws UserServiceException if looking up the user by email fails
+     */
     @Test
     void federateMemberShouldThrowExceptionWhenStateIsInvalid() throws UserServiceException {
         // Arrange
@@ -298,6 +334,12 @@ class FederateStateServiceTest {
         verifyNoInteractions(imageStorageService);
     }
 
+    /**
+     * Verifies that federating a member propagates a {@code UserServiceException}
+     * without touching the federate state repository when the user lookup fails.
+     *
+     * @throws UserServiceException if looking up the user by email fails
+     */
     @Test
     void federateMemberShouldThrowExceptionWhenUserNotFound() throws UserServiceException {
         // Arrange
@@ -311,11 +353,20 @@ class FederateStateServiceTest {
         verifyNoInteractions(federateStateRepository);
     }
 
+    /**
+     * Configures the mock image storage base directory before each test execution.
+     */
     @BeforeEach
     public void setup() {
         ReflectionTestUtils.setField(imageStorageService, "baseDirectory", "mock-directory");
     }
 
+    /**
+     * Verifies that toggling automatic renewal throws a federate state service
+     * exception when no federate state entity exists for the user's DNI.
+     *
+     * @throws UserServiceException if looking up the user by email fails
+     */
     @Test
     void testChangeAutoRenewNoFederateStateFound() throws UserServiceException {
         // Arrange
@@ -332,6 +383,12 @@ class FederateStateServiceTest {
         });
     }
 
+    /**
+     * Verifies that toggling automatic renewal succeeds and persists the updated
+     * entity when the user is federated.
+     *
+     * @throws Exception if configuring mocks or executing the test fails
+     */
     @Test
     void testChangeAutoRenewSuccess() throws Exception {
         // Arrange
@@ -359,6 +416,12 @@ class FederateStateServiceTest {
         verify(federateStateRepository).save(federateStateEntity); // Ensure that save was called
     }
 
+    /**
+     * Verifies that toggling automatic renewal throws a federate state service
+     * exception when the user is not federated.
+     *
+     * @throws UserServiceException if looking up the user by email fails
+     */
     @Test
     void testChangeAutoRenewThrowsExceptionWhenNotFederated() throws UserServiceException {
         // Arrange
@@ -379,6 +442,13 @@ class FederateStateServiceTest {
         });
     }
 
+    /**
+     * Verifies that toggling automatic renewal flips the flag to {@code true} and
+     * saves the entity for a federated user.
+     *
+     * @throws UserServiceException          if looking up the user by email fails
+     * @throws FederateStateServiceException if updating automatic renewal fails
+     */
     @Test
     void testChangeAutoRenewTogglesAutoRenewWhenFederated() throws UserServiceException, FederateStateServiceException {
         // Arrange
@@ -405,6 +475,16 @@ class FederateStateServiceTest {
         verify(federateStateRepository).save(federateState);
     }
 
+    /**
+     * Verifies that confirming cancellation for a federated user clears the payment
+     * reference, removes the payment, sets the state to non-federate, and saves the
+     * entity.
+     *
+     * @throws FederateStateServiceException if updating the federate state fails
+     * @throws UserServiceException          if looking up user information fails
+     * @throws PaymentsServiceException      if removing the associated payment
+     *                                       fails
+     */
     @Test
     void testConfirmCancelFederateFederate()
             throws FederateStateServiceException, UserServiceException, PaymentsServiceException {
@@ -432,6 +512,14 @@ class FederateStateServiceTest {
         verify(federateStateRepository).save(federateStateEntity); // Verify that save was called
     }
 
+    /**
+     * Verifies that confirming cancellation transitions an in-progress federate
+     * state to federated and persists the updated entity.
+     *
+     * @throws FederateStateServiceException if updating the federate state fails
+     * @throws UserServiceException          if looking up user information fails
+     * @throws PaymentsServiceException      if removing an associated payment fails
+     */
     @Test
     void testConfirmCancelFederateInProgress()
             throws FederateStateServiceException, UserServiceException, PaymentsServiceException {
@@ -461,6 +549,10 @@ class FederateStateServiceTest {
         verify(federateStateRepository).save(persistentFederateStateEntity);
     }
 
+    /**
+     * Verifies that confirming cancellation throws a federate state service
+     * exception when the entity is already in a non-federate state.
+     */
     @Test
     void testConfirmCancelFederateNoFederate() {
         // Arrange
@@ -478,6 +570,13 @@ class FederateStateServiceTest {
         });
     }
 
+    /**
+     * Verifies that confirming cancellation propagates a
+     * {@code PaymentsServiceException}
+     * when removing the associated payment fails.
+     *
+     * @throws PaymentsServiceException if payment removal throws an error
+     */
     @Test
     void testConfirmCancelFederatePaymentRemovalError() throws PaymentsServiceException {
         // Arrange
@@ -500,6 +599,10 @@ class FederateStateServiceTest {
         });
     }
 
+    /**
+     * Verifies that confirming cancellation throws a federate state service
+     * exception when no federate state record exists for the given DNI.
+     */
     @Test
     void testConfirmCancelFederateUserNotFound() {
         // Arrange
@@ -512,6 +615,11 @@ class FederateStateServiceTest {
         });
     }
 
+    /**
+     * Verifies that {@code federateStateService.getAll()} returns all persisted
+     * federate state entries with matching fields when repository records are
+     * present.
+     */
     @Test
     void testGetAllFederateStateReturnEmpty() {
         List<PersistentFederateStateEntity> listOfFederateState = new ArrayList<>();
@@ -565,6 +673,13 @@ class FederateStateServiceTest {
 
     }
 
+    /**
+     * Verifies that {@code federateStateService.getFederateDataByEmail(String)}
+     * throws a federate state service exception when no federate record exists for
+     * the user's DNI.
+     *
+     * @throws UserServiceException if looking up the user by email fails
+     */
     @Test
     void testGetFederateDataNoFederateStateFound() throws UserServiceException {
         // Arrange
@@ -581,6 +696,14 @@ class FederateStateServiceTest {
         });
     }
 
+    /**
+     * Verifies that {@code federateStateService.getFederateDataByEmail(String)}
+     * returns the matching federate state entity when the user and federate record
+     * exist.
+     *
+     * @throws UserServiceException          if looking up the user by email fails
+     * @throws FederateStateServiceException if retrieving federate state data fails
+     */
     @Test
     void testGetFederateDataSuccess() throws UserServiceException, FederateStateServiceException {
         // Arrange
@@ -600,6 +723,14 @@ class FederateStateServiceTest {
         assertEquals(federateState, result);
     }
 
+    /**
+     * Verifies that {@code federateStateService.updateDni} wraps an
+     * {@link IOException}
+     * from image storage into a federate state service exception without saving the
+     * entity or processing the back image.
+     *
+     * @throws Exception if configuring mocks or executing the test fails
+     */
     @Test
     void testUpdateDniIOException() throws Exception {
         // Arrange
@@ -630,6 +761,13 @@ class FederateStateServiceTest {
         verify(federateStateRepository, never()).save(any());
     }
 
+    /**
+     * Verifies that {@code federateStateService.updateDni} stores both DNI images,
+     * updates the federate state entity URLs, and persists the changes for a
+     * federate user.
+     *
+     * @throws Exception if configuring mocks or executing the test fails
+     */
     @Test
     void testUpdateDniSuccess() throws Exception {
         // Arrange
@@ -658,6 +796,12 @@ class FederateStateServiceTest {
         verify(imageStorageService).saveImage(backDniFile, FileLocation.DNI, USER_DNI);
     }
 
+    /**
+     * Verifies that {@code federateStateService.updateDni} throws a federate state
+     * service exception when the user is not in a federate state.
+     *
+     * @throws Exception if configuring mocks or executing the test fails
+     */
     @Test
     void testUpdateDniUserNotFederate() throws Exception {
 

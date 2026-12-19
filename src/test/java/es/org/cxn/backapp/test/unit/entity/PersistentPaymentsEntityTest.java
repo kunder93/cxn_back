@@ -45,6 +45,13 @@ import es.org.cxn.backapp.model.persistence.payments.PersistentPaymentsEntity;
 class PersistentPaymentsEntityTest {
 
     /**
+     * Default constructor for the integration test class.
+     */
+    PersistentPaymentsEntityTest() {
+        // Default constructor
+    }
+
+    /**
      * Test the getters and setters of the {@link PersistentPaymentsEntity} class.
      * This test verifies that all the fields of the
      * {@link PersistentPaymentsEntity} class are set correctly through the setters

@@ -166,7 +166,7 @@
 
         <module name="ImportOrder">
             <property name="groups"
-                      value="java,javax,jakarta,org,es,com"/>
+                      value="java,javax,jakarta,org,com,es"/>
             <property name="ordered" value="true"/>
             <property name="separated" value="true"/>
             <property name="option" value="top"/>
@@ -198,7 +198,10 @@
 
         <module name="MethodParamPad"/>
 
-        <module name="NoWhitespaceAfter"/>
+        <module name="NoWhitespaceAfter">
+            <property name="tokens"
+                    value="ARRAY_DECLARATOR, BNOT, DEC, DOT, INC, LNOT, UNARY_MINUS, UNARY_PLUS, METHOD_REF"/>
+        </module>
 
         <module name="NoWhitespaceBefore"/>
 
@@ -224,7 +227,6 @@
 
         <module name="RedundantModifier"/>
 
-        <module name="InterfaceMemberImpliedModifier"/>
 
         <!--  -->
         <!-- BLOCKS                                             -->

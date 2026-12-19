@@ -28,6 +28,11 @@ package es.org.cxn.backapp.filter;
 
 import java.io.IOException;
 
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -40,27 +45,20 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import es.org.cxn.backapp.AppURL;
 import es.org.cxn.backapp.exceptions.DisabledUserException;
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * A custom filter that checks if the authenticated user is enabled before
- * processing the request. This filter extends {@link OncePerRequestFilter} to
- * ensure it is executed once per request.
+ * A custom filter that checks if the authenticated user is enabled before processing the request. This filter extends
+ * {@link OncePerRequestFilter} to ensure it is executed once per request.
  *
- * The filter performs the following: - Validates if the authenticated user is
- * enabled. - Clears the security context and throws an exception if the user is
- * disabled. - Skips filtering for specific URLs such as `/h2-console` or
+ * The filter performs the following: - Validates if the authenticated user is enabled. - Clears the security context
+ * and throws an exception if the user is disabled. - Skips filtering for specific URLs such as `/h2-console` or
  * authentication-related endpoints.
  *
- * Dependencies: - {@link UserDetailsService} to load user details and verify if
- * the user is enabled. - {@link SecurityContextHolder} to manage the security
- * context.
+ * Dependencies: - {@link UserDetailsService} to load user details and verify if the user is enabled. -
+ * {@link SecurityContextHolder} to manage the security context.
  *
- * Exclusions: - Certain endpoints are excluded from this filter via the
- * {@link #shouldNotFilter(HttpServletRequest)} method.
+ * Exclusions: - Certain endpoints are excluded from this filter via the {@link #shouldNotFilter(HttpServletRequest)}
+ * method.
  */
 @Component
 public class EnableUserRequestFilter extends OncePerRequestFilter {
@@ -78,8 +76,7 @@ public class EnableUserRequestFilter extends OncePerRequestFilter {
     /**
      * Constructs an instance of {@code EnableUserRequestFilter}.
      *
-     * @param usrDetailsService the {@link UserDetailsService} to use for user
-     *                          validation.
+     * @param usrDetailsService the {@link UserDetailsService} to use for user validation.
      */
     public EnableUserRequestFilter(final UserDetailsService usrDetailsService) {
         super();
@@ -87,9 +84,8 @@ public class EnableUserRequestFilter extends OncePerRequestFilter {
     }
 
     /**
-     * Filters requests to check if the authenticated user is enabled. If the user
-     * is disabled, clears the security context and throws an
-     * {@link IllegalStateException}.
+     * Filters requests to check if the authenticated user is enabled. If the user is disabled, clears the security
+     * context and throws an {@link IllegalStateException}.
      *
      * @param request     the HTTP request.
      * @param response    the HTTP response.
@@ -130,12 +126,11 @@ public class EnableUserRequestFilter extends OncePerRequestFilter {
     }
 
     /**
-     * Determines whether this filter should not apply to a given request. Excludes
-     * requests to specific endpoints such as `/h2-console`, `/sign-up`, and others.
+     * Determines whether this filter should not apply to a given request. Excludes requests to specific endpoints such
+     * as `/h2-console`, `/sign-up`, and others.
      *
      * @param request the current HTTP request.
-     * @return {@code true} if the request should not be filtered; {@code false}
-     *         otherwise.
+     * @return {@code true} if the request should not be filtered; {@code false} otherwise.
      *
      * @throws ServletException if a servlet-related error occurs.
      */
@@ -143,12 +138,16 @@ public class EnableUserRequestFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(final HttpServletRequest request) throws ServletException {
         final var requestURI = request.getRequestURI();
         final var httpMethod = request.getMethod();
+
         LOGGER.info("La URI en shouldNotFilter de ENABLE USER es: {}", requestURI);
-        final var value = requestURI.startsWith("/h2-console") || requestURI.startsWith(AppURL.SIGN_UP_URL)
-                || requestURI.startsWith(AppURL.SIGN_IN_URL) || requestURI.startsWith("/api/address/getCountries")
+
+        final var value = requestURI.startsWith("/h2-console")
+                || requestURI.startsWith(AppURL.SIGN_UP_URL)
+                || requestURI.startsWith(AppURL.SIGN_IN_URL)
+                || requestURI.startsWith("/api/address/getCountries")
                 || requestURI.startsWith("/getAllLichessProfiles")
-                || (requestURI.matches(AppURL.CHESS_QUESTION_URL) && "POST".equals(httpMethod))
-                || (requestURI.matches("/api/[^/]+/lichessAuth") && "GET".equals(httpMethod))
+                || requestURI.matches(AppURL.CHESS_QUESTION_URL) && "POST".equals(httpMethod)
+                || requestURI.matches("/api/[^/]+/lichessAuth") && "GET".equals(httpMethod)
                 || requestURI.startsWith(AppURL.PARTICIPANTS_URL) && "POST".equals(httpMethod);
 
         LOGGER.info("El valor devuelto por shouldNotFilter es: {}", value);

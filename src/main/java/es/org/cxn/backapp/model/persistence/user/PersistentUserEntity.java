@@ -33,15 +33,6 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
-import es.org.cxn.backapp.model.FederateState;
-import es.org.cxn.backapp.model.UserEntity;
-import es.org.cxn.backapp.model.persistence.PersistentAddressEntity;
-import es.org.cxn.backapp.model.persistence.PersistentFederateStateEntity;
-import es.org.cxn.backapp.model.persistence.PersistentLichessAuthEntity;
-import es.org.cxn.backapp.model.persistence.PersistentOAuthAuthorizationRequestEntity;
-import es.org.cxn.backapp.model.persistence.PersistentProfileImageEntity;
-import es.org.cxn.backapp.model.persistence.PersistentRoleEntity;
-import es.org.cxn.backapp.model.persistence.team.PersistentTeamEntity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -57,6 +48,17 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
+
+import es.org.cxn.backapp.model.FederateState;
+import es.org.cxn.backapp.model.UserEntity;
+import es.org.cxn.backapp.model.persistence.PersistentAddressEntity;
+import es.org.cxn.backapp.model.persistence.PersistentFederateStateEntity;
+import es.org.cxn.backapp.model.persistence.PersistentLichessAuthEntity;
+import es.org.cxn.backapp.model.persistence.PersistentOAuthAuthorizationRequestEntity;
+import es.org.cxn.backapp.model.persistence.PersistentProfileImageEntity;
+import es.org.cxn.backapp.model.persistence.PersistentRoleEntity;
+import es.org.cxn.backapp.model.persistence.team.PersistentTeamEntity;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -95,9 +97,8 @@ public class PersistentUserEntity implements UserEntity {
      * The user's profile details, including name, surname, birthdate, and gender.
      *
      * <p>
-     * This field is marked as {@code @Embedded}, meaning it is part of the
-     * {@code PersistentUserEntity} and will be stored in the same table. It is also
-     * annotated with {@code @NonNull}, ensuring that this field cannot be null.
+     * This field is marked as {@code @Embedded}, meaning it is part of the {@code PersistentUserEntity} and will be
+     * stored in the same table. It is also annotated with {@code @NonNull}, ensuring that this field cannot be null.
      * </p>
      */
     @Embedded
@@ -134,8 +135,8 @@ public class PersistentUserEntity implements UserEntity {
      * Date time when user initiate unsubscribe proccess.
      */
     @Column(name = "unsubscribe_date", nullable = true, unique = false)
-    @Builder.Default
-    private LocalDateTime unsubscribeDate = null;
+    private LocalDateTime unsubscribeDate;
+
     /**
      * User status boolean, enabled or disiabled, true or false.
      */
@@ -203,9 +204,6 @@ public class PersistentUserEntity implements UserEntity {
     @JoinColumn(name = "preferred_team_name", referencedColumnName = "name", nullable = true)
     private PersistentTeamEntity teamPreferred;
 
-
-
-
     /**
      * No-args constructor. If use remember change values of federateState cause it needs valid user dni.
      */
@@ -262,7 +260,6 @@ public class PersistentUserEntity implements UserEntity {
         }
     }
 
-
     /**
      * Add new role.
      */
@@ -301,14 +298,14 @@ public class PersistentUserEntity implements UserEntity {
     public String getCompleteName() {
         return profile.getName() + " " +  profile.getFirstSurname() +  " " + profile.getSecondSurname();
     }
+
     /**
      * Hash code with dni and email fields.
      */
-    @Override
+    @Override 
     public int hashCode() {
         return Objects.hash(dni, email);
-    }
-
+    } 
 
     /**
      * Remove role.

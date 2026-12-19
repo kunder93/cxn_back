@@ -384,13 +384,11 @@
 			<groupId>ch.qos.logback</groupId>
 			<artifactId>logback-classic</artifactId>
 		</dependency>
-<dependency>
-    <groupId>com.google.guava</groupId>
-    <artifactId>guava</artifactId>
-    <version>${guava.version}</version>
-</dependency>
-
-
+		<dependency>
+			<groupId>com.google.guava</groupId>
+			<artifactId>guava</artifactId>
+			<version>${guava.version}</version>
+		</dependency>
 		<!-- Java JWT -->
 		<dependency>
 			<groupId>io.jsonwebtoken</groupId>
@@ -694,14 +692,14 @@
 				<configuration>
 					<annotationProcessorPaths>
 						<path>
-							<groupId>com.github.therapi</groupId>
-							<artifactId>therapi-runtime-javadoc-scribe</artifactId>
-							<version>${therapi.runtime.version}</version>
-						</path>
-						<path>
 							<groupId>org.projectlombok</groupId>
 							<artifactId>lombok</artifactId>
 							<version>${lombok.version}</version>
+						</path>
+						<path>
+							<groupId>com.github.therapi</groupId>
+							<artifactId>therapi-runtime-javadoc-scribe</artifactId>
+							<version>${therapi.runtime.version}</version>
 						</path>
 					</annotationProcessorPaths>
 					<compilerArgs>
@@ -713,7 +711,7 @@
 					<release>${java.version}</release>
 				</configuration>
 			</plugin>
-			<plugin>
+				<plugin>
 				<!-- JaCoCo -->
 				<!-- Generates coverage data from Surefire. -->
 				<groupId>org.jacoco</groupId>
@@ -741,6 +739,8 @@
 				<configuration>
 					<show>private</show>
 					<nohelp>true</nohelp>
+					<failOnError>true</failOnError>
+					<failOnWarnings>true</failOnWarnings>
 				</configuration>
 			</plugin>
 			<plugin>
@@ -858,8 +858,8 @@
 					<testWindowtitle>API Test for ${project.name}
 						${project.version}</testWindowtitle>
 					<show>private</show>
-		<doclint>all</doclint>
-		<failOnWarnings>true</failOnWarnings>
+					<doclint>all</doclint>
+					<failOnWarnings>true</failOnWarnings>
 				</configuration>
 				<reportSets>
 					<reportSet>

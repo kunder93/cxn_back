@@ -31,6 +31,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import jakarta.transaction.Transactional;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -47,20 +49,18 @@ import es.org.cxn.backapp.model.persistence.user.UserProfile;
 import es.org.cxn.backapp.model.persistence.user.UserType;
 import es.org.cxn.backapp.repository.PaymentsEntityRepository;
 import es.org.cxn.backapp.repository.UserEntityRepository;
-import jakarta.transaction.Transactional;
 
 /**
  * Integration tests for the {@link PaymentsEntityRepository}.
  * <p>
- * This class contains tests that verify the correct behavior of the
- * {@link PaymentsEntityRepository} in a Spring Boot application context. Tests
- * are performed within a transactional context to ensure database changes are
- * rolled back after the test execution.
+ * This class contains tests that verify the correct behavior of the {@link PaymentsEntityRepository} in a Spring Boot
+ * application context. Tests are performed within a transactional context to ensure database changes are rolled back
+ * after the test execution.
  * </p>
  *
  * <p>
- * Each test verifies the functionality of a specific method in the repository,
- * such as creating, reading, updating, and deleting payment entities.
+ * Each test verifies the functionality of a specific method in the repository, such as creating, reading, updating, and
+ * deleting payment entities.
  * </p>
  *
  * <p>
@@ -76,9 +76,8 @@ class PaymentsRepositoryIT {
     /**
      * Repository for managing persistence operations related to payment entities.
      * <p>
-     * This field is autowired by Spring, providing access to the
-     * {@link PaymentsEntityRepository} for performing CRUD operations and custom
-     * queries on the payments table.
+     * This field is autowired by Spring, providing access to the {@link PaymentsEntityRepository} for performing CRUD
+     * operations and custom queries on the payments table.
      * </p>
      */
     @Autowired
@@ -87,9 +86,8 @@ class PaymentsRepositoryIT {
     /**
      * Repository for managing persistence operations related to user entities.
      * <p>
-     * This field is autowired by Spring, providing access to the
-     * {@link UserEntityRepository} for performing CRUD operations and custom
-     * queries on the users table.
+     * This field is autowired by Spring, providing access to the {@link UserEntityRepository} for performing CRUD
+     * operations and custom queries on the users table.
      * </p>
      */
     @Autowired
@@ -98,18 +96,24 @@ class PaymentsRepositoryIT {
     /**
      * A sample DNI value used for testing purposes.
      * <p>
-     * This constant represents the unique identifier of a user and is used to
-     * associate payment records with a specific user in test cases.
+     * This constant represents the unique identifier of a user and is used to associate payment records with a specific
+     * user in test cases.
      * </p>
      */
     private final String userDni = "32721850X";
 
     /**
+     * Default constructor for the integration test class.
+     */
+    PaymentsRepositoryIT() {
+        // Default constructor
+    }
+
+    /**
      * Test case for creating a payment entity and verifying its saved state.
      * <p>
-     * This test verifies that a payment entity can be saved successfully and its
-     * attributes (e.g., amount, description, category, created date) match the
-     * expected values.
+     * This test verifies that a payment entity can be saved successfully and its attributes (e.g., amount, description,
+     * category, created date) match the expected values.
      * </p>
      */
     @Transactional
@@ -151,11 +155,10 @@ class PaymentsRepositoryIT {
     }
 
     /**
-     * Test case for deleting a payment entity and verifying that it is no longer
-     * present.
+     * Test case for deleting a payment entity and verifying that it is no longer present.
      * <p>
-     * This test verifies that a payment entity can be deleted successfully, and
-     * that querying the entity by its ID returns an empty result.
+     * This test verifies that a payment entity can be deleted successfully, and that querying the entity by its ID
+     * returns an empty result.
      * </p>
      */
     @Transactional
@@ -191,8 +194,7 @@ class PaymentsRepositoryIT {
     }
 
     /**
-     * Initializes the test setup by saving a test user to the database. This method
-     * is executed before each test case.
+     * Initializes the test setup by saving a test user to the database. This method is executed before each test case.
      */
     @BeforeEach
     void initialize() {
@@ -220,8 +222,8 @@ class PaymentsRepositoryIT {
     /**
      * Test case for reading a payment entity from the repository.
      * <p>
-     * This test verifies that a saved payment entity can be retrieved by its ID,
-     * and that the attributes of the retrieved entity match the expected values.
+     * This test verifies that a saved payment entity can be retrieved by its ID, and that the attributes of the
+     * retrieved entity match the expected values.
      * </p>
      */
     @Transactional
@@ -269,8 +271,8 @@ class PaymentsRepositoryIT {
     /**
      * Test case for updating a payment entity and verifying the updated values.
      * <p>
-     * This test verifies that a payment entity can be updated successfully, and
-     * that the updated values are correctly persisted.
+     * This test verifies that a payment entity can be updated successfully, and that the updated values are correctly
+     * persisted.
      * </p>
      */
     @Transactional

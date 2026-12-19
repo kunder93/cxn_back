@@ -31,6 +31,10 @@ import java.time.LocalDate;
 import java.util.Set;
 import java.util.stream.Stream;
 
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -42,22 +46,17 @@ import org.junit.jupiter.params.provider.ValueSource;
 import es.org.cxn.backapp.model.form.Constants;
 import es.org.cxn.backapp.model.form.requests.SignUpRequestForm;
 import es.org.cxn.backapp.model.persistence.user.UserType;
-import jakarta.validation.ConstraintViolation;
-import jakarta.validation.Validation;
-import jakarta.validation.Validator;
 
 /**
- * Unit tests for validating {@link SignUpRequestForm} using Bean Validation
- * (JSR 380). These tests cover a range of scenarios for the form fields to
- * ensure that validation constraints are correctly enforced.
+ * Unit tests for validating {@link SignUpRequestForm} using Bean Validation (JSR 380). These tests cover a range of
+ * scenarios for the form fields to ensure that validation constraints are correctly enforced.
  * <p>
- * The tests check for valid and invalid values across various fields of the
- * {@link SignUpRequestForm} class, such as DNI, name, and other form fields.
- * Each test method is designed to assert that the form behaves as expected
- * under different conditions.
+ * The tests check for valid and invalid values across various fields of the {@link SignUpRequestForm} class, such as
+ * DNI, name, and other form fields. Each test method is designed to assert that the form behaves as expected under
+ * different conditions.
  * <p>
- * This class uses {@link jakarta.validation.Validator} to validate the form and
- * checks that the constraints are correctly applied and reported.
+ * This class uses {@link jakarta.validation.Validator} to validate the form and checks that the constraints are
+ * correctly applied and reported.
  * </p>
  *
  * <p>
@@ -66,98 +65,97 @@ import jakarta.validation.Validator;
  */
 final class TestSignUpRequestValidation {
         /**
-         * A valid name used for testing purposes. Represents a typical first name for a
-         * user in form validation tests.
+         * A valid name used for testing purposes. Represents a typical first name for a user in form validation tests.
          */
         private static final String VALID_NAME = "Jacinto";
 
         /**
-         * A valid first surname used for testing purposes. Represents a typical first
-         * surname for a user in form validation tests.
+         * A valid first surname used for testing purposes. Represents a typical first surname for a user in form
+         * validation tests.
          */
         private static final String VALID_FIRST_SURNAME = "Anacletio";
 
         /**
-         * A valid second surname used for testing purposes. Represents a typical second
-         * surname for a user in form validation tests.
+         * A valid second surname used for testing purposes. Represents a typical second surname for a user in form
+         * validation tests.
          */
         private static final String VALID_SECOND_SURNAME = "Juartillo";
 
         /**
-         * A valid birth date used for testing purposes. Represents a typical date of
-         * birth for a user in form validation tests.
+         * A valid birth date used for testing purposes. Represents a typical date of birth for a user in form
+         * validation tests.
          */
         private static final LocalDate VALID_BIRTH_DATE = LocalDate.ofYearDay(1993, 2);
 
         /**
-         * A valid gender value used for testing purposes. Represents a typical gender
-         * for a user in form validation tests.
+         * A valid gender value used for testing purposes. Represents a typical gender for a user in form validation
+         * tests.
          */
         private static final String VALID_GENDER = "male";
 
         /**
-         * A valid password used for testing purposes. Represents a typical valid
-         * password for a user in form validation tests.
+         * A valid password used for testing purposes. Represents a typical valid password for a user in form validation
+         * tests.
          */
         private static final String VALID_PASSWORD = "OneValidPassword";
 
         /**
-         * A valid email address used for testing purposes. Represents a typical valid
-         * email address for a user in form validation tests.
+         * A valid email address used for testing purposes. Represents a typical valid email address for a user in form
+         * validation tests.
          */
         private static final String VALID_EMAIL = "santi@santi.es";
 
         /**
-         * A valid DNI (Documento Nacional de Identidad) used for testing purposes.
-         * Represents a typical valid DNI for a user in form validation tests.
+         * A valid DNI (Documento Nacional de Identidad) used for testing purposes. Represents a typical valid DNI for a
+         * user in form validation tests.
          */
         private static final String VALID_DNI = "32721859N";
 
         /**
-         * A valid postal code used for testing purposes. Represents a typical postal
-         * code for a user in form validation tests.
+         * A valid postal code used for testing purposes. Represents a typical postal code for a user in form validation
+         * tests.
          */
         private static final String VALID_POSTAL_CODE = "15570";
 
         /**
-         * A valid apartment number used for testing purposes. Represents a typical
-         * apartment number for a user in form validation tests.
+         * A valid apartment number used for testing purposes. Represents a typical apartment number for a user in form
+         * validation tests.
          */
         private static final String VALID_APARTMENT_NUMBER = "4";
 
         /**
-         * A valid building name used for testing purposes. Represents a typical
-         * building name for a user in form validation tests.
+         * A valid building name used for testing purposes. Represents a typical building name for a user in form
+         * validation tests.
          */
         private static final String VALID_BUILDING = "fed";
 
         /**
-         * A valid street name used for testing purposes. Represents a typical street
-         * name for a user in form validation tests.
+         * A valid street name used for testing purposes. Represents a typical street name for a user in form validation
+         * tests.
          */
         private static final String VALID_STREET = "Rua Marina Española";
 
         /**
-         * A valid city name used for testing purposes. Represents a typical city name
-         * for a user in form validation tests.
+         * A valid city name used for testing purposes. Represents a typical city name for a user in form validation
+         * tests.
          */
         private static final String VALID_CITY = "Naron";
 
         /**
-         * A valid country numeric code used for testing purposes. Represents a typical
-         * numeric code for a country in form validation tests.
+         * A valid country numeric code used for testing purposes. Represents a typical numeric code for a country in
+         * form validation tests.
          */
         private static final Integer VALID_COUNTRY_NUMERIC_CODE = Integer.valueOf(340);
 
         /**
-         * A valid country subdivision name used for testing purposes. Represents a
-         * typical country subdivision name for a user in form validation tests.
+         * A valid country subdivision name used for testing purposes. Represents a typical country subdivision name for
+         * a user in form validation tests.
          */
         private static final String VALID_COUNTRY_SUBDIVISION_NAME = "Angunio";
 
         /**
-         * A valid user type used for testing purposes. Represents a typical user type
-         * for a user in form validation tests.
+         * A valid user type used for testing purposes. Represents a typical user type for a user in form validation
+         * tests.
          */
         private static final UserType VALID_KIND_MEMBER = UserType.SOCIO_NUMERO;
 
@@ -170,13 +168,15 @@ final class TestSignUpRequestValidation {
          * An example past date.
          */
         private static final LocalDate VALID_DATE_1 = LocalDate.of(1993, 6, 15);
+
         /**
          * An example older past date.
          */
         private static final LocalDate VALID_DATE_2 = LocalDate.of(1930, 3, 10);
+
         /**
-         * Validator instance used to perform validation on {@link SignUpRequestForm}
-         * objects. This instance is initialized before each test method runs.
+         * Validator instance used to perform validation on {@link SignUpRequestForm} objects. This instance is
+         * initialized before each test method runs.
          */
         private Validator validator;
 
@@ -188,7 +188,10 @@ final class TestSignUpRequestValidation {
         }
 
         /**
-         * @return LocalDate cases for birth date field test.
+         * Provides candidate {@link LocalDate} values representing present and future dates for birth date validation
+         * tests.
+         *
+         * @return a stream of present and future {@link LocalDate} test cases
          */
         private static Stream<LocalDate> dateFutureProvider() {
                 return Stream.of(/* after today */ LocalDate.now().plusDays(1), /* others */ LocalDate.now(),
@@ -415,8 +418,7 @@ final class TestSignUpRequestValidation {
         }
 
         /**
-         * Verifies that DNI with more or less 8 numbers and Letter in other order
-         * generates validation error.
+         * Verifies that DNI with more or less 8 numbers and Letter in other order generates validation error.
          *
          * @param dniValue the DNI values for validate.
          */
@@ -526,9 +528,9 @@ final class TestSignUpRequestValidation {
         }
 
         /**
-         * Verifies validation password must be between min(6) and max(20) length.
+         * Verifies validation that a password must be between minimum (6) and maximum (20) characters in length.
          *
-         * @param password
+         * @param password the candidate password outside the valid length bounds
          */
         @DisplayName("Validate password no valid length.")
         @ParameterizedTest
@@ -552,8 +554,7 @@ final class TestSignUpRequestValidation {
         }
 
         /**
-         * Verifies that DNI with 8 numbers and Letter (TRWAGMYFPDXBNJZSQVHLCKE) are
-         * valid.
+         * Verifies that DNI with 8 numbers and Letter (TRWAGMYFPDXBNJZSQVHLCKE) are valid.
          *
          * @param dniValue the DNI values for validate.
          */

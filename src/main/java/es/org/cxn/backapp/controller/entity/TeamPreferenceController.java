@@ -29,6 +29,8 @@ package es.org.cxn.backapp.controller.entity;
 
 import java.util.Objects;
 
+import jakarta.validation.constraints.Size;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -42,11 +44,10 @@ import org.springframework.web.server.ResponseStatusException;
 import es.org.cxn.backapp.service.TeamService;
 import es.org.cxn.backapp.service.dto.UserTeamInfoDto;
 import es.org.cxn.backapp.service.exceptions.TeamServiceException;
-import jakarta.validation.constraints.Size;
 
 /**
- * Controller class for managing team-related operations such as creation,
- * retrieval, modification, and deletion of teams and their members.
+ * Controller class for managing team-related operations such as creation, retrieval, modification, and deletion of
+ * teams and their members.
  */
 @RestController
 @RequestMapping("/api/team/preference")
@@ -73,15 +74,14 @@ public class TeamPreferenceController {
     }
 
     /**
-     * Adds the specified team as the user's preferred team, or removes it if it is
-     * already set as preferred.
+     * Adds the specified team as the user's preferred team, or removes it if it is already set as preferred.
      *
      * @param teamName the name of the team to add or remove as a preferred team.
      * @return the updated user team information.
      */
     @PatchMapping("/{teamName}")
-    public ResponseEntity<UserTeamInfoDto> addOrRemoveUserToTeam(@PathVariable
-    @Size(max = TEAM_NAME_MAX_LENGTH) final String teamName) {
+    public ResponseEntity<UserTeamInfoDto> addOrRemoveUserToTeam(
+            @PathVariable @Size(max = TEAM_NAME_MAX_LENGTH) final String teamName) {
         final var userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
         try {
             final var userInfo = teamService.addOrRemoveTeamPreference(userEmail, teamName);

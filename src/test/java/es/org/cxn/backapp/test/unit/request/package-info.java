@@ -9,15 +9,6 @@
  *
  * <p>
  * Specifically, this package includes:
- * <ul>
- * <li>{@link AuthenticationRequestTest} - Tests for the Authentication request
- * class.</li>
- * <li>{@link CreatePaymentSheetRequestTest} - Tests for the Create Payment
- * Sheet request class.</li>
- * <li>{@link RegularTransportRequestTest} - Tests for the Regular Transport
- * request class.</li>
- * <li>{@link SignUpRequestTest} - Tests for the Sign Up request class.</li>
- * </ul>
  * </p>
  *
  * <p>

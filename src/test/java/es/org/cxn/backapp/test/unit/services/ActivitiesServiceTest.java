@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.services;
 
 /*-
@@ -70,21 +69,13 @@ import es.org.cxn.backapp.service.impl.DefaultActivitiesService;
 import es.org.cxn.backapp.service.impl.storage.DefaultImageStorageService;
 
 /**
- * Unit tests for the {@link DefaultActivitiesService} class, focusing on
- * methods related to activities management such as adding an activity,
- * retrieving an activity by its title, and retrieving all activities. This test
- * class uses Mockito for mocking dependencies and JUnit 5 for test execution.
+ * Unit tests for {@link DefaultActivitiesService} covering activity creation,
+ * retrieval, listing, image loading, and deletion.
  *
  * <p>
- * Tests ensure that the service methods behave as expected, including verifying
- * that activities are correctly saved and retrieved, and that exceptions are
- * thrown when necessary.
- * </p>
- *
- * <p>
- * Mockito is used to mock the dependencies of the service:
- * {@link ActivityEntityRepository} for the data access layer, and
- * {@link DefaultImageStorageService} for image handling.
+ * Uses JUnit 5 and Mockito to mock {@link ActivityEntityRepository} and
+ * {@link DefaultImageStorageService} and verify expected results and
+ * exceptions.
  * </p>
  */
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -125,27 +116,43 @@ class ActivitiesServiceTest {
      * The activity title.
      */
     private final String activityTitle = "Sample activity";
+
     /**
      * The activity description.
      */
     private final String activityDescription = "A sample description";
+
     /**
      * The activity start date.
      */
     private final LocalDateTime activityStartDate = LocalDateTime.now();
+
     /**
      * The activity end date.
      */
     private final LocalDateTime activityEndDate = LocalDateTime.now().plusHours(2);
+
     /**
      * The activity category.
      */
     private final String activityCategory = "Sample category";
+
     /**
      * The activity image source location.
      */
     private final String activityImageSrc = "srcImageSample";
 
+    /**
+     * Default constructor for the test class.
+     */
+    ActivitiesServiceTest() {
+        // Default constructor
+    }
+
+    /**
+     * Initializes {@link #sampleActivity} with default test attributes before each
+     * test execution.
+     */
     @BeforeEach
     void setUp() {
 
@@ -162,10 +169,10 @@ class ActivitiesServiceTest {
     }
 
     /**
-     * Test for the addActivity method to verify a new activity is saved and
-     * returned correctly.
+     * Verifies that {@link DefaultActivitiesService#addActivity} persists and
+     * returns a new activity when the title is not yet taken.
      *
-     * @throws ActivityServiceException
+     * @throws ActivityServiceException if adding the activity fails unexpectedly
      */
     @Test
     void testAddActivity() throws ActivityServiceException {
@@ -189,8 +196,9 @@ class ActivitiesServiceTest {
     }
 
     /**
-     * Test for the addActivity method to verify that an exception is thrown if an
-     * activity with the same title already exists.
+     * Verifies that {@link DefaultActivitiesService#addActivity} throws
+     * {@link ActivityServiceException} when an activity with the same title already
+     * exists.
      *
      * @throws ActivityServiceException if an exception occurs while adding the
      *                                  activity
@@ -212,12 +220,14 @@ class ActivitiesServiceTest {
     }
 
     /**
-     * Test for the addActivity method to verify that if an IOException occurs while
-     * saving the image file, an ActivityServiceException is thrown.
+     * Verifies that {@link DefaultActivitiesService#addActivity} wraps an
+     * {@link IOException} from {@link DefaultImageStorageService#saveImage} into an
+     * {@link ActivityServiceException} without saving the entity.
      *
      * @throws ActivityServiceException if an exception occurs while adding the
      *                                  activity
-     * @throws IOException              When error saving image.
+     * @throws IOException              if an I/O error occurs while saving the
+     *                                  image
      */
     @Test
     void testAddActivityIOExceptionThrown() throws ActivityServiceException, IOException {
@@ -240,8 +250,9 @@ class ActivitiesServiceTest {
     }
 
     /**
-     * Test for the addActivity method to verify that if the activity ID doesn't
-     * exist and the image file is empty, the imageSrc is set to null.
+     * Verifies that {@link DefaultActivitiesService#addActivity} saves the
+     * activity with a {@code null} image source when the provided
+     * {@link MultipartFile} is empty.
      *
      * @throws ActivityServiceException if an exception occurs while adding the
      *                                  activity
@@ -277,6 +288,13 @@ class ActivitiesServiceTest {
         verify(activityRepository, times(1)).save(any(PersistentActivityEntity.class)); // Ensure save was called once
     }
 
+    /**
+     * Verifies that {@link DefaultActivitiesService#getActivityImage} wraps an
+     * {@link IOException} thrown while loading the image into an
+     * {@link ActivityServiceException}.
+     *
+     * @throws Exception if an unexpected error occurs during test execution
+     */
     @Test
     void testGetActivityImageIOExceptionWhileLoadingImage() throws Exception {
         // Arrange
@@ -295,6 +313,13 @@ class ActivitiesServiceTest {
         verify(imageStorageService, times(1)).loadImage(imagePath);
     }
 
+    /**
+     * Verifies that {@link DefaultActivitiesService#getActivityImage} throws
+     * {@link ActivityImageNotFoundException} when the activity has a {@code null}
+     * image source.
+     *
+     * @throws IOException if an I/O error occurs in the test setup
+     */
     @Test
     void testGetActivityImageNoImageSource() throws IOException {
         // Arrange
@@ -311,6 +336,13 @@ class ActivitiesServiceTest {
         verify(imageStorageService, never()).loadImage(anyString());
     }
 
+    /**
+     * Verifies that {@link DefaultActivitiesService#getActivityImage} throws
+     * {@link ActivityImageNotFoundException} when the activity has an empty string
+     * image source.
+     *
+     * @throws IOException if an I/O error occurs in the test setup
+     */
     @Test
     void testGetActivityImageNoImageSourceEmpty() throws IOException {
         // Arrange
@@ -327,6 +359,13 @@ class ActivitiesServiceTest {
         verify(imageStorageService, never()).loadImage(anyString());
     }
 
+    /**
+     * Verifies that {@link DefaultActivitiesService#getActivityImage} throws
+     * {@link ActivityImageNotFoundException} when the activity's image source is
+     * {@code null}.
+     *
+     * @throws IOException if an I/O error occurs in the test setup
+     */
     @Test
     void testGetActivityImageNoImageSourceNull() throws IOException {
         // Arrange
@@ -343,6 +382,12 @@ class ActivitiesServiceTest {
         verify(imageStorageService, never()).loadImage(anyString());
     }
 
+    /**
+     * Verifies that {@link DefaultActivitiesService#getActivityImage} returns the
+     * expected byte array when the activity and image file exist.
+     *
+     * @throws Exception if an unexpected error occurs during test execution
+     */
     @Test
     void testGetActivityImageSuccess() throws Exception {
         // Arrange
@@ -363,8 +408,8 @@ class ActivitiesServiceTest {
     }
 
     /**
-     * Test for the getActivity method to verify that an exception is thrown if an
-     * activity is not found.
+     * Verifies that {@link DefaultActivitiesService#getActivity} throws
+     * {@link ActivityServiceException} when no activity matches the given title.
      */
     @Test
     void testGetActivityNotFound() {
@@ -381,8 +426,10 @@ class ActivitiesServiceTest {
     }
 
     /**
-     * Test for the getActivity method to verify an existing activity is returned by
-     * ID.
+     * Verifies that {@link DefaultActivitiesService#getActivity} returns an
+     * {@link ActivityDto} matching the stored entity when found.
+     *
+     * @throws ActivityServiceException if retrieving the activity fails
      */
     @Test
     void testGetActivitySuccess() throws ActivityServiceException {
@@ -399,8 +446,8 @@ class ActivitiesServiceTest {
     }
 
     /**
-     * Test for the getAllActivities method to verify behavior when no activities
-     * are found.
+     * Verifies that {@link DefaultActivitiesService#getAllActivities} returns an
+     * empty stream when the repository contains no activities.
      */
     @Test
     void testGetAllActivitiesNoActivities() {
@@ -416,6 +463,13 @@ class ActivitiesServiceTest {
         verify(activityRepository, times(1)).findAll();
     }
 
+    /**
+     * Verifies that {@link DefaultActivitiesService#getAllActivities} returns a
+     * stream containing mapped {@link ActivityDto} instances when activities are
+     * present.
+     *
+     * @throws Exception if an unexpected error occurs during test execution
+     */
     @Test
     void testGetAllActivitiesSuccess() throws Exception {
         // Simulate the repository returning a list of activities
@@ -447,8 +501,9 @@ class ActivitiesServiceTest {
     }
 
     /**
-     * Test to verify that removeActivity throws an exception when activity does not
-     * exist.
+     * Verifies that {@link DefaultActivitiesService#remove} throws
+     * {@link ActivityNotFoundException} when no activity exists with the given
+     * title.
      */
     @Test
     void testRemoveActivityNotFound() {
@@ -465,7 +520,10 @@ class ActivitiesServiceTest {
     }
 
     /**
-     * Test to verify that removeActivity successfully deletes an existing activity.
+     * Verifies that {@link DefaultActivitiesService#remove} deletes an existing
+     * activity by title.
+     *
+     * @throws Exception if an unexpected error occurs during test execution
      */
     @Test
     void testRemoveActivitySuccess() throws Exception {

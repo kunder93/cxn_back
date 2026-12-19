@@ -28,9 +28,8 @@ package es.org.cxn.backapp.model;
  */
 
 /**
- * Represents an Address entity with various details about a user's address.
- * This includes the user's DNI, postal code, apartment number, building,
- * street, city, user entity, country, and country subdivision.
+ * Represents an Address entity with various details about a user's address. This includes the user's DNI, postal code,
+ * apartment number, building, street, city, user entity, country, and country subdivision.
  * <p>
  * It provides methods to access these fields.
  * </p>
@@ -96,8 +95,7 @@ public interface AddressEntity extends java.io.Serializable {
   CountryEntity getCountry();
 
   /**
-   * Gets the country subdivision (state, province, etc.) associated with the
-   * address.
+   * Gets the country subdivision (state, province, etc.) associated with the address.
    *
    * @return The address country subdivision.
    */

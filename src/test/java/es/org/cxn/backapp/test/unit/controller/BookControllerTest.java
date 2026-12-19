@@ -58,12 +58,12 @@ import es.org.cxn.backapp.service.impl.DefaultBookService;
 import es.org.cxn.backapp.test.utils.TestJsonUtils;
 
 /**
- * Unit tests for the {@link LibraryController} class.
+ * Unit tests for the {@link BookController} class.
  * <p>
  * This test class contains unit tests for the methods in the
- * {@link LibraryController} class. It uses MockMvc to perform requests and
+ * {@link BookController} class. It uses MockMvc to perform requests and
  * verify responses, and Mockito to mock dependencies like
- * {@link DefaultLibraryService} and {@link DefaultJwtUtils}.
+ * {@link DefaultBookService} and {@link DefaultJwtUtils}.
  * </p>
  * <p>
  * The tests cover various scenarios for managing books, including retrieving,
@@ -75,9 +75,9 @@ import es.org.cxn.backapp.test.utils.TestJsonUtils;
 class BookControllerTest {
 
     /**
-     * The URL for library-related API endpoints.
+     * The URL for book-related API endpoints.
      */
-    private static final String LIBRARY_URL = "/api/resources/book";
+    private static final String BOOK_URL = "/api/resources/book";
 
     /**
      * ISBN for test book add/remove operations.
@@ -100,10 +100,10 @@ class BookControllerTest {
     private MockMvc mockMvc;
 
     /**
-     * Mock of the {@link DefaultLibraryService} used to simulate interactions with
-     * the library service layer.
+     * Mock of the {@link DefaultBookService} used to simulate interactions with
+     * the book service layer.
      * <p>
-     * This mock is used to stub and verify interactions with the library service
+     * This mock is used to stub and verify interactions with the book service
      * during testing, without invoking the actual service layer logic.
      * </p>
      */
@@ -128,6 +128,16 @@ class BookControllerTest {
     @MockitoBean
     private DefaultJwtUtils jwtUtils;
 
+    /**
+     * Default constructor for the test class.
+     */
+    BookControllerTest() {
+        // Default constructor
+    }
+
+    /**
+     * Initializes Mockito annotations and mock fields before each test method runs.
+     */
     @BeforeEach
     public void setUp() {
         MockitoAnnotations.openMocks(this);
@@ -181,7 +191,7 @@ class BookControllerTest {
 
         // Act and Assert
         final var mockedRequest = mockMvc.perform(
-                MockMvcRequestBuilders.delete(LIBRARY_URL + "/{isbn}", TEST_ISBN).accept(MediaType.APPLICATION_JSON))
+                MockMvcRequestBuilders.delete(BOOK_URL + "/{isbn}", TEST_ISBN).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isBadRequest());
         mockedRequest.andExpect(result -> {
             // Verify the response body contains the expected exception message
@@ -206,7 +216,7 @@ class BookControllerTest {
 
         // Act and Assert
         mockMvc.perform(
-                MockMvcRequestBuilders.delete(LIBRARY_URL + "/{isbn}", TEST_ISBN).accept(MediaType.APPLICATION_JSON))
+                MockMvcRequestBuilders.delete(BOOK_URL + "/{isbn}", TEST_ISBN).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk());
     }
 }

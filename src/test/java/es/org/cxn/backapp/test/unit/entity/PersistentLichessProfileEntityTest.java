@@ -12,10 +12,10 @@ package es.org.cxn.backapp.test.unit.entity;
  * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -36,6 +36,17 @@ import org.junit.jupiter.api.Test;
 
 import es.org.cxn.backapp.model.persistence.PersistentLichessProfileEntity;
 
+/**
+ * Unit tests for {@link PersistentLichessProfileEntity}.
+ *
+ * <p>
+ * Verifies initial null field values, explicit null assignment, and getter and
+ * setter accessors for profile metadata and Blitz, Bullet, Classical, Puzzle,
+ * and Rapid statistics.
+ * </p>
+ *
+ * @see PersistentLichessProfileEntity
+ */
 class PersistentLichessProfileEntityTest {
     /**
      * The number of games played in the Blitz category.
@@ -178,15 +189,29 @@ class PersistentLichessProfileEntityTest {
     private static final String USERNAME = "chessMaster";
 
     /**
-     * The Lichess profile entity.
+     * The Lichess profile entity under test.
      */
     private PersistentLichessProfileEntity profile;
 
+    /**
+     * Default constructor for the test class.
+     */
+    PersistentLichessProfileEntityTest() {
+        // Default constructor
+    }
+
+    /**
+     * Initializes a fresh {@link PersistentLichessProfileEntity} before each test.
+     */
     @BeforeEach
     public void setUp() {
         profile = new PersistentLichessProfileEntity();
     }
 
+    /**
+     * Verifies that a newly instantiated {@link PersistentLichessProfileEntity}
+     * starts with {@code null} values for key profile fields.
+     */
     @Test
     void testNullValues() {
         assertNull(profile.getUserDni());
@@ -197,30 +222,51 @@ class PersistentLichessProfileEntityTest {
     }
 
     // Blitz statistics tests
+
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setBlitzGames(Integer)} and
+     * {@link PersistentLichessProfileEntity#getBlitzGames()}.
+     */
     @Test
     void testSetAndGetBlitzGames() {
         profile.setBlitzGames(BLITZ_GAMES);
         assertEquals(BLITZ_GAMES, profile.getBlitzGames());
     }
 
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setBlitzProg(Integer)} and
+     * {@link PersistentLichessProfileEntity#getBlitzProg()}.
+     */
     @Test
     void testSetAndGetBlitzProg() {
         profile.setBlitzProg(BLITZ_PROG);
         assertEquals(BLITZ_PROG, profile.getBlitzProg());
     }
 
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setBlitzProv(Boolean)} and
+     * {@link PersistentLichessProfileEntity#isBlitzProv()}.
+     */
     @Test
     void testSetAndGetBlitzProv() {
         profile.setBlitzProv(BLITZ_PROV);
         assertEquals(BLITZ_PROV, profile.isBlitzProv());
     }
 
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setBlitzRating(Integer)} and
+     * {@link PersistentLichessProfileEntity#getBlitzRating()}.
+     */
     @Test
     void testSetAndGetBlitzRating() {
         profile.setBlitzRating(BLITZ_RATING);
         assertEquals(BLITZ_RATING, profile.getBlitzRating());
     }
 
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setBlitzRd(Integer)} and
+     * {@link PersistentLichessProfileEntity#getBlitzRd()}.
+     */
     @Test
     void testSetAndGetBlitzRd() {
         profile.setBlitzRd(BLITZ_RD);
@@ -228,30 +274,51 @@ class PersistentLichessProfileEntityTest {
     }
 
     // Bullet statistics tests
+
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setBulletGames(Integer)} and
+     * {@link PersistentLichessProfileEntity#getBulletGames()}.
+     */
     @Test
     void testSetAndGetBulletGames() {
         profile.setBulletGames(BULLET_GAMES);
         assertEquals(BULLET_GAMES, profile.getBulletGames());
     }
 
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setBulletProg(Integer)} and
+     * {@link PersistentLichessProfileEntity#getBulletProg()}.
+     */
     @Test
     void testSetAndGetBulletProg() {
         profile.setBulletProg(BULLET_PROG);
         assertEquals(BULLET_PROG, profile.getBulletProg());
     }
 
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setBulletProv(Boolean)} and
+     * {@link PersistentLichessProfileEntity#isBulletProv()}.
+     */
     @Test
     void testSetAndGetBulletProv() {
         profile.setBulletProv(BULLET_PROV);
         assertEquals(BULLET_PROV, profile.isBulletProv());
     }
 
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setBulletRating(Integer)} and
+     * {@link PersistentLichessProfileEntity#getBulletRating()}.
+     */
     @Test
     void testSetAndGetBulletRating() {
         profile.setBulletRating(BULLET_RATING);
         assertEquals(BULLET_RATING, profile.getBulletRating());
     }
 
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setBulletRd(Integer)} and
+     * {@link PersistentLichessProfileEntity#getBulletRd()}.
+     */
     @Test
     void testSetAndGetBulletRd() {
         profile.setBulletRd(BULLET_RD);
@@ -259,30 +326,53 @@ class PersistentLichessProfileEntityTest {
     }
 
     // Classical statistics tests
+
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setClassicalGames(Integer)}
+     * and
+     * {@link PersistentLichessProfileEntity#getClassicalGames()}.
+     */
     @Test
     void testSetAndGetClassicalGames() {
         profile.setClassicalGames(CLASSICAL_GAMES);
         assertEquals(CLASSICAL_GAMES, profile.getClassicalGames());
     }
 
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setClassicalProg(Integer)} and
+     * {@link PersistentLichessProfileEntity#getClassicalProg()}.
+     */
     @Test
     void testSetAndGetClassicalProg() {
         profile.setClassicalProg(CLASSICAL_PROG);
         assertEquals(CLASSICAL_PROG, profile.getClassicalProg());
     }
 
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setClassicalProv(Boolean)} and
+     * {@link PersistentLichessProfileEntity#isClassicalProv()}.
+     */
     @Test
     void testSetAndGetClassicalProv() {
         profile.setClassicalProv(CLASSICAL_PROV);
         assertEquals(CLASSICAL_PROV, profile.isClassicalProv());
     }
 
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setClassicalRating(Integer)}
+     * and
+     * {@link PersistentLichessProfileEntity#getClassicalRating()}.
+     */
     @Test
     void testSetAndGetClassicalRating() {
         profile.setClassicalRating(CLASSICAL_RATING);
         assertEquals(CLASSICAL_RATING, profile.getClassicalRating());
     }
 
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setClassicalRd(Integer)} and
+     * {@link PersistentLichessProfileEntity#getClassicalRd()}.
+     */
     @Test
     void testSetAndGetClassicalRd() {
         profile.setClassicalRd(CLASSICAL_RD);
@@ -290,6 +380,11 @@ class PersistentLichessProfileEntityTest {
     }
 
     // Test the setId() and getId() methods
+
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setIdentifier(String)} and
+     * {@link PersistentLichessProfileEntity#getIdentifier()}.
+     */
     @Test
     void testSetAndGetId() {
         profile.setIdentifier(TEST_ID);
@@ -297,30 +392,51 @@ class PersistentLichessProfileEntityTest {
     }
 
     // Puzzle statistics tests
+
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setPuzzleGames(Integer)} and
+     * {@link PersistentLichessProfileEntity#getPuzzleGames()}.
+     */
     @Test
     void testSetAndGetPuzzleGames() {
         profile.setPuzzleGames(PUZZLE_GAMES);
         assertEquals(PUZZLE_GAMES, profile.getPuzzleGames());
     }
 
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setPuzzleProg(Integer)} and
+     * {@link PersistentLichessProfileEntity#getPuzzleProg()}.
+     */
     @Test
     void testSetAndGetPuzzleProg() {
         profile.setPuzzleProg(PUZZLE_PROG);
         assertEquals(PUZZLE_PROG, profile.getPuzzleProg());
     }
 
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setPuzzleProv(Boolean)} and
+     * {@link PersistentLichessProfileEntity#isPuzzleProv()}.
+     */
     @Test
     void testSetAndGetPuzzleProv() {
         profile.setPuzzleProv(PUZZLE_PROV);
         assertEquals(PUZZLE_PROV, profile.isPuzzleProv());
     }
 
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setPuzzleRating(Integer)} and
+     * {@link PersistentLichessProfileEntity#getPuzzleRating()}.
+     */
     @Test
     void testSetAndGetPuzzleRating() {
         profile.setPuzzleRating(PUZZLE_RATING);
         assertEquals(PUZZLE_RATING, profile.getPuzzleRating());
     }
 
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setPuzzleRd(Integer)} and
+     * {@link PersistentLichessProfileEntity#getPuzzleRd()}.
+     */
     @Test
     void testSetAndGetPuzzleRd() {
         profile.setPuzzleRd(PUZZLE_RD);
@@ -328,36 +444,61 @@ class PersistentLichessProfileEntityTest {
     }
 
     // Rapid statistics tests
+
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setRapidGames(Integer)} and
+     * {@link PersistentLichessProfileEntity#getRapidGames()}.
+     */
     @Test
     void testSetAndGetRapidGames() {
         profile.setRapidGames(RAPID_GAMES);
         assertEquals(RAPID_GAMES, profile.getRapidGames());
     }
 
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setRapidProg(Integer)} and
+     * {@link PersistentLichessProfileEntity#getRapidProg()}.
+     */
     @Test
     void testSetAndGetRapidProg() {
         profile.setRapidProg(RAPID_PROG);
         assertEquals(RAPID_PROG, profile.getRapidProg());
     }
 
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setRapidProv(Boolean)} and
+     * {@link PersistentLichessProfileEntity#isRapidProv()}.
+     */
     @Test
     void testSetAndGetRapidProv() {
         profile.setRapidProv(RAPID_PROV);
         assertEquals(RAPID_PROV, profile.isRapidProv());
     }
 
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setRapidRating(Integer)} and
+     * {@link PersistentLichessProfileEntity#getRapidRating()}.
+     */
     @Test
     void testSetAndGetRapidRating() {
         profile.setRapidRating(RAPID_RATING);
         assertEquals(RAPID_RATING, profile.getRapidRating());
     }
 
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setRapidRd(Integer)} and
+     * {@link PersistentLichessProfileEntity#getRapidRd()}.
+     */
     @Test
     void testSetAndGetRapidRd() {
         profile.setRapidRd(RAPID_RD);
         assertEquals(RAPID_RD, profile.getRapidRd());
     }
 
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setUpdatedAt(LocalDateTime)}
+     * and {@link PersistentLichessProfileEntity#getUpdatedAt()}.
+     */
     @Test
     void testSetAndGetUpdatedAt() {
         LocalDateTime now = LocalDateTime.now();
@@ -365,12 +506,20 @@ class PersistentLichessProfileEntityTest {
         assertEquals(now, profile.getUpdatedAt());
     }
 
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setUserDni(String)} and
+     * {@link PersistentLichessProfileEntity#getUserDni()}.
+     */
     @Test
     void testSetAndGetUserDni() {
         profile.setUserDni(USER_DNI);
         assertEquals(USER_DNI, profile.getUserDni());
     }
 
+    /**
+     * Verifies {@link PersistentLichessProfileEntity#setUsername(String)} and
+     * {@link PersistentLichessProfileEntity#getUsername()}.
+     */
     @Test
     void testSetAndGetUsername() {
         profile.setUsername(USERNAME);
@@ -378,6 +527,11 @@ class PersistentLichessProfileEntityTest {
     }
 
     // Test setting fields to null (if applicable)
+
+    /**
+     * Verifies that nullable fields on {@link PersistentLichessProfileEntity} can
+     * be explicitly set back to {@code null}.
+     */
     @Test
     void testSetFieldsToNull() {
         profile.setBlitzGames(null);

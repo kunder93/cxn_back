@@ -38,6 +38,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import es.org.cxn.backapp.config.JwtProperties;
+
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
@@ -46,9 +47,8 @@ import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 
 /**
- * Service class for handling JWT operations including token generation,
- * validation, and claim extraction. This class implements core JWT
- * functionality following the JJWT library specifications.
+ * Service class for handling JWT operations including token generation, validation, and claim extraction. This class
+ * implements core JWT functionality following the JJWT library specifications.
  *
  * <p>
  * Responsible for:
@@ -70,8 +70,8 @@ public class DefaultJwtUtils {
      * Secret key used to sign and verify JWT tokens.
      *
      * <p>
-     * The signing key should be kept confidential and must be securely stored. It
-     * is used to ensure that the JWT is valid and was issued by a trusted source.
+     * The signing key should be kept confidential and must be securely stored. It is used to ensure that the JWT is
+     * valid and was issued by a trusted source.
      */
     private final SecretKey signingKey;
 
@@ -79,9 +79,8 @@ public class DefaultJwtUtils {
      * Duration for which the JWT token is valid.
      *
      * <p>
-     * This duration specifies the expiration time for the generated JWT token.
-     * Tokens that expire before use should be considered invalid, requiring
-     * re-authentication or token renewal.
+     * This duration specifies the expiration time for the generated JWT token. Tokens that expire before use should be
+     * considered invalid, requiring re-authentication or token renewal.
      */
     private final Duration expirationTime;
 

@@ -29,8 +29,6 @@ package es.org.cxn.backapp.model.persistence;
 import java.io.Serial;
 import java.time.LocalDateTime;
 
-import es.org.cxn.backapp.model.LichessAuthEntity;
-import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -38,11 +36,13 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
+import es.org.cxn.backapp.model.LichessAuthEntity;
+import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
+
 /**
  * Persistent implementation of the {@link LichessAuthEntity}.
  * <p>
- * This entity represents the Lichess authentication details and is mapped to
- * the `lichess_auth` table in the database.
+ * This entity represents the Lichess authentication details and is mapped to the `lichess_auth` table in the database.
  * </p>
  */
 @Entity
@@ -111,9 +111,8 @@ public class PersistentLichessAuthEntity implements LichessAuthEntity {
     /**
      * Default constructor for the PersistentLichessAuthEntity class.
      * <p>
-     * This constructor initializes a new instance of the
-     * PersistentLichessAuthEntity class. It is required by JPA and other frameworks
-     * that use reflection for object creation.
+     * This constructor initializes a new instance of the PersistentLichessAuthEntity class. It is required by JPA and
+     * other frameworks that use reflection for object creation.
      * </p>
      */
     public PersistentLichessAuthEntity() {

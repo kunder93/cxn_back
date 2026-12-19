@@ -61,44 +61,99 @@ import es.org.cxn.backapp.service.exceptions.MagazineServiceException;
 import es.org.cxn.backapp.service.impl.DefaultMagazineService;
 import es.org.cxn.backapp.service.impl.storage.FileLocation;
 
+/**
+ * Unit tests for {@link DefaultMagazineService}.
+ *
+ * <p>
+ * Verifies magazine creation with existing or new authors, cover image storage failure handling, magazine and cover
+ * image lookup, listing, and deletion.
+ * </p>
+ */
 class MagazineServiceTest {
 
+    /**
+     * Mock repository for persisting and querying {@link PersistentMagazineEntity} records.
+     */
     @Mock
     private MagazineEntityRepository magazineRepository;
 
+    /**
+     * Mock repository for persisting and querying {@link PersistentAuthorEntity} records.
+     */
     @Mock
     private AuthorEntityRepository authorRepository;
 
+    /**
+     * Mock service used to store and load magazine cover images.
+     */
     @Mock
     private ImageStorageService imageStorageService;
 
+    /**
+     * Mock multipart file representing an uploaded magazine cover image.
+     */
     @Mock
     private MultipartFile mockFile;
 
+    /**
+     * Service instance under test with mocked dependencies injected.
+     */
     @InjectMocks
     private DefaultMagazineService service;
 
+    /**
+     * Default constructor for the integration test class.
+     */
+    MagazineServiceTest() {
+        // Default constructor
+    }
+
+    /**
+     * Initializes Mockito mocks and constructs {@link #service} before each test.
+     */
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
         service = new DefaultMagazineService(magazineRepository, authorRepository, imageStorageService);
     }
 
+    /**
+     * Verifies that {@link DefaultMagazineService#add} throws {@link MagazineServiceException} when saving the cover
+     * image fails with an {@link IOException}.
+     *
+     * @throws Exception if configuring mocks or executing the test fails
+     */
     @Test
-    void testAddMagazine_whenImageFails_shouldThrowException() throws Exception {
-        var request = new AddMagazineRequestDto("1234-5678", "Test", "Publisher", 1, "desc", 10, LocalDate.now(), "EN",
-                List.of(new AuthorRequest("John", "Doe")));
+    void testAddMagazineWhenImageFailsShouldThrowException() throws Exception {
+        final int editionNumber = 1;
+        final int pagesAmount = 10;
+        final int firstArgumentIndex = 0;
+
+        var request = new AddMagazineRequestDto("1234-5678", "Test", "Publisher", editionNumber, "desc", pagesAmount,
+                LocalDate.now(), "EN", List.of(new AuthorRequest("John", "Doe")));
 
         when(authorRepository.findByFirstNameAndLastName("John", "Doe")).thenReturn(null);
-        when(authorRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(authorRepository.save(any())).thenAnswer(inv -> inv.getArgument(firstArgumentIndex));
         when(imageStorageService.saveImage(any(), eq(FileLocation.MAGAZINE_COVERS)))
                 .thenThrow(new IOException("IO error"));
 
         assertThrows(MagazineServiceException.class, () -> service.add(request, mockFile));
     }
 
+    /**
+     * Verifies that {@link DefaultMagazineService#add} reuses an existing author without saving a duplicate
+     * {@link PersistentAuthorEntity}.
+     *
+     * @throws Exception if configuring mocks or executing the test fails
+     */
     @Test
-    void testAddMagazine_withExistingAuthor_shouldReuseAuthor() throws Exception {
+    void testAddMagazineWithExistingAuthorShouldReuseAuthor() throws Exception {
+        final int editionNumber = 1;
+        final int pagesAmount = 100;
+        final int publishYear = 2024;
+        final int publishMonth = 1;
+        final int publishDay = 1;
+
         // Arrange
         var existingAuthor = new PersistentAuthorEntity();
         existingAuthor.setFirstName("Jane");
@@ -106,8 +161,9 @@ class MagazineServiceTest {
 
         var authorRequest = new AuthorRequest("Jane", "Doe");
 
-        var request = new AddMagazineRequestDto("1234-5678", "Test Title", "Test Publisher", 1, "Test description", 100,
-                LocalDate.of(2024, 1, 1), "EN", List.of(authorRequest));
+        var request = new AddMagazineRequestDto("1234-5678", "Test Title", "Test Publisher", editionNumber,
+                "Test description", pagesAmount, LocalDate.of(publishYear, publishMonth, publishDay), "EN",
+                List.of(authorRequest));
 
         // Mock repository behavior
         when(authorRepository.findByFirstNameAndLastName("Jane", "Doe")).thenReturn(existingAuthor);
@@ -126,40 +182,63 @@ class MagazineServiceTest {
         verify(authorRepository, never()).save(any()); // Should not create a new author
     }
 
+    /**
+     * Verifies that {@link DefaultMagazineService#add} creates a new author when none exists, stores the cover image,
+     * and saves the magazine with its author.
+     *
+     * @throws Exception if configuring mocks or executing the test fails
+     */
     @Test
-    void testAddMagazine_withNewAuthor_shouldSaveMagazine() throws Exception {
+    void testAddMagazineWithNewAuthorShouldSaveMagazine() throws Exception {
+        final int editionNumber = 1;
+        final int pagesAmount = 100;
+        final int firstArgumentIndex = 0;
+        final int expectedAuthorsCount = 1;
+
         var authorRequest = new AuthorRequest("John", "Doe");
-        var request = new AddMagazineRequestDto("1234-5678", "Test Magazine", "Test Publisher", 1, "Some description",
-                100, LocalDate.now(), "English", List.of(authorRequest) // SEGURO con List.of(...)
-        );
+        var request = new AddMagazineRequestDto("1234-5678", "Test Magazine", "Test Publisher", editionNumber,
+                "Some description", pagesAmount, LocalDate.now(), "English", List.of(authorRequest));
 
         when(authorRepository.findByFirstNameAndLastName("John", "Doe")).thenReturn(null);
-        when(authorRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(authorRepository.save(any())).thenAnswer(inv -> inv.getArgument(firstArgumentIndex));
         when(imageStorageService.saveImage(any(), eq(FileLocation.MAGAZINE_COVERS))).thenReturn("path/to/image");
-        when(magazineRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(magazineRepository.save(any())).thenAnswer(inv -> inv.getArgument(firstArgumentIndex));
 
         var result = service.add(request, mockFile);
 
         assertEquals("1234-5678", result.getIssn());
         assertEquals("path/to/image", result.getCoverSrc());
-        assertEquals(1, result.getAuthors().size());
+        assertEquals(expectedAuthorsCount, result.getAuthors().size());
     }
 
+    /**
+     * Verifies that {@link DefaultMagazineService#findImage(String)} loads and returns the cover image bytes for a
+     * magazine with a stored cover path.
+     *
+     * @throws Exception if configuring mocks or executing the test fails
+     */
     @Test
-    void testFindImage_shouldLoadImage() throws Exception {
+    void testFindImageShouldLoadImage() throws Exception {
+        final byte[] expectedImageBytes = new byte[] { 1, 2, 3 };
         var magazine = new PersistentMagazineEntity();
         magazine.setIssn("1234-5678");
         magazine.setCoverSrc("cover/path");
 
         when(magazineRepository.findById("1234-5678")).thenReturn(Optional.of(magazine));
-        when(imageStorageService.loadImage("cover/path")).thenReturn(new byte[] { 1, 2, 3 });
+        when(imageStorageService.loadImage("cover/path")).thenReturn(expectedImageBytes);
 
         var result = service.findImage("1234-5678");
-        assertArrayEquals(new byte[] { 1, 2, 3 }, result);
+        assertArrayEquals(expectedImageBytes, result);
     }
 
+    /**
+     * Verifies that {@link DefaultMagazineService#find(String)} returns the matching {@link PersistentMagazineEntity}
+     * when found by ISSN.
+     *
+     * @throws Exception if configuring mocks or executing the test fails
+     */
     @Test
-    void testFindMagazine_existing_shouldReturn() throws Exception {
+    void testFindMagazineExistingShouldReturn() throws Exception {
         var magazine = new PersistentMagazineEntity();
         magazine.setIssn("1234-5678");
 
@@ -169,22 +248,35 @@ class MagazineServiceTest {
         assertEquals("1234-5678", result.getIssn());
     }
 
+    /**
+     * Verifies that {@link DefaultMagazineService#find(String)} throws {@link MagazineServiceException} when no
+     * magazine matches the requested ISSN.
+     */
     @Test
-    void testFindMagazine_notFound_shouldThrowException() {
+    void testFindMagazineNotFoundShouldThrowException() {
         when(magazineRepository.findById("notfound")).thenReturn(Optional.empty());
         assertThrows(MagazineServiceException.class, () -> service.find("notfound"));
     }
 
+    /**
+     * Verifies that {@link DefaultMagazineService#getAll()} maps persisted magazines into {@link MagazineDataImageDto}
+     * entries.
+     */
     @Test
-    void testGetAllMagazines_shouldReturnList() {
+    void testGetAllMagazinesShouldReturnList() {
+        final int expectedEditionNumber = 1;
+        final int expectedPagesAmount = 50;
+        final int expectedListSize = 1;
+        final int firstElementIndex = 0;
+
         var magazine = new PersistentMagazineEntity();
         magazine.setIssn("issn1");
         magazine.setTitle("Magazine 1");
         magazine.setPublisher("Publisher");
-        magazine.setEditionNumber(1);
+        magazine.setEditionNumber(expectedEditionNumber);
         magazine.setDescription("desc");
         magazine.setPublishDate(LocalDate.now());
-        magazine.setPagesAmount(50);
+        magazine.setPagesAmount(expectedPagesAmount);
         magazine.setLanguage("ES");
 
         var author = new PersistentAuthorEntity();
@@ -195,19 +287,29 @@ class MagazineServiceTest {
         when(magazineRepository.findAll()).thenReturn(List.of(magazine));
 
         List<MagazineDataImageDto> result = service.getAll();
-        assertEquals(1, result.size());
-        assertEquals("issn1", result.get(0).issn());
+        assertEquals(expectedListSize, result.size());
+        assertEquals("issn1", result.get(firstElementIndex).issn());
     }
 
+    /**
+     * Verifies that {@link DefaultMagazineService#remove(String)} deletes the magazine when its ISSN exists in the
+     * repository.
+     *
+     * @throws Exception if configuring mocks or executing the test fails
+     */
     @Test
-    void testRemove_existing_shouldDelete() throws Exception {
+    void testRemoveExistingShouldDelete() throws Exception {
         when(magazineRepository.existsById("issn1")).thenReturn(true);
         service.remove("issn1");
         verify(magazineRepository).deleteById("issn1");
     }
 
+    /**
+     * Verifies that {@link DefaultMagazineService#remove(String)} throws {@link MagazineServiceException} when the
+     * target ISSN does not exist.
+     */
     @Test
-    void testRemove_notExisting_shouldThrowException() {
+    void testRemoveNotExistingShouldThrowException() {
         when(magazineRepository.existsById("issn1")).thenReturn(false);
         assertThrows(MagazineServiceException.class, () -> service.remove("issn1"));
     }

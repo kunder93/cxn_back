@@ -95,6 +95,13 @@ public final class DefaultUserProfileImageService implements UserProfileImageSer
                 "Received a null pointer as image storage service");
     }
 
+    /**
+     * Deletes an existing profile image file from disk if it exists.
+     *
+     * @param existingImagePath filesystem path of the existing profile image to
+     *                          delete
+     * @throws UserServiceException if the file exists and cannot be deleted
+     */
     private void deleteExistingProfileImage(final String existingImagePath) throws UserServiceException {
         final File existingFile = new File(existingImagePath);
         if (!existingFile.exists() || existingFile.delete()) {
@@ -103,21 +110,30 @@ public final class DefaultUserProfileImageService implements UserProfileImageSer
         throw new UserServiceException("Could not delete existing profile image file: " + existingImagePath);
     }
 
+    /**
+     * Resolves the Base64 data URI MIME prefix corresponding to the given
+     * {@link ImageExtension}.
+     *
+     * @param extension image file extension to map to a data URI prefix
+     * @return data URI prefix string (such as {@code data:image/png;base64,}) for
+     *         the extension
+     * @throws UserServiceException if {@code extension} is not supported
+     */
     private String getMimeType(final ImageExtension extension) throws UserServiceException {
         final String mimeType;
         switch (extension) {
-        case PNG:
-            mimeType = "data:image/png;base64,";
-            break;
-        case JPG:
-        case JPEG:
-            mimeType = "data:image/jpeg;base64,";
-            break;
-        case WEBP:
-            mimeType = "data:image/webp;base64,";
-            break;
-        default:
-            throw new UserServiceException("Unsupported image extension: " + extension);
+            case PNG:
+                mimeType = "data:image/png;base64,";
+                break;
+            case JPG:
+            case JPEG:
+                mimeType = "data:image/jpeg;base64,";
+                break;
+            case WEBP:
+                mimeType = "data:image/webp;base64,";
+                break;
+            default:
+                throw new UserServiceException("Unsupported image extension: " + extension);
         }
         return mimeType;
     }
@@ -141,6 +157,16 @@ public final class DefaultUserProfileImageService implements UserProfileImageSer
         return response;
     }
 
+    /**
+     * Reads a locally stored profile image from disk, encodes its bytes in Base64,
+     * and builds a {@link ProfileImageResponse} prefixed with its MIME type.
+     *
+     * @param profileImage persistent profile image entity holding the file path and
+     *                     extension
+     * @return a {@link ProfileImageResponse} containing the encoded image data
+     * @throws UserServiceException if the image file does not exist or cannot be
+     *                              read from disk
+     */
     private ProfileImageResponse handleStoredProfileImage(final PersistentProfileImageEntity profileImage)
             throws UserServiceException {
         final File imageFile = new File(profileImage.getUrl());
@@ -160,6 +186,16 @@ public final class DefaultUserProfileImageService implements UserProfileImageSer
         }
     }
 
+    /**
+     * Creates and persists a non-stored external profile image reference for a user
+     * and
+     * updates the user entity with the saved image record.
+     *
+     * @param userEntity persistent user entity whose profile image will be updated
+     * @param userDni    DNI identifier of the user owning the profile image
+     * @param url        external URL pointing to the provided profile image
+     * @return the updated and persisted {@link PersistentUserEntity}
+     */
     private PersistentUserEntity saveNewProfileImage(final PersistentUserEntity userEntity, final String userDni,
             final String url) {
         final PersistentProfileImageEntity profileImageEntity = new PersistentProfileImageEntity();

@@ -31,15 +31,14 @@ import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
-
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+
 /**
- * Data transfer object representing a request to add a new book. Contains the
- * necessary fields for book details, including ISBN, title, description, genre,
- * publish date, language, and a list of authors.
+ * Data transfer object representing a request to add a new book. Contains the necessary fields for book details,
+ * including ISBN, title, description, genre, publish date, language, and a list of authors.
  *
  * @param isbn        The book isbn.
  * @param title       The book title.
@@ -51,51 +50,57 @@ import jakarta.validation.constraints.Size;
  */
 public record AddBookRequestDto(
 
-        @NotNull(message = ValidationValues.ISBN_NOT_NULL) String isbn,
+                @NotNull(message = ValidationValues.ISBN_NOT_NULL)
+                String isbn,
 
-        @NotNull(message = ValidationValues.TITLE_NOT_NULL)
-        @Size(min = ValidationValues.MIN_TITLE_LENGTH, max = ValidationValues.MAX_TITLE_LENGTH,
-                message = ValidationValues.TITLE_SIZE) String title,
+                @NotNull(message = ValidationValues.TITLE_NOT_NULL)
+                @Size(min = ValidationValues.MIN_TITLE_LENGTH, max = ValidationValues.MAX_TITLE_LENGTH,
+                                message = ValidationValues.TITLE_SIZE)
+                String title,
 
-        String description,
+                String description,
 
-        @Size(min = ValidationValues.MIN_GENDER_LENGTH, max = ValidationValues.MAX_GENDER_LENGTH,
-                message = ValidationValues.GENDER_SIZE) String genre,
+                @Size(min = ValidationValues.MIN_GENDER_LENGTH, max = ValidationValues.MAX_GENDER_LENGTH,
+                                message = ValidationValues.GENDER_SIZE)
+                String genre,
 
-        @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy") LocalDate publishDate,
+                @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy")
+                LocalDate publishDate,
 
-        @Size(min = ValidationValues.MIN_LANGUAGE_LENGTH, max = ValidationValues.MAX_LANGUAGE_LENGTH,
-                message = ValidationValues.LANGUAGE_SIZE) String language,
+                @Size(min = ValidationValues.MIN_LANGUAGE_LENGTH, max = ValidationValues.MAX_LANGUAGE_LENGTH,
+                                message = ValidationValues.LANGUAGE_SIZE)
+                String language,
 
-        @NotNull(message = ValidationValues.AUTHORS_LIST_NOT_NULL)
-        @Size(min = ValidationValues.MIN_AUTHORS_LIST_SIZE,
-                message = ValidationValues.AUTHORS_LIST_SIZE) List<AuthorRequest> authors) {
+                @NotNull(message = ValidationValues.AUTHORS_LIST_NOT_NULL)
+                @Size(min = ValidationValues.MIN_AUTHORS_LIST_SIZE,
+                                message = ValidationValues.AUTHORS_LIST_SIZE)
+                List<AuthorRequest> authors) {
 
-    /**
-     * Temporal.
-     *
-     * @param isbn        The isbn field.
-     * @param title       The title field.
-     * @param description The description field.
-     * @param genre       The genre field.
-     * @param publishDate The publish date field.
-     * @param language    The language field.
-     * @param authors     The authors set.
-     */
-    public AddBookRequestDto {
-        // Create a defensive copy of the authorsList to avoid storing external mutable
-        // references
-        authors = List.copyOf(authors);
-    }
+        /**
+         * Temporal.
+         *
+         * @param isbn        The isbn field.
+         * @param title       The title field.
+         * @param description The description field.
+         * @param genre       The genre field.
+         * @param publishDate The publish date field.
+         * @param language    The language field.
+         * @param authors     The authors set.
+         */
+        public AddBookRequestDto {
+                // Create a defensive copy of the authorsList to avoid storing external mutable
+                // references
+                authors = List.copyOf(authors);
+        }
 
-    /**
-     * Return authors.
-     *
-     * @return a unmodifiable list of authors.
-     */
-    @Override
-    public List<AuthorRequest> authors() {
-        // Return an unmodifiable view of the list
-        return Collections.unmodifiableList(authors);
-    }
+        /**
+         * Return authors.
+         *
+         * @return a unmodifiable list of authors.
+         */
+        @Override
+        public List<AuthorRequest> authors() {
+                // Return an unmodifiable view of the list
+                return Collections.unmodifiableList(authors);
+        }
 }

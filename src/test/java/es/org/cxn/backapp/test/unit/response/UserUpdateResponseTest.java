@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.response;
 
 /*-
@@ -40,16 +39,18 @@ import es.org.cxn.backapp.model.form.responses.user.UserUpdateResponseForm;
 import es.org.cxn.backapp.model.persistence.user.UserProfile;
 
 /**
- * Unit tests for the {@link UserUpdateResponse} class.
+ * Unit tests for {@link UserUpdateResponseForm}.
  *
  * <p>
- * This test class verifies the correctness of user update responses by testing
- * different scenarios, including name, surname, gender, and birthdate updates.
+ * Verifies construction of {@link UserUpdateResponseForm} from explicit profile
+ * fields, {@code null} values, and {@link UserEntity} instances, as well as
+ * {@link NullPointerException} behavior when a user's {@link UserProfile} is
+ * {@code null}.
  * </p>
  *
- * <p>
- * Test data constants are defined for consistency and readability.
- * </p>
+ * @see UserUpdateResponseForm
+ * @see UserEntity
+ * @see UserProfile
  */
 class UserUpdateResponseTest {
     /** The year used for a sample birthdate: 1985. */
@@ -91,6 +92,17 @@ class UserUpdateResponseTest {
     /** Another common test birthdate: January 1, 1990. */
     private static final LocalDate BIRTHDATE_1990 = LocalDate.of(TEST_YEAR_1990, TEST_MONTH_JANUARY, TEST_DAY_1);
 
+    /**
+     * Default constructor for the test class.
+     */
+    UserUpdateResponseTest() {
+        // Default constructor
+    }
+
+    /**
+     * Verifies that {@link UserUpdateResponseForm} accepts {@code null} values for
+     * all components without failing.
+     */
     @Test
     void testConstructorWithNullValues() {
         UserUpdateResponseForm responseForm = new UserUpdateResponseForm(null, null, null, null, null, null);
@@ -103,6 +115,12 @@ class UserUpdateResponseTest {
         assertEquals(null, responseForm.dependentSponsorFullName());
     }
 
+    /**
+     * Verifies that
+     * {@link UserUpdateResponseForm#UserUpdateResponseForm(UserEntity)}
+     * populates profile fields from the given {@link UserEntity} and its
+     * {@link UserProfile}.
+     */
     @Test
     void testConstructorWithUserEntity() {
         UserEntity userEntity = Mockito.mock(UserEntity.class);
@@ -124,6 +142,12 @@ class UserUpdateResponseTest {
         assertEquals(GENDER_FEMALE, responseForm.gender());
     }
 
+    /**
+     * Verifies that
+     * {@link UserUpdateResponseForm#UserUpdateResponseForm(UserEntity)}
+     * throws {@link NullPointerException} when {@link UserEntity#getProfile()}
+     * returns {@code null}.
+     */
     @Test
     void testConstructorWithUserEntityAndNullProfile() {
         UserEntity userEntity = Mockito.mock(UserEntity.class);
@@ -133,6 +157,10 @@ class UserUpdateResponseTest {
 
     }
 
+    /**
+     * Verifies that {@link UserUpdateResponseForm} stores all provided profile and
+     * dependent sponsor fields accurately.
+     */
     @Test
     void testConstructorWithValidValues() {
         final String dependentSponsorFullName = "Sponsor Full Name";

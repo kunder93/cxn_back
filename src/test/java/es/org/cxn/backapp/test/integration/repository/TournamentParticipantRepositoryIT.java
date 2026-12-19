@@ -45,22 +45,19 @@ import es.org.cxn.backapp.repository.TournamentParticipantRepository;
  * Integration test for the {@link TournamentParticipantRepository}.
  *
  * <p>
- * This test verifies the basic persistence operations such as saving,
- * retrieving, updating, and deleting a
- * {@link PersistentTournamentParticipantEntity} from the database. It uses
- * in-memory database configurations provided by the {@code @DataJpaTest}
- * annotation for fast execution.
+ * This test verifies the basic persistence operations such as saving, retrieving, updating, and deleting a
+ * {@link PersistentTournamentParticipantEntity} from the database. It uses in-memory database configurations provided
+ * by the {@code @DataJpaTest} annotation for fast execution.
  * </p>
  *
  * <p>
- * The repository is tested with a {@link PersistentTournamentParticipantEntity}
- * to ensure that it can persist and retrieve entities correctly.
+ * The repository is tested with a {@link PersistentTournamentParticipantEntity} to ensure that it can persist and
+ * retrieve entities correctly.
  * </p>
  *
  * <p>
- * The {@link org.springframework.transaction.annotation.Transactional}
- * annotation is used to ensure that each test runs in a transaction, which is
- * rolled back after the test completes, ensuring isolation between tests.
+ * The {@link org.springframework.transaction.annotation.Transactional} annotation is used to ensure that each test runs
+ * in a transaction, which is rolled back after the test completes, ensuring isolation between tests.
  * </p>
  *
  * @author Santi
@@ -83,14 +80,22 @@ class TournamentParticipantRepositoryIT {
      */
     @Autowired
     private TournamentParticipantRepository repository;
+
     /**
      * Test participant entity used for testing persistence operations.
      */
     private PersistentTournamentParticipantEntity participant;
 
     /**
-     * Sets up a participant entity for use in the tests. This method runs before
-     * each test, ensuring a fresh instance of the entity.
+     * Default constructor for the test class.
+     */
+    TournamentParticipantRepositoryIT() {
+        // Default constructor
+    }
+
+    /**
+     * Sets up a participant entity for use in the tests. This method runs before each test, ensuring a fresh instance
+     * of the entity.
      */
     @BeforeEach
     void setUp() {
@@ -103,9 +108,8 @@ class TournamentParticipantRepositoryIT {
     }
 
     /**
-     * Tests that a {@link PersistentTournamentParticipantEntity} can be deleted
-     * from the database and verifies that it is no longer retrievable after
-     * deletion.
+     * Tests that a {@link PersistentTournamentParticipantEntity} can be deleted from the database and verifies that it
+     * is no longer retrievable after deletion.
      */
     @Test
     void testDeleteParticipant() {
@@ -117,8 +121,8 @@ class TournamentParticipantRepositoryIT {
     }
 
     /**
-     * Tests that a {@link PersistentTournamentParticipantEntity} can be retrieved
-     * from the database by its ID after being saved.
+     * Tests that a {@link PersistentTournamentParticipantEntity} can be retrieved from the database by its ID after
+     * being saved.
      */
     @Test
     void testFindParticipantById() {
@@ -130,8 +134,8 @@ class TournamentParticipantRepositoryIT {
     }
 
     /**
-     * Tests that a {@link PersistentTournamentParticipantEntity} can be saved to
-     * the database using the repository's save method.
+     * Tests that a {@link PersistentTournamentParticipantEntity} can be saved to the database using the repository's
+     * save method.
      */
     @Test
     void testSaveParticipant() {
@@ -142,8 +146,8 @@ class TournamentParticipantRepositoryIT {
     }
 
     /**
-     * Tests that a {@link PersistentTournamentParticipantEntity}'s details can be
-     * updated and verifies that the changes are persisted in the database.
+     * Tests that a {@link PersistentTournamentParticipantEntity}'s details can be updated and verifies that the changes
+     * are persisted in the database.
      */
     @Test
     void testUpdateParticipant() {

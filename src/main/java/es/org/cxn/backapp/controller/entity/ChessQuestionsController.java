@@ -30,6 +30,8 @@ package es.org.cxn.backapp.controller.entity;
 import java.util.Collection;
 import java.util.Objects;
 
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -49,7 +51,6 @@ import es.org.cxn.backapp.model.form.responses.ChessQuestionsListResponse;
 import es.org.cxn.backapp.model.persistence.PersistentChessQuestionEntity;
 import es.org.cxn.backapp.service.ChessQuestionsService;
 import es.org.cxn.backapp.service.exceptions.ChessQuestionServiceException;
-import jakarta.validation.Valid;
 
 /**
  * Rest controller for chess questions.
@@ -100,8 +101,7 @@ public class ChessQuestionsController {
     /**
      * Create a new chess question.
      *
-     * @param createChessQuestionRequestForm form with data to create a chess
-     *                                       question.
+     * @param createChessQuestionRequestForm form with data to create a chess question.
      *                                       {@link CreateChessQuestionRequest}.
      * @return form with the created chess question data.
      */

@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.controller;
 
 /*-
@@ -27,6 +26,7 @@ package es.org.cxn.backapp.test.unit.controller;
  * #L%
  */
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -38,6 +38,7 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -55,6 +56,7 @@ import org.springframework.web.server.ResponseStatusException;
 import es.org.cxn.backapp.controller.entity.PaymentsController;
 import es.org.cxn.backapp.model.PaymentsEntity;
 import es.org.cxn.backapp.model.form.requests.payments.CreatePaymentRequest;
+import es.org.cxn.backapp.model.form.responses.payments.PaymentResponse;
 import es.org.cxn.backapp.model.persistence.payments.PaymentsCategory;
 import es.org.cxn.backapp.model.persistence.payments.PersistentPaymentsEntity;
 import es.org.cxn.backapp.service.PaymentsService;
@@ -84,26 +86,28 @@ class PaymentsControllerTest {
     @InjectMocks
     private PaymentsController paymentsController;
 
-    @Test
-    void cancelPaymentShouldReturnUpdatedPayment() throws PaymentsServiceException {
-        UUID paymentId = UUID.randomUUID();
-        PaymentsEntity mockPayment = new PersistentPaymentsEntity();
-        when(paymentsService.cancelPayment(paymentId)).thenReturn(mockPayment);
-
-        ResponseEntity<?> response = paymentsController.cancelPayment(paymentId);
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertNotNull(response.getBody());
+    /**
+     * Default constructor for the test class.
+     */
+    PaymentsControllerTest() {
+        // Default constructor
     }
 
-    @Test
-    void cancelPaymentShouldThrowExceptionWhenServiceFails() throws PaymentsServiceException {
-        UUID paymentId = UUID.randomUUID();
-        when(paymentsService.cancelPayment(paymentId)).thenThrow(new PaymentsServiceException("Error"));
-
-        assertThrows(ResponseStatusException.class, () -> paymentsController.cancelPayment(paymentId));
+    /**
+     * Initializes Mockito mocks and fields before each test method runs.
+     */
+    @BeforeEach
+    void setUp() {
+        MockitoAnnotations.openMocks(this);
     }
 
+    /**
+     * Verifies that {@link PaymentsController#createPayment(CreatePaymentRequest)}
+     * returns {@code 201 CREATED} and the created payment when the service
+     * succeeds.
+     *
+     * @throws PaymentsServiceException if stubbing the service layer fails
+     */
     @Test
     void createPaymentShouldReturnCreatedPayment() throws PaymentsServiceException {
         String dni = "12345678A";
@@ -117,6 +121,13 @@ class PaymentsControllerTest {
         assertNotNull(response.getBody());
     }
 
+    /**
+     * Verifies that {@link PaymentsController#createPayment(CreatePaymentRequest)}
+     * throws {@link ResponseStatusException} when the service throws
+     * {@link PaymentsServiceException}.
+     *
+     * @throws PaymentsServiceException if stubbing the service layer fails
+     */
     @Test
     void createPaymentShouldThrowExceptionWhenServiceFails() throws PaymentsServiceException {
         when(paymentsService.createPayment(any(), any(), any(), any(), any()))
@@ -127,6 +138,43 @@ class PaymentsControllerTest {
                         PaymentsCategory.FEDERATE_PAYMENT, new BigDecimal("100.0"))));
     }
 
+    /**
+     * Verifies that {@link PaymentsController#getPaymentInfo(UUID)} returns
+     * {@code 200 OK} and the payment payload when the payment exists.
+     *
+     * @throws PaymentsServiceException if stubbing the service layer fails
+     */
+    @Test
+    void getPaymentInfoShouldReturnPaymentDetails() throws PaymentsServiceException {
+        UUID paymentId = UUID.randomUUID();
+        PaymentsEntity mockPayment = new PersistentPaymentsEntity();
+        when(paymentsService.findPayment(paymentId)).thenReturn(mockPayment);
+
+        ResponseEntity<?> response = paymentsController.getPaymentInfo(paymentId);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+    }
+
+    /**
+     * Verifies that {@link PaymentsController#getPaymentInfo(UUID)} throws
+     * {@link ResponseStatusException} when the service throws
+     * {@link PaymentsServiceException}.
+     *
+     * @throws PaymentsServiceException if stubbing the service layer fails
+     */
+    @Test
+    void getPaymentInfoShouldThrowExceptionWhenServiceFails() throws PaymentsServiceException {
+        UUID paymentId = UUID.randomUUID();
+        when(paymentsService.findPayment(paymentId)).thenThrow(new PaymentsServiceException("Error"));
+
+        assertThrows(ResponseStatusException.class, () -> paymentsController.getPaymentInfo(paymentId));
+    }
+
+    /**
+     * Verifies that {@link PaymentsController#getAllUsersPayments()} returns
+     * {@code 200 OK} and the map of payments grouped by user.
+     */
     @Test
     void getAllUsersPaymentsShouldReturnUsersPayments() {
         Map<String, List<PaymentDetails>> payments = new HashMap<>();
@@ -138,26 +186,13 @@ class PaymentsControllerTest {
         assertNotNull(response.getBody());
     }
 
-//    @Test
-//    void getOwnPaymentsShouldReturnUserPayments() throws PaymentsServiceException {
-//        String email = "test@example.com";
-//        PersistentPaymentsEntity mockPayment = new PersistentPaymentsEntity();
-//        mockPayment.setId(UUID.randomUUID());
-//
-//        SecurityContext securityContext = mock(SecurityContext.class);
-//        Authentication authentication = mock(Authentication.class);
-//        when(authentication.getName()).thenReturn(email);
-//        when(securityContext.getAuthentication()).thenReturn(authentication);
-//        SecurityContextHolder.setContext(securityContext);
-//
-//        when(paymentsService.getUserPaymentsByEmail(email)).thenReturn(List.of(mockPayment));
-//
-//        ResponseEntity<Set<PaymentDetails>> response = paymentsController.getOwnPayments();
-//
-//        assertEquals(HttpStatus.OK, response.getStatusCode());
-//        assertFalse(response.getBody().isEmpty());
-//    }
-
+    /**
+     * Verifies that {@link PaymentsController#getOwnPayments()} throws
+     * {@link ResponseStatusException} when the service throws
+     * {@link PaymentsServiceException} for the authenticated user.
+     *
+     * @throws PaymentsServiceException if stubbing the service layer fails
+     */
     @Test
     void getOwnPaymentsShouldThrowExceptionWhenServiceFails() throws PaymentsServiceException {
         String email = "test@example.com";
@@ -173,41 +208,12 @@ class PaymentsControllerTest {
         assertThrows(ResponseStatusException.class, () -> paymentsController.getOwnPayments());
     }
 
-    @Test
-    void getPaymentInfoShouldReturnPaymentDetails() throws PaymentsServiceException {
-        UUID paymentId = UUID.randomUUID();
-        PaymentsEntity mockPayment = new PersistentPaymentsEntity();
-        when(paymentsService.findPayment(paymentId)).thenReturn(mockPayment);
-
-        ResponseEntity<?> response = paymentsController.getPaymentInfo(paymentId);
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertNotNull(response.getBody());
-    }
-
-    @Test
-    void getPaymentInfoShouldThrowExceptionWhenServiceFails() throws PaymentsServiceException {
-        UUID paymentId = UUID.randomUUID();
-        when(paymentsService.findPayment(paymentId)).thenThrow(new PaymentsServiceException("Error"));
-
-        assertThrows(ResponseStatusException.class, () -> paymentsController.getPaymentInfo(paymentId));
-    }
-
-//    @Test
-//    void getUserPaymentsShouldReturnUserPayments() {
-//        // Arrange
-//        String dni = "12345678A";
-//        PersistentPaymentsEntity mockPayment = new PersistentPaymentsEntity();
-//        when(paymentsService.getUserPayments(dni)).thenReturn(List.of(mockPayment));
-//
-//        // Act
-//        ResponseEntity<List<PaymentResponse>> response = paymentsController.getUserPayments(dni);
-//
-//        // Assert
-//        assertEquals(HttpStatus.OK, response.getStatusCode());
-//        assertFalse(response.getBody().isEmpty());
-//    }
-
+    /**
+     * Verifies that {@link PaymentsController#makePayment(UUID)} returns
+     * {@code 200 OK} and the updated payment when settlement succeeds.
+     *
+     * @throws PaymentsServiceException if stubbing the service layer fails
+     */
     @Test
     void makePaymentShouldReturnUpdatedPayment() throws PaymentsServiceException {
         UUID paymentId = UUID.randomUUID();
@@ -220,6 +226,13 @@ class PaymentsControllerTest {
         assertNotNull(response.getBody());
     }
 
+    /**
+     * Verifies that {@link PaymentsController#makePayment(UUID)} throws
+     * {@link ResponseStatusException} when the service throws
+     * {@link PaymentsServiceException}.
+     *
+     * @throws PaymentsServiceException if stubbing the service layer fails
+     */
     @Test
     void makePaymentShouldThrowExceptionWhenServiceFails() throws PaymentsServiceException {
         UUID paymentId = UUID.randomUUID();
@@ -228,8 +241,94 @@ class PaymentsControllerTest {
         assertThrows(ResponseStatusException.class, () -> paymentsController.makePayment(paymentId));
     }
 
-    @BeforeEach
-    void setUp() {
-        MockitoAnnotations.openMocks(this);
+    /**
+     * Verifies that {@link PaymentsController#cancelPayment(UUID)} returns
+     * {@code 200 OK} and the updated payment when cancellation succeeds.
+     *
+     * @throws PaymentsServiceException if stubbing the service layer fails
+     */
+    @Test
+    void cancelPaymentShouldReturnUpdatedPayment() throws PaymentsServiceException {
+        UUID paymentId = UUID.randomUUID();
+        PaymentsEntity mockPayment = new PersistentPaymentsEntity();
+        when(paymentsService.cancelPayment(paymentId)).thenReturn(mockPayment);
+
+        ResponseEntity<?> response = paymentsController.cancelPayment(paymentId);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
     }
+
+    /**
+     * Verifies that {@link PaymentsController#cancelPayment(UUID)} throws
+     * {@link ResponseStatusException} when the service throws
+     * {@link PaymentsServiceException}.
+     *
+     * @throws PaymentsServiceException if stubbing the service layer fails
+     */
+    @Test
+    void cancelPaymentShouldThrowExceptionWhenServiceFails() throws PaymentsServiceException {
+        UUID paymentId = UUID.randomUUID();
+        when(paymentsService.cancelPayment(paymentId)).thenThrow(new PaymentsServiceException("Error"));
+
+        assertThrows(ResponseStatusException.class, () -> paymentsController.cancelPayment(paymentId));
+    }
+
+    /**
+     * Verifies that {@link PaymentsController#getOwnPayments()} returns
+     * {@code 200 OK} and the authenticated user's payment details when the
+     * service returns payments for the current principal.
+     *
+     * @throws PaymentsServiceException if stubbing or invoking the service fails
+     */
+    @Test
+    void getOwnPaymentsShouldReturnUserPayments() throws PaymentsServiceException {
+        try {
+            // Arrange
+            String email = "test@example.com";
+            PaymentDetails mockPayment = mock(PaymentDetails.class);
+
+            SecurityContext securityContext = mock(SecurityContext.class);
+            Authentication authentication = mock(Authentication.class);
+            when(authentication.getName()).thenReturn(email);
+            when(securityContext.getAuthentication()).thenReturn(authentication);
+            SecurityContextHolder.setContext(securityContext);
+
+            when(paymentsService.getUserPaymentsByEmail(email)).thenReturn(List.of(mockPayment));
+
+            // Act
+            ResponseEntity<Set<PaymentDetails>> response = paymentsController.getOwnPayments();
+
+            // Assert
+            assertEquals(HttpStatus.OK, response.getStatusCode());
+            assertNotNull(response.getBody());
+            assertFalse(response.getBody().isEmpty());
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    /**
+     * Verifies that {@link PaymentsController#getUserPayments(String)} returns
+     * {@code 200 OK} and the user's payment list when payments exist for the given
+     * DNI.
+     *
+     * @throws PaymentsServiceException if stubbing or invoking the service fails
+     */
+    @Test
+    void getUserPaymentsShouldReturnUserPayments() throws PaymentsServiceException {
+        // Arrange
+        String dni = "12345678A";
+        PaymentDetails mockPayment = mock(PaymentDetails.class);
+        when(paymentsService.getUserPayments(dni)).thenReturn(List.of(mockPayment));
+
+        // Act
+        ResponseEntity<List<PaymentResponse>> response = paymentsController.getUserPayments(dni);
+
+        // Assert
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertFalse(response.getBody().isEmpty());
+    }
+
 }

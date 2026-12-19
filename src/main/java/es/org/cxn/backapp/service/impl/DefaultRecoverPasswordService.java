@@ -28,6 +28,8 @@ package es.org.cxn.backapp.service.impl;
 
 import java.io.IOException;
 
+import jakarta.mail.MessagingException;
+
 import org.springframework.security.authentication.ott.GenerateOneTimeTokenRequest;
 import org.springframework.security.authentication.ott.OneTimeToken;
 import org.springframework.security.authentication.ott.OneTimeTokenAuthenticationToken;
@@ -41,22 +43,30 @@ import es.org.cxn.backapp.service.RecoverPasswordService;
 import es.org.cxn.backapp.service.UserService;
 import es.org.cxn.backapp.service.exceptions.RecoverPasswordServiceException;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
-import jakarta.mail.MessagingException;
 
 /**
- * Default implementation of {@link RecoverPasswordService} using one-time
- * tokens.
+ * Default implementation of {@link RecoverPasswordService} using one-time tokens.
  */
 @Service
 public final class DefaultRecoverPasswordService implements RecoverPasswordService {
 
+    /**
+     * Service used to generate, validate, and consume one-time recovery tokens.
+     */
     private final OneTimeTokenService oneTimeTokenService;
+
+    /**
+     * Service responsible for sending password recovery emails.
+     */
     private final EmailService emailService;
+
+    /**
+     * Service used to look up and update user account data.
+     */
     private final UserService userService;
 
     /**
-     * Constructs a {@code DefaultRecoverPasswordService} with required
-     * dependencies.
+     * Constructs a {@code DefaultRecoverPasswordService} with required dependencies.
      *
      * @param oneTimeTokenServ Service for generating and consuming one-time tokens.
      * @param emailServ        Service for sending recovery emails.
@@ -72,12 +82,10 @@ public final class DefaultRecoverPasswordService implements RecoverPasswordServi
     }
 
     /**
-     * Normalizes an email address by trimming whitespace and converting to
-     * lowercase.
+     * Normalizes an email address by trimming whitespace and converting to lowercase.
      *
      * @param email Raw email address.
-     * @return Normalized email address, or {@code null} if {@code email} is
-     *         {@code null}.
+     * @return Normalized email address, or {@code null} if {@code email} is {@code null}.
      */
     private String normalizeEmail(String email) {
         return email != null ? email.trim().toLowerCase() : null;

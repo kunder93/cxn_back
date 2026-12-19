@@ -32,12 +32,12 @@ import java.time.LocalDate;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
 /**
- * Encapsulates basic user profile details, including dependent family member
- * metadata.
+ * Encapsulates basic user profile details, including dependent family member metadata.
  */
 @Embeddable
 @Data
@@ -91,8 +91,7 @@ public class UserProfile implements Serializable {
     private String gender;
 
     /**
-     * Full name of the sponsor or responsible member when the user is a dependent
-     * family member.
+     * Full name of the sponsor or responsible member when the user is a dependent family member.
      */
     @Column(name = "dependent_sponsor_full_name", nullable = true, unique = false)
     private String dependentSponsorFullName;
@@ -100,8 +99,8 @@ public class UserProfile implements Serializable {
     /**
      * Default constructor for UserProfile.
      * <p>
-     * This constructor initializes a new instance of the UserProfile class. It is
-     * required by JPA and other frameworks that use reflection for object creation.
+     * This constructor initializes a new instance of the UserProfile class. It is required by JPA and other frameworks
+     * that use reflection for object creation.
      * </p>
      */
     public UserProfile() {

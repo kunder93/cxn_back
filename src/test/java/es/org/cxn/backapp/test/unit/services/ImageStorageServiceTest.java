@@ -31,4 +31,11 @@ package es.org.cxn.backapp.test.unit.services;
  */
 public class ImageStorageServiceTest {
 
+    /**
+     * Default constructor for the test class.
+     */
+    ImageStorageServiceTest() {
+        // Default constructor
+    }
+
 }

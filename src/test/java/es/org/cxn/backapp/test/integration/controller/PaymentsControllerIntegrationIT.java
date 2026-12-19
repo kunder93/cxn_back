@@ -41,6 +41,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.math.BigDecimal;
 import java.util.UUID;
 
+import jakarta.mail.Session;
+import jakarta.mail.internet.MimeMessage;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -68,9 +71,15 @@ import es.org.cxn.backapp.model.persistence.payments.PaymentsCategory;
 import es.org.cxn.backapp.service.impl.DefaultEmailService;
 import es.org.cxn.backapp.service.impl.storage.DefaultImageStorageService;
 import es.org.cxn.backapp.test.utils.UsersControllerFactory;
-import jakarta.mail.Session;
-import jakarta.mail.internet.MimeMessage;
 
+/**
+ * Integration tests for the payments REST endpoints.
+ *
+ * <p>
+ * Boots the full Spring Boot application context with {@link MockMvc} and verifies payment creation, retrieval, payment
+ * execution, cancellation, and role-based access control.
+ * </p>
+ */
 @SpringBootTest
 @AutoConfigureMockMvc()
 @ActiveProfiles("test")
@@ -108,8 +117,8 @@ class PaymentsControllerIntegrationIT {
         private static final String PAYMENT_CATEGORY = "FEDERATE_PAYMENT";
 
         /**
-         * URL endpoint for user sign-in. This static final string represents the URL
-         * used for user authentication and generating JWT tokens.
+         * URL endpoint for user sign-in. This static final string represents the URL used for user authentication and
+         * generating JWT tokens.
          */
         private static final String SIGN_IN_URL = "/api/auth/signinn";
 
@@ -120,9 +129,8 @@ class PaymentsControllerIntegrationIT {
         private DefaultImageStorageService imageStorageService;
 
         /**
-         * Mocked {@link DefaultEmailService} instance to test email-related
-         * functionality. This service is used to send emails in the application, and it
-         * is mocked to avoid actual email sending during tests.
+         * Mocked {@link DefaultEmailService} instance to test email-related functionality. This service is used to send
+         * emails in the application, and it is mocked to avoid actual email sending during tests.
          */
         @MockitoBean
         private DefaultEmailService defaultEmailService;
@@ -144,10 +152,18 @@ class PaymentsControllerIntegrationIT {
          */
         private MimeMessage mimeMessage = new MimeMessage((Session) null);
 
+        /**
+         * Default constructor for the integration test class.
+         */
         PaymentsControllerIntegrationIT() {
                 super();
         }
 
+        /**
+         * Registers test mail properties in the Spring environment.
+         *
+         * @param registry the dynamic property registry used during test startup
+         */
         @DynamicPropertySource
         static void setProperties(final DynamicPropertyRegistry registry) {
                 registry.add("spring.mail.host", () -> "localhost");
@@ -156,6 +172,14 @@ class PaymentsControllerIntegrationIT {
                 registry.add("spring.mail.password", () -> "testpassword");
         }
 
+        /**
+         * Authenticates a user with the given credentials and returns the JWT token.
+         *
+         * @param email    the user's email address
+         * @param password the user's raw password
+         * @return the JWT token issued by the authentication endpoint
+         * @throws Exception if performing the sign-in request or parsing the response fails
+         */
         private String authenticateAndGetToken(final String email, final String password) throws Exception {
                 var authRequest = new AuthenticationRequest(email, password);
                 var authRequestJson = gson.toJson(authRequest);
@@ -170,6 +194,11 @@ class PaymentsControllerIntegrationIT {
                 return authResponse.jwt();
         }
 
+        /**
+         * Initializes test fixtures and registers sample member accounts before each test.
+         *
+         * @throws Exception if registering sample users fails
+         */
         @BeforeEach
         void setup() throws Exception {
                 when(javaMailSender.createMimeMessage()).thenReturn(mimeMessage);
@@ -190,6 +219,12 @@ class PaymentsControllerIntegrationIT {
                                 .andExpect(status().isCreated());
         }
 
+        /**
+         * Verifies that a treasurer can create a payment and subsequently cancel it, transitioning its state to
+         * {@code CANCELLED}.
+         *
+         * @throws Exception if performing the MockMvc requests or reading JSON fails
+         */
         @Test
         @DisplayName("Test for creating and cancelling a payment successfully")
         @Transactional
@@ -233,10 +268,21 @@ class PaymentsControllerIntegrationIT {
                                 .andExpect(jsonPath("$.createdAt").isNotEmpty());
         }
 
+        /**
+         * Authenticates using the default treasurer account credentials and returns the JWT token.
+         *
+         * @return the treasurer JWT token
+         * @throws Exception if authentication fails
+         */
         private String authenticateAsTreasurer() throws Exception {
                 return authenticateAndGetToken("tesorero@test.es", "123123");
         }
 
+        /**
+         * Verifies that canceling a payment with a non-existent identifier returns {@code 400 Bad Request}.
+         *
+         * @throws Exception if performing the MockMvc request fails
+         */
         @Test
         @DisplayName("Test for canceling a payment with a non-existent payment ID")
         @Transactional
@@ -250,6 +296,12 @@ class PaymentsControllerIntegrationIT {
                                 .andExpect(status().isBadRequest());
         }
 
+        /**
+         * Verifies that creating a payment returns {@code 201 Created} with the expected fields and that retrieving it
+         * by identifier returns {@code 200 OK} with matching data.
+         *
+         * @throws Exception if performing the MockMvc requests or reading JSON fails
+         */
         @Test
         @DisplayName("Test for creating a payment and retrieving its data")
         @Transactional
@@ -295,6 +347,12 @@ class PaymentsControllerIntegrationIT {
                                 .andExpect(jsonPath("$.paidAt").value(nullValue()));
         }
 
+        /**
+         * Verifies that attempting to create a payment for a non-existent user DNI returns {@code 400 Bad Request} with
+         * the expected error payload.
+         *
+         * @throws Exception if performing the MockMvc request fails
+         */
         @Test
         @DisplayName("Fail to create payment when userDni does not exist")
         @Transactional
@@ -319,6 +377,12 @@ class PaymentsControllerIntegrationIT {
                                 .andExpect(jsonPath("$.status").value("failure"));
         }
 
+        /**
+         * Verifies that an authenticated treasurer can create payments for users and retrieve all payments grouped by
+         * user DNI.
+         *
+         * @throws Exception if performing the MockMvc requests fails
+         */
         @Test
         @DisplayName("Retrieve all payments as a treasurer")
         @Transactional
@@ -370,6 +434,11 @@ class PaymentsControllerIntegrationIT {
                                 .andExpect(jsonPath("$.55456534S[0].id").exists());
         }
 
+        /**
+         * Verifies that a non-treasurer user attempting to retrieve all payments receives {@code 403 Forbidden}.
+         *
+         * @throws Exception if authenticating or performing the MockMvc request fails
+         */
         @Test
         @DisplayName("Unauthorized attempt to get all payments")
         @Transactional
@@ -385,6 +454,12 @@ class PaymentsControllerIntegrationIT {
                                 .andExpect(status().isForbidden());
         }
 
+        /**
+         * Verifies that an authenticated user can retrieve their own existing payments with {@code 200 OK} and expected
+         * payment attributes.
+         *
+         * @throws Exception if performing the MockMvc requests fails
+         */
         @Test
         @DisplayName("Retrieve own payments")
         @Transactional
@@ -422,6 +497,11 @@ class PaymentsControllerIntegrationIT {
                                 .andExpect(jsonPath("$[0].paidAt").isEmpty());
         }
 
+        /**
+         * Verifies that retrieving own payments when none exist returns {@code 200 OK} with an empty JSON array.
+         *
+         * @throws Exception if authenticating or performing the MockMvc request fails
+         */
         @Test
         @DisplayName("Retrieve own payments when there are none")
         @Transactional
@@ -434,6 +514,11 @@ class PaymentsControllerIntegrationIT {
                                 .andExpect(jsonPath("$.length()").value(0));
         }
 
+        /**
+         * Verifies that requesting payment details for a non-existent payment ID returns {@code 400 Bad Request}.
+         *
+         * @throws Exception if performing the MockMvc request fails
+         */
         @Test
         @DisplayName("Test for retrieving payment info with a non-existent payment ID")
         @Transactional
@@ -446,6 +531,12 @@ class PaymentsControllerIntegrationIT {
                                 .andExpect(status().isBadRequest());
         }
 
+        /**
+         * Verifies that marking a payment as paid returns {@code 200 OK} with a non-empty {@code paidAt} timestamp and
+         * persists that state on subsequent retrieval.
+         *
+         * @throws Exception if performing the MockMvc requests or reading JSON fails
+         */
         @Test
         @DisplayName("Test for making a payment and marking it as paid")
         @Transactional
@@ -492,6 +583,11 @@ class PaymentsControllerIntegrationIT {
                                 .andExpect(jsonPath("$.paidAt").value(notNullValue()));
         }
 
+        /**
+         * Verifies that attempting to mark a non-existent payment identifier as paid returns {@code 400 Bad Request}.
+         *
+         * @throws Exception if performing the MockMvc request fails
+         */
         @Test
         @DisplayName("Test for making a payment with a non-existent payment ID")
         @Transactional
@@ -504,6 +600,12 @@ class PaymentsControllerIntegrationIT {
                                 .andExpect(status().isBadRequest());
         }
 
+        /**
+         * Verifies that creating separate payments for two users allows querying each user's payments independently
+         * with their respective payment data.
+         *
+         * @throws Exception if performing the MockMvc requests or reading JSON fails
+         */
         @Test
         @DisplayName("Test creating payments for two users and retrieving payments for each")
         @Transactional

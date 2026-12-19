@@ -62,8 +62,8 @@ import es.org.cxn.backapp.security.DefaultJwtUtils;
 /**
  * Security configuration for the application.
  * <p>
- * This class configures Spring Security settings, including JWT authentication,
- * CORS policies, password encoding, and access control for various endpoints.
+ * This class configures Spring Security settings, including JWT authentication, CORS policies, password encoding, and
+ * access control for various endpoints.
  *
  * <p>
  * The configuration includes:
@@ -86,24 +86,31 @@ public class SecurityConfiguration {
          * Logger for logging security-related messages.
          */
         private static final Logger LOGGER = LoggerFactory.getLogger(SecurityConfiguration.class);
-        private final EnableUserRequestFilter enableUserRequestFilter;
+
+        /** Cache duration for CORS preflight responses in seconds (1 hour). */
+        private static final long CORS_MAX_AGE_SECONDS = 3600L;
+
         /**
-         * Utility class for working with JWT tokens. Provides methods for token
-         * validation and user extraction.
+         * Filter that enables user context or request checks after JWT authentication.
+         */
+        private final EnableUserRequestFilter enableUserRequestFilter;
+
+        /**
+         * Utility class for working with JWT tokens. Provides methods for token validation and user extraction.
          */
         private final DefaultJwtUtils jwtUtils;
 
         /**
-         * Service to load user details based on the username from the authentication
-         * request.
+         * Service to load user details based on the username from the authentication request.
          */
         private final UserDetailsService userDetailsService;
 
         /**
          * Constructor for SecurityConfiguration.
          *
-         * @param jwtUtils           Utility class for handling JWT tokens.
-         * @param userDetailsService Service for loading user details.
+         * @param jwtUtils                Utility class for handling JWT tokens.
+         * @param userDetailsService      Service for loading user details.
+         * @param enableUserRequestFilter Filter for request-level user state checks.
          */
         public SecurityConfiguration(
                         final DefaultJwtUtils jwtUtils,
@@ -120,8 +127,7 @@ public class SecurityConfiguration {
          *
          * @param authConfig The authentication configuration.
          * @return The authentication manager instance.
-         * @throws Exception if an error occurs while retrieving the authentication
-         *                   manager.
+         * @throws Exception if an error occurs while retrieving the authentication manager.
          */
         @Bean
         public AuthenticationManager authenticationManager(final AuthenticationConfiguration authConfig)
@@ -142,12 +148,11 @@ public class SecurityConfiguration {
                 final CorsConfiguration configuration = new CorsConfiguration();
                 configuration.setAllowedOrigins(allowedOrigins);
                 configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-                configuration
-                                .setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "Origin",
-                                                "X-Requested-With"));
+                configuration.setAllowedHeaders(
+                                List.of("Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With"));
                 configuration.setExposedHeaders(List.of("Authorization"));
                 configuration.setAllowCredentials(true);
-                configuration.setMaxAge(3600L);
+                configuration.setMaxAge(CORS_MAX_AGE_SECONDS);
 
                 final UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
                 source.registerCorsConfiguration("/**", configuration);
@@ -238,8 +243,7 @@ public class SecurityConfiguration {
         }
 
         /**
-         * Configures web security to ignore specific endpoints such as H2 Console and
-         * API documentation.
+         * Configures web security to ignore specific endpoints such as H2 Console and API documentation.
          *
          * @return A {@link WebSecurityCustomizer} instance.
          */
@@ -251,6 +255,13 @@ public class SecurityConfiguration {
                                 "/swagger-ui/**");
         }
 
+        /**
+         * Registra el filtro JWT en el contenedor de servlets deshabilitado por defecto para evitar su ejecución
+         * automática fuera de la cadena de filtros configurada.
+         *
+         * @param filter instancia de {@link JwtRequestFilter} que se envolverá en el registro
+         * @return la configuración de registro de filtro deshabilitada para {@link JwtRequestFilter}
+         */
         @Bean
         public FilterRegistrationBean<JwtRequestFilter> jwtFilterRegistration(
                         final JwtRequestFilter filter) {
@@ -262,6 +273,13 @@ public class SecurityConfiguration {
                 return registration;
         }
 
+        /**
+         * Registers the {@link EnableUserRequestFilter} with servlet auto-registration disabled so it only runs inside
+         * the configured Spring Security filter chain.
+         *
+         * @param filter The {@link EnableUserRequestFilter} instance to register.
+         * @return A disabled {@link FilterRegistrationBean} for {@link EnableUserRequestFilter}.
+         */
         @Bean
         public FilterRegistrationBean<EnableUserRequestFilter> enableUserFilterRegistration(
                         final EnableUserRequestFilter filter) {

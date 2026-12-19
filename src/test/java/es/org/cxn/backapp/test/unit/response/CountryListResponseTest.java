@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.response;
 
 /*-
@@ -42,6 +41,14 @@ import es.org.cxn.backapp.model.form.responses.user.address.CountryListResponse;
 import es.org.cxn.backapp.model.form.responses.user.address.CountryResponse;
 import es.org.cxn.backapp.model.persistence.PersistentCountryEntity;
 
+/**
+ * Unit tests for {@link CountryListResponse}.
+ *
+ * <p>
+ * Verifies construction from empty, {@code null}, and populated lists,
+ * defensive copying in both constructor and accessor, and factory mapping via
+ * </p>
+ */
 class CountryListResponseTest {
 
     /**
@@ -56,6 +63,17 @@ class CountryListResponseTest {
      */
     private static final int US_COUNTRY_NUMERIC_CODE = 840;
 
+    /**
+     * Default constructor for the test class.
+     */
+    CountryListResponseTest() {
+        // Default constructor
+    }
+
+    /**
+     * Verifies that constructing a {@link CountryListResponse} with an empty list
+     * yields an empty non-null country list.
+     */
     @Test
     void testConstructorWithEmptyList() {
         // Arrange
@@ -69,6 +87,10 @@ class CountryListResponseTest {
         assertTrue(response.countryList().isEmpty());
     }
 
+    /**
+     * Verifies that constructing a {@link CountryListResponse} with {@code null}
+     * initializes an empty non-null country list.
+     */
     @Test
     void testConstructorWithNullList() {
         // Act
@@ -79,6 +101,10 @@ class CountryListResponseTest {
         assertTrue(response.countryList().isEmpty());
     }
 
+    /**
+     * Verifies that constructing a {@link CountryListResponse} with a valid list of
+     * {@link CountryResponse} entries preserves list size and element attributes.
+     */
     @Test
     void testConstructorWithValidList() {
         final int countryListSize = 2;
@@ -99,6 +125,10 @@ class CountryListResponseTest {
         assertEquals("USA", response.countryList().get(0).alpha3Code());
     }
 
+    /**
+     * Verifies that mutating the source list after construction does not affect the
+     * list stored inside {@link CountryListResponse}.
+     */
     @Test
     void testDefensiveCopyInConstructor() {
         final int countryListSize = 1;
@@ -116,6 +146,11 @@ class CountryListResponseTest {
         assertEquals(countryListSize, response.countryList().size()); // Original list remains unchanged
     }
 
+    /**
+     * Verifies that attempting to mutate the list returned by
+     * {@link CountryListResponse#countryList()} throws
+     * {@link UnsupportedOperationException}.
+     */
     @Test
     void testDefensiveCopyInGetter() {
         // Arrange
@@ -125,12 +160,16 @@ class CountryListResponseTest {
         CountryListResponse response = new CountryListResponse(validList);
 
         // Act & Assert
-        assertThrows(UnsupportedOperationException.class, () -> 
-            response.countryList().add(new CountryResponse("ES", "Spain", SPAIN_COUNTRY_NUMERIC_CODE, "ES", "ESP"))
-        );
+        assertThrows(UnsupportedOperationException.class, () -> response.countryList()
+                .add(new CountryResponse("ES", "Spain", SPAIN_COUNTRY_NUMERIC_CODE, "ES", "ESP")));
     }
 
-
+    /**
+     * Verifies that {@link CountryListResponse#from(java.util.Collection)} converts
+     * a list of
+     * {@link PersistentCountryEntity} instances into corresponding
+     * {@link CountryResponse} elements.
+     */
     @Test
     void testFromPersistentCountryEntity() {
         final int countryListSize = 2;

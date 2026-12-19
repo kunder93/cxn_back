@@ -34,6 +34,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import jakarta.transaction.Transactional;
+
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -51,7 +53,6 @@ import es.org.cxn.backapp.service.dto.AuthorDataDto;
 import es.org.cxn.backapp.service.dto.BookDataImageDto;
 import es.org.cxn.backapp.service.exceptions.BookServiceException;
 import es.org.cxn.backapp.service.impl.storage.FileLocation;
-import jakarta.transaction.Transactional;
 
 /**
  * Default implementation of the {@link BookService}.
@@ -169,8 +170,7 @@ public class DefaultBookService implements BookService {
      *
      * @param isbn the ISBN of the book
      * @return a byte array containing the book cover image
-     * @throws BookServiceException if the book is not found or if the image cannot
-     *                              be loaded
+     * @throws BookServiceException if the book is not found or if the image cannot be loaded
      */
     @Override
     public byte[] findImage(final String isbn) throws BookServiceException {
@@ -183,11 +183,9 @@ public class DefaultBookService implements BookService {
     }
 
     /**
-     * Retrieves all books from the repository and converts them to
-     * {@link BookDataImageDto}.
+     * Retrieves all books from the repository and converts them to {@link BookDataImageDto}.
      *
-     * @return a list of {@link BookDataImageDto} containing book details and their
-     *         associated images
+     * @return a list of {@link BookDataImageDto} containing book details and their associated images
      */
     @Override
     public List<BookDataImageDto> getAll() {

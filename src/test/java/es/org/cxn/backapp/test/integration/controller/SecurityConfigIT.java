@@ -55,6 +55,13 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfigIT {
 
     /**
+     * Default constructor for the integration test class.
+     */
+    SecurityConfigIT() {
+        // Default constructor
+    }
+
+    /**
      * Configura el {@link SecurityFilterChain} para desactivar la seguridad durante
      * las pruebas.
      * <p>

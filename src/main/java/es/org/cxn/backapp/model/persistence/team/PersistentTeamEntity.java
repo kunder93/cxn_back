@@ -31,23 +31,22 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import es.org.cxn.backapp.model.TeamEntity;
-import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
+import es.org.cxn.backapp.model.TeamEntity;
+import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
+
 /**
- * PersistentTeamEntity is a JPA entity that represents a team in the
- * application.
+ * PersistentTeamEntity is a JPA entity that represents a team in the application.
  *
  * <p>
- * This entity implements the {@link TeamEntity} interface and maps to the
- * "team" table in the database. Each team is uniquely identified by its name,
- * and it contains a category, a description, and a list of users that belong to
- * the team.
+ * This entity implements the {@link TeamEntity} interface and maps to the "team" table in the database. Each team is
+ * uniquely identified by its name, and it contains a category, a description, and a list of users that belong to the
+ * team.
  * </p>
  *
  * @author Santiago
@@ -115,8 +114,7 @@ public class PersistentTeamEntity implements TeamEntity {
     }
 
     /**
-     * Constructs a PersistentTeamEntity with the specified name, category, and
-     * description.
+     * Constructs a PersistentTeamEntity with the specified name, category, and description.
      *
      * @param name        the unique name of the team.
      * @param category    the category of the team.
@@ -129,8 +127,7 @@ public class PersistentTeamEntity implements TeamEntity {
     }
 
     /**
-     * Redefines equality based on {@code name}, {@code category}, and
-     * {@code description}.
+     * Redefines equality based on {@code name}, {@code category}, and {@code description}.
      *
      * @param o the object to compare with.
      * @return true if the given object is equal to this team, false otherwise.
@@ -199,8 +196,7 @@ public class PersistentTeamEntity implements TeamEntity {
     }
 
     /**
-     * Generates the hash code using {@code name}, {@code category}, and
-     * {@code description}.
+     * Generates the hash code using {@code name}, {@code category}, and {@code description}.
      *
      * @return the hash code.
      */

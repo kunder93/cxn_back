@@ -31,6 +31,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -50,13 +54,10 @@ import es.org.cxn.backapp.model.form.responses.team.TeamInfoResponse;
 import es.org.cxn.backapp.service.TeamService;
 import es.org.cxn.backapp.service.dto.TeamInfoDto;
 import es.org.cxn.backapp.service.exceptions.TeamServiceException;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 
 /**
- * Controller class for managing team-related operations such as creation,
- * retrieval, modification, and deletion of teams and their members.
+ * Controller class for managing team-related operations such as creation, retrieval, modification, and deletion of
+ * teams and their members.
  */
 @RestController
 @RequestMapping("/api/team")
@@ -91,8 +92,9 @@ public class TeamController {
      */
     @PatchMapping("/{teamName}")
     @PreAuthorize("hasRole('ADMIN') or hasRole('PRESIDENTE') or hasRole('SECRETARIO')")
-    public ResponseEntity<TeamInfoResponse> addUserToTeam(@PathVariable
-    @Size(max = TEAM_NAME_MAX_LENGTH) final String teamName, @RequestBody final AddUserRequest addUserRequest) {
+    public ResponseEntity<TeamInfoResponse> addUserToTeam(
+            @PathVariable @Size(max = TEAM_NAME_MAX_LENGTH) final String teamName,
+            @RequestBody final AddUserRequest addUserRequest) {
         try {
             final var updatedTeam = teamService.addAssignedMember(teamName, addUserRequest.userEmail());
             return ResponseEntity.ok(new TeamInfoResponse(updatedTeam));
@@ -141,8 +143,8 @@ public class TeamController {
      * @return The team information.
      */
     @GetMapping("/{teamName}")
-    public ResponseEntity<TeamInfoResponse> getTeamInfo(@PathVariable
-    @Size(max = TEAM_NAME_MAX_LENGTH) final String teamName) {
+    public ResponseEntity<TeamInfoResponse> getTeamInfo(
+            @PathVariable @Size(max = TEAM_NAME_MAX_LENGTH) final String teamName) {
         try {
             final var team = teamService.getTeamInfo(teamName);
             return ResponseEntity.ok(new TeamInfoResponse(team));
@@ -159,8 +161,7 @@ public class TeamController {
      */
     @DeleteMapping("/{teamName}")
     @PreAuthorize("hasRole('ADMIN') or hasRole('PRESIDENTE') or hasRole('SECRETARIO')")
-    public ResponseEntity<Void> removeTeam(@PathVariable
-    @Size(max = TEAM_NAME_MAX_LENGTH) final String teamName) {
+    public ResponseEntity<Void> removeTeam(@PathVariable @Size(max = TEAM_NAME_MAX_LENGTH) final String teamName) {
         try {
             teamService.removeTeam(teamName);
             return ResponseEntity.noContent().build(); // HTTP 204 - No Content
@@ -172,20 +173,15 @@ public class TeamController {
     /**
      * Removes a user from a team.
      *
-     * @param teamName  The name of the team. It must not be blank and must have a
-     *                  maximum length of 100 characters.
-     * @param userEmail The email of the user to be removed. It must be a valid
-     *                  email format and must not be blank.
+     * @param teamName  The name of the team. It must not be blank and must have a maximum length of 100 characters.
+     * @param userEmail The email of the user to be removed. It must be a valid email format and must not be blank.
      * @return The updated team information.
      */
     @PreAuthorize("hasRole('ADMIN') or hasRole('PRESIDENTE') or hasRole('SECRETARIO')")
     @DeleteMapping("/{teamName}/{userEmail}")
-    public ResponseEntity<TeamInfoResponse> removeUserFromTeam(@PathVariable
-    @NotBlank
-    @Size(max = TEAM_NAME_MAX_LENGTH) final String teamName,
-            @PathVariable
-            @NotBlank
-            @Email final String userEmail) {
+    public ResponseEntity<TeamInfoResponse> removeUserFromTeam(
+            @PathVariable @NotBlank @Size(max = TEAM_NAME_MAX_LENGTH) final String teamName,
+            @PathVariable @NotBlank @Email final String userEmail) {
         try {
             final var updatedTeam = teamService.removeAssignedMember(teamName, userEmail);
             return ResponseEntity.ok(new TeamInfoResponse(updatedTeam));

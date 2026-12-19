@@ -36,8 +36,7 @@ import es.org.cxn.backapp.model.persistence.PersistentCountrySubdivisionEntity;
 /**
  * Spring-JPA repository for {@link PersistentCountrySubdivisionEntity}.
  * <p>
- * This is a simple repository just to allow the endpoints querying the entities
- * they are asked for.
+ * This is a simple repository just to allow the endpoints querying the entities they are asked for.
  *
  * @author Santiago Paz Perez.
  */

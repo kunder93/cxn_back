@@ -34,6 +34,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import jakarta.transaction.Transactional;
+
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -51,7 +53,6 @@ import es.org.cxn.backapp.service.dto.AuthorDataDto;
 import es.org.cxn.backapp.service.dto.MagazineDataImageDto;
 import es.org.cxn.backapp.service.exceptions.MagazineServiceException;
 import es.org.cxn.backapp.service.impl.storage.FileLocation;
-import jakarta.transaction.Transactional;
 
 /**
  * Default implementation of the {@link MagazineService}.
@@ -80,8 +81,7 @@ public class DefaultMagazineService implements MagazineService {
     /**
      * Constructs an entities service with the specified repositories.
      *
-     * @param repoMagazine     The magazine
-     *                         repository{@link MagazineEntityRepository}
+     * @param repoMagazine     The magazine repository{@link MagazineEntityRepository}
      * @param repoAuth         The author repository{@link AuthorEntityRepository}
      * @param imageStorageServ THe image storage service.
      *

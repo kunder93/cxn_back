@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.response;
 
 /*-
@@ -36,8 +35,28 @@ import org.junit.jupiter.api.Test;
 
 import es.org.cxn.backapp.model.form.responses.ChessQuestionResponse;
 
+/**
+ * Unit tests for {@link ChessQuestionResponse}.
+ *
+ * <p>
+ * Verifies accessor methods as well as {@link Object#equals(Object)} and
+ * {@link Object#hashCode()} contracts on {@link ChessQuestionResponse}
+ * instances.
+ * </p>
+ */
 class ChessQuestionResponseTest {
 
+      /**
+       * Default constructor for the test class.
+       */
+      ChessQuestionResponseTest() {
+            // Default constructor
+      }
+
+      /**
+       * Verifies that constructing a {@link ChessQuestionResponse} populates all
+       * record components and that its accessors return the expected values.
+       */
       @Test
       void testGettersAndSetters() {
             // Given
@@ -61,6 +80,10 @@ class ChessQuestionResponseTest {
             assertEquals(date, response.date(), "getter");
       }
 
+      /**
+       * Verifies the reflexivity, symmetry, consistency, and non-nullity of
+       * {@link ChessQuestionResponse#equals(Object)}.
+       */
       @Test
       void testEquals() {
             // Given
@@ -80,6 +103,10 @@ class ChessQuestionResponseTest {
             assertNotEquals(nullResponse, response1, " Non-nullity");
       }
 
+      /**
+       * Verifies that two equal {@link ChessQuestionResponse} instances produce the
+       * same value from {@link ChessQuestionResponse#hashCode()}.
+       */
       @Test
       void testHashCode() {
             // Given

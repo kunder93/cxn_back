@@ -1,6 +1,9 @@
 
 package es.org.cxn.backapp.config;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
 /*-
  * #%L
  * back-app
@@ -32,14 +35,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-
 /**
  * An interceptor for logging HTTP requests and responses.
  * <p>
- * This interceptor logs the HTTP method, request URI before handling the
- * request, and the response status after the request has been processed.
+ * This interceptor logs the HTTP method, request URI before handling the request, and the response status after the
+ * request has been processed.
  * </p>
  */
 @Component
@@ -53,10 +53,9 @@ public class LoggingInterceptor implements HandlerInterceptor {
     /**
      * Default constructor for the LoggingInterceptor class.
      * <p>
-     * This constructor is provided to allow for explicit instantiation of the
-     * interceptor if needed. It is required by Spring Framework for dependency
-     * injection or manual instantiation. In most cases, Spring will manage the
-     * creation of this interceptor.
+     * This constructor is provided to allow for explicit instantiation of the interceptor if needed. It is required by
+     * Spring Framework for dependency injection or manual instantiation. In most cases, Spring will manage the creation
+     * of this interceptor.
      * </p>
      */
     public LoggingInterceptor() {

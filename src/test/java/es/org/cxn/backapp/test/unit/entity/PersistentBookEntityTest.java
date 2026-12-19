@@ -1,8 +1,6 @@
 
 package es.org.cxn.backapp.test.unit.entity;
 
-import static org.junit.jupiter.api.Assertions.assertAll;
-
 /*-
  * #%L
  * back-app
@@ -25,10 +23,11 @@ import static org.junit.jupiter.api.Assertions.assertAll;
  * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
- * THE SOFTWARE.
+ * THE SOFTWARE. 
  * #L%
  */
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -69,6 +68,7 @@ class PersistentBookEntityTest {
      * The book entity.
      */
     private PersistentBookEntity book;
+
     /**
      * Mocked author entity.
      */
@@ -109,6 +109,17 @@ class PersistentBookEntityTest {
      */
     private final String coverSrc = "/images/test-cover.jpg";
 
+    /**
+     * Default constructor for the integration test class.
+     */
+    PersistentBookEntityTest() {
+        // Default constructor
+    }
+
+    /**
+     * Initializes the {@link PersistentBookEntity} fixture and mocked
+     * {@link PersistentAuthorEntity} stubs before each test.
+     */
     @BeforeEach
     void setUp() {
         final String authorFirstName = "Javier";
@@ -256,6 +267,7 @@ class PersistentBookEntityTest {
      * This test verifies that the setter methods correctly set the fields of a
      * {@link PersistentBookEntity} object and that the corresponding getter methods
      * return the expected values.
+     * </p>
      * <ul>
      * <li>{@link PersistentBookEntity#setIsbn(String)} and
      * {@link PersistentBookEntity#getIsbn()}.</li>
@@ -267,15 +279,18 @@ class PersistentBookEntityTest {
      * {@link PersistentBookEntity#getGenre()}.</li>
      * <li>{@link PersistentBookEntity#setDescription(String)} and
      * {@link PersistentBookEntity#getDescription()}.</li>
-     * <li>{@link PersistentBookEntity#setPublishYear(String)} and
+     * <li>{@link PersistentBookEntity#setPublishYear(java.time.LocalDate)} and
      * {@link PersistentBookEntity#getPublishYear()}.</li>
      * <li>{@link PersistentBookEntity#setCoverSrc(String)} and
      * {@link PersistentBookEntity#getCoverSrc()}.</li>
      * </ul>
+     * <p>
      * Each setter is followed by a corresponding getter assertion to verify that
      * the value set is correctly retrieved.
+     * </p>
      */
     @Test
+
     void testGettersAndSetters() {
 
         book.setIsbn(isbn);

@@ -31,18 +31,16 @@ import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
-
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+
 /**
- * Data transfer object representing a request to add a new magazine. Contains
- * the necessary fields for magazine details, including ISSN, title,
- * description, publish date, language, and a list of authors.
+ * Data transfer object representing a request to add a new magazine. Contains the necessary fields for magazine
+ * details, including ISSN, title, description, publish date, language, and a list of authors.
  *
- * @param issn          The magazine ISSN (International Standard Serial
- *                      Number).
+ * @param issn          The magazine ISSN (International Standard Serial Number).
  * @param title         The title of the magazine.
  * @param publisher     The publisher of the magazine.
  * @param editionNumber The edition number of the magazine.
@@ -52,44 +50,49 @@ import jakarta.validation.constraints.Size;
  * @param language      The language in which the magazine is written.
  * @param authors       A list of authors who contributed to the magazine.
  */
-public record AddMagazineRequestDto(@NotNull(message = ValidationValues.ISBN_NOT_NULL) String issn,
+public record AddMagazineRequestDto(
+                @NotNull(message = ValidationValues.ISBN_NOT_NULL)
+                String issn,
 
-        @NotNull(message = ValidationValues.TITLE_NOT_NULL)
-        @Size(min = ValidationValues.MIN_TITLE_LENGTH, max = ValidationValues.MAX_TITLE_LENGTH,
-                message = ValidationValues.TITLE_SIZE) String title,
+                @NotNull(message = ValidationValues.TITLE_NOT_NULL)
+                @Size(min = ValidationValues.MIN_TITLE_LENGTH, max = ValidationValues.MAX_TITLE_LENGTH,
+                                message = ValidationValues.TITLE_SIZE)
+                String title,
 
-        String publisher,
+                String publisher,
 
-        int editionNumber,
+                int editionNumber,
 
-        String description,
+                String description,
 
-        int pagesAmount,
+                int pagesAmount,
 
-        @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy") LocalDate publishDate,
+                @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy")
+                LocalDate publishDate,
 
-        @Size(min = ValidationValues.MIN_LANGUAGE_LENGTH, max = ValidationValues.MAX_LANGUAGE_LENGTH,
-                message = ValidationValues.LANGUAGE_SIZE) String language,
+                @Size(min = ValidationValues.MIN_LANGUAGE_LENGTH, max = ValidationValues.MAX_LANGUAGE_LENGTH,
+                                message = ValidationValues.LANGUAGE_SIZE)
+                String language,
 
-        @NotNull(message = ValidationValues.AUTHORS_LIST_NOT_NULL)
-        @Size(min = ValidationValues.MIN_AUTHORS_LIST_SIZE,
-                message = ValidationValues.AUTHORS_LIST_SIZE) List<AuthorRequest> authors) {
+                @NotNull(message = ValidationValues.AUTHORS_LIST_NOT_NULL)
+                @Size(min = ValidationValues.MIN_AUTHORS_LIST_SIZE,
+                                message = ValidationValues.AUTHORS_LIST_SIZE)
+                List<AuthorRequest> authors) {
 
-    /**
-     * Creates a defensive copy of the authors list to prevent external
-     * modifications.
-     */
-    public AddMagazineRequestDto {
-        authors = List.copyOf(authors);
-    }
+        /**
+         * Creates a defensive copy of the authors list to prevent external modifications.
+         */
+        public AddMagazineRequestDto {
+                authors = List.copyOf(authors);
+        }
 
-    /**
-     * Returns an unmodifiable view of the authors list.
-     *
-     * @return an unmodifiable list of authors.
-     */
-    @Override
-    public List<AuthorRequest> authors() {
-        return Collections.unmodifiableList(authors);
-    }
+        /**
+         * Returns an unmodifiable view of the authors list.
+         *
+         * @return an unmodifiable list of authors.
+         */
+        @Override
+        public List<AuthorRequest> authors() {
+                return Collections.unmodifiableList(authors);
+        }
 }

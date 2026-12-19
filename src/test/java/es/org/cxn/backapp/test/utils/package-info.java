@@ -12,7 +12,6 @@
  * and functionalities of the application. The custom adapters ensure proper
  * handling of date and time types during JSON processing.
  */
-
 package es.org.cxn.backapp.test.utils;
 
 /*-

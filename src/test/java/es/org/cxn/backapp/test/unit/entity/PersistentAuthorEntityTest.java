@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.entity;
 
 /*-
@@ -38,8 +37,29 @@ import org.junit.jupiter.api.Test;
 import es.org.cxn.backapp.model.persistence.PersistentAuthorEntity;
 import es.org.cxn.backapp.model.persistence.PersistentBookEntity;
 
+/**
+ * Unit tests for {@link PersistentAuthorEntity}.
+ *
+ * <p>
+ * Verifies book collection access and mutation, equality and hash code
+ * contracts, and field getters and setters on {@link PersistentAuthorEntity}.
+ * </p>
+ *
+ * @see PersistentAuthorEntity
+ */
 class PersistentAuthorEntityTest {
 
+    /**
+     * Default constructor for the test class.
+     */
+    PersistentAuthorEntityTest() {
+        // Default constructor
+    }
+
+    /**
+     * Verifies adding and removing {@link PersistentBookEntity} instances through
+     * the collection returned by {@link PersistentAuthorEntity#getBooks()}.
+     */
     @Test
     void testBooksGetterAndSetter() {
         // Crear una instancia de PersistentAuthorEntity
@@ -59,6 +79,11 @@ class PersistentAuthorEntityTest {
         assertFalse(author.getBooks().contains(book), "el libro ya no está en la colección");
     }
 
+    /**
+     * Verifies {@link PersistentAuthorEntity#equals(Object)} and
+     * {@link PersistentAuthorEntity#hashCode()} for equal instances, modified
+     * fields, {@code null}, and unrelated types.
+     */
     @Test
     void testEqualsAndHashCode() {
         // Crear dos instancias de PersistentAuthorEntity con los mismos atributos
@@ -93,6 +118,10 @@ class PersistentAuthorEntityTest {
         assertNotEquals(author1, otherObject, "notEquals con otro tipo de objeto");
     }
 
+    /**
+     * Verifies getter and setter methods for identifier, first name, and last
+     * name on {@link PersistentAuthorEntity}.
+     */
     @Test
     void testGettersAndSetters() {
         // Crear una instancia de PersistentAuthorEntity

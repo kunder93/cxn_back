@@ -29,29 +29,28 @@ package es.org.cxn.backapp.model.persistence;
 import java.io.Serial;
 import java.time.LocalDateTime;
 
-import es.org.cxn.backapp.model.ActivityEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
+
+import es.org.cxn.backapp.model.ActivityEntity;
+
 import lombok.Data;
 
 /**
- * PersistentActivityEntity is a JPA entity representing an activity record in
- * the database. This class implements the ActivityEntity interface and maps to
- * the "activities" table.
+ * PersistentActivityEntity is a JPA entity representing an activity record in the database. This class implements the
+ * ActivityEntity interface and maps to the "activities" table.
  *
  * <p>
- * Attributes of this entity include an identifier, title, description, start
- * date, end date, creation timestamp, and category of the activity. Each
- * attribute corresponds to a column in the database table.
+ * Attributes of this entity include an identifier, title, description, start date, end date, creation timestamp, and
+ * category of the activity. Each attribute corresponds to a column in the database table.
  *
  * <p>
- * This class is annotated with the {@code @Entity} annotation and managed by
- * the JPA persistence provider. It uses Lombok's {@code @Data} to automatically
- * generate getters, setters, and other common methods.
+ * This class is annotated with the {@code @Entity} annotation and managed by the JPA persistence provider. It uses
+ * Lombok's {@code @Data} to automatically generate getters, setters, and other common methods.
  *
  * <p>
  * This class is licensed under the MIT License.
@@ -103,8 +102,7 @@ public class PersistentActivityEntity implements ActivityEntity {
     private LocalDateTime createdAt;
 
     /**
-     * Category of the activity (e.g., TORNEO, ENTRENAMIENTO). Cannot be null and is
-     * not unique.
+     * Category of the activity (e.g., TORNEO, ENTRENAMIENTO). Cannot be null and is not unique.
      */
     @Column(name = "category", nullable = false, unique = false)
     private String category = "";

@@ -31,6 +31,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import jakarta.transaction.Transactional;
+
 import org.springframework.stereotype.Service;
 
 import es.org.cxn.backapp.model.FederateState;
@@ -42,14 +44,12 @@ import es.org.cxn.backapp.service.TeamService;
 import es.org.cxn.backapp.service.dto.TeamInfoDto;
 import es.org.cxn.backapp.service.dto.UserTeamInfoDto;
 import es.org.cxn.backapp.service.exceptions.TeamServiceException;
-import jakarta.transaction.Transactional;
 
 /**
  * Default implementation of the {@link TeamService} interface.
  * <p>
- * This service provides operations to manage teams. It uses a
- * {@link TeamEntityRepository} to interact with the underlying database and
- * ensures that the repository is not null.
+ * This service provides operations to manage teams. It uses a {@link TeamEntityRepository} to interact with the
+ * underlying database and ensures that the repository is not null.
  * </p>
  *
  * @see TeamService
@@ -277,12 +277,24 @@ public final class DefaultTeamService implements TeamService {
                         : userWithNoPreference.getTeamPreferred().getName());
     }
 
+    /**
+     * Builds the error message indicating that a team with the given name was not found.
+     *
+     * @param teamName name of the missing team
+     * @return formatted not-found message for {@code teamName}
+     */
     private String teamNotFoundMessage(final String teamName) {
-        return ("Team with name: " + teamName + " not found.");
+        return "Team with name: " + teamName + " not found.";
     }
 
+    /**
+     * Builds the error message indicating that a user with the given email was not found.
+     *
+     * @param userEmail email address of the missing user
+     * @return formatted not-found message for {@code userEmail}
+     */
     private String userNotFoundMessage(final String userEmail) {
-        return ("User with provided email: " + userEmail + " not found.");
+        return "User with provided email: " + userEmail + " not found.";
     }
 
 }

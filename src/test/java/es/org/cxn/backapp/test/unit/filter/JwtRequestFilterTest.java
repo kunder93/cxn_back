@@ -33,6 +33,10 @@ import static org.mockito.Mockito.when;
 
 import java.lang.reflect.Method;
 
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,25 +50,20 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import es.org.cxn.backapp.AppURL;
 import es.org.cxn.backapp.filter.JwtRequestFilter;
 import es.org.cxn.backapp.security.DefaultJwtUtils;
+
 import io.jsonwebtoken.JwtException;
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * Unit test class for {@link JwtRequestFilter}.
  *
- * This class contains unit tests for the {@link JwtRequestFilter} that test the
- * filter logic related to JWT authentication and user validation. It uses mocks
- * for dependencies like {@link UserDetailsService}, {@link DefaultJwtUtils},
- * {@link HttpServletRequest}, {@link HttpServletResponse}, and
- * {@link FilterChain}.
+ * This class contains unit tests for the {@link JwtRequestFilter} that test the filter logic related to JWT
+ * authentication and user validation. It uses mocks for dependencies like {@link UserDetailsService},
+ * {@link DefaultJwtUtils}, {@link HttpServletRequest}, {@link HttpServletResponse}, and {@link FilterChain}.
  */
 class JwtRequestFilterTest {
 
     /**
-     * Mocked instance of {@link DefaultJwtUtils} used to simulate JWT utility
-     * methods.
+     * Mocked instance of {@link DefaultJwtUtils} used to simulate JWT utility methods.
      */
     @Mock
     private DefaultJwtUtils jwtUtils;
@@ -82,8 +81,7 @@ class JwtRequestFilterTest {
     private HttpServletRequest request;
 
     /**
-     * Mocked instance of {@link HttpServletResponse} used to simulate HTTP
-     * responses.
+     * Mocked instance of {@link HttpServletResponse} used to simulate HTTP responses.
      */
     @Mock
     private HttpServletResponse response;
@@ -95,15 +93,22 @@ class JwtRequestFilterTest {
     private FilterChain filterChain;
 
     /**
-     * Instance of {@link JwtRequestFilter} that is being tested. This filter
-     * handles JWT authentication and user validation.
+     * Instance of {@link JwtRequestFilter} that is being tested. This filter handles JWT authentication and user
+     * validation.
      */
     @InjectMocks
     private JwtRequestFilter jwtFilter;
 
     /**
-     * Sets up the test environment, initializing the mocks and configuring their
-     * behavior. This method is run before each test case.
+     * Default constructor for the test class.
+     */
+    JwtRequestFilterTest() {
+        // Default constructor
+    }
+
+    /**
+     * Sets up the test environment, initializing the mocks and configuring their behavior. This method is run before
+     * each test case.
      */
     @BeforeEach
     void setUp() {
@@ -116,11 +121,20 @@ class JwtRequestFilterTest {
         when(userDetailsService.loadUserByUsername("user@test.com")).thenReturn(mockUser);
     }
 
+    /**
+     * Clears the {@link SecurityContextHolder} after each test case to avoid state leakage across tests.
+     */
     @AfterEach
     void tearDown() {
         SecurityContextHolder.clearContext(); // Limpiar contexto después de cada test
     }
 
+    /**
+     * Verifies that {@link JwtRequestFilter} continues the filter chain and leaves the security context unauthenticated
+     * when token extraction throws a {@link JwtException}.
+     *
+     * @throws Exception if reflective invocation or filter chain execution fails
+     */
     @Test
     void testInvalidJwt() throws Exception {
         // Configurar mocks
@@ -138,6 +152,12 @@ class JwtRequestFilterTest {
         assertNull(SecurityContextHolder.getContext().getAuthentication());
     }
 
+    /**
+     * Verifies that {@link JwtRequestFilter} passes through unprotected endpoints (such as {@link AppURL#SIGN_IN_URL})
+     * without setting authentication in the security context.
+     *
+     * @throws Exception if reflective invocation or filter chain execution fails
+     */
     @Test
     void testUnprotectedEndpoint() throws Exception {
         // Configurar mocks
@@ -154,6 +174,12 @@ class JwtRequestFilterTest {
         assertNull(SecurityContextHolder.getContext().getAuthentication());
     }
 
+    /**
+     * Verifies that {@link JwtRequestFilter} validates a valid bearer token and continues execution along the
+     * {@link FilterChain}.
+     *
+     * @throws Exception if reflective invocation or filter chain execution fails
+     */
     @Test
     void testValidJwt() throws Exception {
         // Configurar mocks

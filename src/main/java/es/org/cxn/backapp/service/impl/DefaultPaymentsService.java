@@ -37,6 +37,9 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import jakarta.mail.MessagingException;
+import jakarta.transaction.Transactional;
+
 import org.springframework.stereotype.Service;
 
 import es.org.cxn.backapp.model.PaymentsEntity;
@@ -50,16 +53,13 @@ import es.org.cxn.backapp.service.EmailService;
 import es.org.cxn.backapp.service.PaymentsService;
 import es.org.cxn.backapp.service.dto.PaymentDetails;
 import es.org.cxn.backapp.service.exceptions.PaymentsServiceException;
-import jakarta.mail.MessagingException;
-import jakarta.transaction.Transactional;
 
 /**
- * DefaultPaymentsService is an implementation of the PaymentsService interface
- * that provides functionality for managing payment records.
+ * DefaultPaymentsService is an implementation of the PaymentsService interface that provides functionality for managing
+ * payment records.
  * <p>
- * This service includes methods for creating and saving payment records to the
- * database, including details such as amount, category, description, state, and
- * user information.
+ * This service includes methods for creating and saving payment records to the database, including details such as
+ * amount, category, description, state, and user information.
  * </p>
  *
  * @see PaymentsService
@@ -87,8 +87,7 @@ public final class DefaultPaymentsService implements PaymentsService {
     /**
      * Constructs a DefaultPaymentsService with the provided payments repository.
      *
-     * @param repository the repository used to persist payment data. Must not be
-     *                   null.
+     * @param repository the repository used to persist payment data. Must not be null.
      * @param emailServ  The email service instance used by this service.
      * @param userRepo   the user repository.
      * @throws IllegalArgumentException if the repository is null.
@@ -103,18 +102,15 @@ public final class DefaultPaymentsService implements PaymentsService {
     /**
      * Cancels a payment by updating its state to {@link PaymentsState#CANCELLED}.
      * <p>
-     * This method retrieves a payment record by its unique identifier, checks if
-     * the payment is already in the {@link PaymentsState#CANCELLED} state, and if
-     * not, updates its state to {@link PaymentsState#CANCELLED}. The updated
-     * payment entity is then saved to the database.
+     * This method retrieves a payment record by its unique identifier, checks if the payment is already in the
+     * {@link PaymentsState#CANCELLED} state, and if not, updates its state to {@link PaymentsState#CANCELLED}. The
+     * updated payment entity is then saved to the database.
      * </p>
      *
      * @param paymentId the unique identifier of the payment to be cancelled.
-     * @return the updated payment entity with state set to
-     *         {@link PaymentsState#CANCELLED}.
-     * @throws PaymentsServiceException if the payment with the given ID does not
-     *                                  exist or if the payment is already in the
-     *                                  {@link PaymentsState#CANCELLED} state.
+     * @return the updated payment entity with state set to {@link PaymentsState#CANCELLED}.
+     * @throws PaymentsServiceException if the payment with the given ID does not exist or if the payment is already in
+     *                                  the {@link PaymentsState#CANCELLED} state.
      */
     @Override
     @Transactional
@@ -135,12 +131,10 @@ public final class DefaultPaymentsService implements PaymentsService {
     }
 
     /**
-     * Creates a new payment record with the given parameters and saves it to the
-     * database.
+     * Creates a new payment record with the given parameters and saves it to the database.
      * <p>
-     * This method creates a new payment entity, sets the provided values (amount,
-     * category, description, title, and user DNI), sets the payment state to
-     * {@link PaymentsState#UNPAID}, and assigns the current date and time to the
+     * This method creates a new payment entity, sets the provided values (amount, category, description, title, and
+     * user DNI), sets the payment state to {@link PaymentsState#UNPAID}, and assigns the current date and time to the
      * created and paid timestamps.
      * </p>
      *
@@ -150,8 +144,7 @@ public final class DefaultPaymentsService implements PaymentsService {
      * @param title       the title or name of the payment.
      * @param userDni     the DNI of the user associated with the payment.
      * @return the newly created and saved payment entity.
-     * @throws PaymentsServiceException if the payment amount is {@code null} or not
-     *                                  greater than zero.
+     * @throws PaymentsServiceException if the payment amount is {@code null} or not greater than zero.
      * @see PaymentsCategory
      * @see PaymentsState
      */
@@ -207,17 +200,14 @@ public final class DefaultPaymentsService implements PaymentsService {
      * Finds a payment by its ID.
      *
      * <p>
-     * This method attempts to retrieve a {@link PaymentsEntity} from the repository
-     * based on the provided payment ID. If no payment is found with the specified
-     * ID, a {@link PaymentsServiceException} is thrown.
+     * This method attempts to retrieve a {@link PaymentsEntity} from the repository based on the provided payment ID.
+     * If no payment is found with the specified ID, a {@link PaymentsServiceException} is thrown.
      * </p>
      *
      * @param paymentId The ID of the payment to be retrieved.
-     * @return The {@link PaymentsEntity} object corresponding to the given payment
-     *         ID.
-     * @throws PaymentsServiceException if no payment with the specified ID is
-     *                                  found. The exception message will indicate
-     *                                  the ID that was not found.
+     * @return The {@link PaymentsEntity} object corresponding to the given payment ID.
+     * @throws PaymentsServiceException if no payment with the specified ID is found. The exception message will
+     *                                  indicate the ID that was not found.
      *
      * @see PaymentsEntity
      * @see PaymentsServiceException
@@ -236,8 +226,7 @@ public final class DefaultPaymentsService implements PaymentsService {
     /**
      * Retrieves all users with their associated payments.
      *
-     * @return a map where the key is the user's DNI and the value is a list of
-     *         their payments.
+     * @return a map where the key is the user's DNI and the value is a list of their payments.
      */
     @Override
     @Transactional
@@ -251,6 +240,13 @@ public final class DefaultPaymentsService implements PaymentsService {
                         user -> getUserPayments(user.getDni())));
     }
 
+    /**
+     * Retrieves the persisted payment entity matching the given identifier.
+     *
+     * @param paymentId unique identifier of the payment record to look up
+     * @return the matching {@link PersistentPaymentsEntity}
+     * @throws PaymentsServiceException if no payment exists with the specified {@code paymentId}
+     */
     private PersistentPaymentsEntity getPaymentEntity(final UUID paymentId) throws PaymentsServiceException {
         return paymentsRepository.findById(paymentId)
                 .orElseThrow(() -> new PaymentsServiceException(getPaymentNotFoundMessage(paymentId)));
@@ -266,6 +262,13 @@ public final class DefaultPaymentsService implements PaymentsService {
         return "Payment with id: " + paymentId + " not found.";
     }
 
+    /**
+     * Retrieves a {@link PersistentUserEntity} by DNI or throws an exception if not found.
+     *
+     * @param userDni DNI identifier of the user to look up
+     * @return the matching {@link PersistentUserEntity}
+     * @throws PaymentsServiceException if no user matches the given {@code userDni}
+     */
     private PersistentUserEntity getUserByDni(final String userDni) throws PaymentsServiceException {
         return userRepository.findByDni(userDni)
                 .orElseThrow(() -> new PaymentsServiceException("No user with dni: " + userDni + " found."));
@@ -274,16 +277,15 @@ public final class DefaultPaymentsService implements PaymentsService {
     /**
      * Retrieves all payments associated with a given user's DNI.
      * <p>
-     * This method queries the payments repository to find all payments linked to
-     * the specified user, identified by their DNI (Documento Nacional de
-     * Identidad). The resulting list contains all payment records related to the
-     * user. If user not exists or no have payments an empty list is returned.
+     * This method queries the payments repository to find all payments linked to the specified user, identified by
+     * their DNI (Documento Nacional de Identidad). The resulting list contains all payment records related to the user.
+     * If user not exists or no have payments an empty list is returned.
      * </p>
      *
-     * @param userDni the DNI (Documento Nacional de Identidad) of the user whose
-     *                payments are to be retrieved. Must not be null or empty.
-     * @return a list of {@link PaymentsEntity} objects representing the user's
-     *         payments. If no payments are found, an empty list is returned.
+     * @param userDni the DNI (Documento Nacional de Identidad) of the user whose payments are to be retrieved. Must not
+     *                be null or empty.
+     * @return a list of {@link PaymentsEntity} objects representing the user's payments. If no payments are found, an
+     *         empty list is returned.
      * @throws IllegalArgumentException if the provided userDni is null or empty.
      */
     @Override
@@ -322,21 +324,17 @@ public final class DefaultPaymentsService implements PaymentsService {
     }
 
     /**
-     * Processes a payment by updating its state to {@link PaymentsState#PAID} and
-     * setting the paid timestamp.
+     * Processes a payment by updating its state to {@link PaymentsState#PAID} and setting the paid timestamp.
      * <p>
-     * This method retrieves a payment record by its unique identifier, verifies
-     * that the payment is currently in the {@link PaymentsState#UNPAID} state, and
-     * then changes its state to {@link PaymentsState#PAID}. The timestamp of the
-     * payment is also updated to the provided payment date.
+     * This method retrieves a payment record by its unique identifier, verifies that the payment is currently in the
+     * {@link PaymentsState#UNPAID} state, and then changes its state to {@link PaymentsState#PAID}. The timestamp of
+     * the payment is also updated to the provided payment date.
      * </p>
      *
      * @param paymentId   the unique identifier of the payment to be processed.
      * @param paymentDate the date and time when the payment was made.
-     * @return the updated payment entity with state set to
-     *         {@link PaymentsState#PAID} and the paid timestamp set.
-     * @throws PaymentsServiceException if the payment with the given ID does not
-     *                                  exist or if the payment is not in the
+     * @return the updated payment entity with state set to {@link PaymentsState#PAID} and the paid timestamp set.
+     * @throws PaymentsServiceException if the payment with the given ID does not exist or if the payment is not in the
      *                                  {@link PaymentsState#UNPAID} state.
      */
     @Override
@@ -364,9 +362,8 @@ public final class DefaultPaymentsService implements PaymentsService {
     /**
      * Removes a payment record by its unique identifier.
      * <p>
-     * This method deletes a payment from the system by using its unique identifier
-     * (payment ID). The payment record is permanently removed from the database. If
-     * no payment with the specified ID is found, no action is taken.
+     * This method deletes a payment from the system by using its unique identifier (payment ID). The payment record is
+     * permanently removed from the database. If no payment with the specified ID is found, no action is taken.
      * </p>
      *
      * @param paymentId the unique identifier of the payment to be removed.
@@ -382,6 +379,13 @@ public final class DefaultPaymentsService implements PaymentsService {
         paymentsRepository.deleteById(paymentId);
     }
 
+    /**
+     * Sends a payment confirmation email to the user with the payment amount and description.
+     *
+     * @param userEntity    persistent user entity providing the recipient email and full name
+     * @param paymentEntity persistent payment entity providing the amount and description
+     * @throws PaymentsServiceException if sending the email fails due to a messaging or I/O error
+     */
     private void sendPaymentConfirmationEmail(final PersistentUserEntity userEntity,
             final PersistentPaymentsEntity paymentEntity) throws PaymentsServiceException {
         try {
@@ -392,6 +396,12 @@ public final class DefaultPaymentsService implements PaymentsService {
         }
     }
 
+    /**
+     * Validates that the given payment is in {@link PaymentsState#UNPAID} state before processing it.
+     *
+     * @param paymentEntity persistent payment entity whose state is checked
+     * @throws PaymentsServiceException if the payment state is not {@link PaymentsState#UNPAID}
+     */
     private void validatePaymentState(final PersistentPaymentsEntity paymentEntity) throws PaymentsServiceException {
         if (!PaymentsState.UNPAID.equals(paymentEntity.getState())) {
             throw new PaymentsServiceException("Payment with id: " + paymentEntity.getId() + " does not have the state "

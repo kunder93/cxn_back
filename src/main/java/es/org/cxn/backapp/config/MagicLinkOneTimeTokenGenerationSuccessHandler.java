@@ -28,6 +28,11 @@ package es.org.cxn.backapp.config;
 
 import java.io.IOException;
 
+import jakarta.mail.MessagingException;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.ott.OneTimeToken;
@@ -38,18 +43,12 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import es.org.cxn.backapp.service.EmailService;
-import jakarta.mail.MessagingException;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * Handles the successful generation of a One-Time Token (OTT) for
- * authentication via a Magic Link. This class sends the generated token to the
- * user's email and redirects to a confirmation page.
+ * Handles the successful generation of a One-Time Token (OTT) for authentication via a Magic Link. This class sends the
+ * generated token to the user's email and redirects to a confirmation page.
  *
- * Implements {@link OneTimeTokenGenerationSuccessHandler} to define custom
- * behavior upon token generation.
+ * Implements {@link OneTimeTokenGenerationSuccessHandler} to define custom behavior upon token generation.
  *
  * @author Círculo Xadrez Narón
  * @since 2025
@@ -58,20 +57,17 @@ import jakarta.servlet.http.HttpServletResponse;
 public class MagicLinkOneTimeTokenGenerationSuccessHandler implements OneTimeTokenGenerationSuccessHandler {
 
     /**
-     * Logger instance for logging events and errors related to One-Time Token
-     * generation.
+     * Logger instance for logging events and errors related to One-Time Token generation.
      */
     private static final Logger LOGGER = LoggerFactory.getLogger(MagicLinkOneTimeTokenGenerationSuccessHandler.class);
 
     /**
-     * Service responsible for sending recovery emails with the generated One-Time
-     * Token.
+     * Service responsible for sending recovery emails with the generated One-Time Token.
      */
     private final EmailService emailService;
 
     /**
-     * Handler that redirects the user after a One-Time Token has been successfully
-     * generated.
+     * Handler that redirects the user after a One-Time Token has been successfully generated.
      */
     private final OneTimeTokenGenerationSuccessHandler redirectHandler;
 
@@ -86,8 +82,7 @@ public class MagicLinkOneTimeTokenGenerationSuccessHandler implements OneTimeTok
     }
 
     /**
-     * Handles the token generation success event by sending a magic link to the
-     * user and redirecting.
+     * Handles the token generation success event by sending a magic link to the user and redirecting.
      *
      * @param request      the HTTP request
      * @param response     the HTTP response

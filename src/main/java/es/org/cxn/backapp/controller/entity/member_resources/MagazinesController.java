@@ -1,8 +1,6 @@
 
 package es.org.cxn.backapp.controller.entity.member_resources;
 
-import java.util.List;
-
 /*-
  * #%L
  * back-app
@@ -29,7 +27,10 @@ import java.util.List;
  * #L%
  */
 
+import java.util.List;
 import java.util.Objects;
+
+import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -49,7 +50,6 @@ import es.org.cxn.backapp.model.form.responses.member_resources.MagazineResponse
 import es.org.cxn.backapp.service.MagazineService;
 import es.org.cxn.backapp.service.dto.MagazineDataImageDto;
 import es.org.cxn.backapp.service.exceptions.MagazineServiceException;
-import jakarta.validation.Valid;
 
 /**
  * Controller for handle request related to library magazines.
@@ -78,8 +78,7 @@ public class MagazinesController {
     /**
      * Add new magazine.
      *
-     * @param magazineData form with data to add magazine.
-     *                     {@link AddMagazineRequestDto}.
+     * @param magazineData form with data to add magazine. {@link AddMagazineRequestDto}.
      * @param imageFile    the magazine image cover file.
      * @return magazine's data created.
      */
@@ -127,19 +126,16 @@ public class MagazinesController {
     /**
      * Endpoint to retrieve the cover image of a Magazine by its ISSN.
      * <p>
-     * This method accepts a magazine's ISSN as a path variable, fetches the cover
-     * image for that magazine from the service layer, and returns the image as a
-     * byte array in the HTTP response. If the image cannot be found or an error
-     * occurs, it throws a {@link ResponseStatusException} with a
-     * {@link HttpStatus#BAD_REQUEST} status.
+     * This method accepts a magazine's ISSN as a path variable, fetches the cover image for that magazine from the
+     * service layer, and returns the image as a byte array in the HTTP response. If the image cannot be found or an
+     * error occurs, it throws a {@link ResponseStatusException} with a {@link HttpStatus#BAD_REQUEST} status.
      * </p>
      *
      * @param issn The ISSN of the magazine whose cover image is to be retrieved.
-     * @return A {@link ResponseEntity} containing the cover image as a byte array
-     *         in the response body with an {@link HttpStatus#OK} status.
-     * @throws ResponseStatusException if there is an error fetching the image
-     *                                 (e.g., magazine not found or other service
-     *                                 exceptions).
+     * @return A {@link ResponseEntity} containing the cover image as a byte array in the response body with an
+     *         {@link HttpStatus#OK} status.
+     * @throws ResponseStatusException if there is an error fetching the image (e.g., magazine not found or other
+     *                                 service exceptions).
      */
     @GetMapping("/{issn}/coverImage")
     public ResponseEntity<byte[]> getMagazineImage(@PathVariable final String issn) {

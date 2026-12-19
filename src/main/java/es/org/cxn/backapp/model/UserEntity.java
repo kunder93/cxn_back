@@ -38,12 +38,12 @@ import es.org.cxn.backapp.model.persistence.PersistentRoleEntity;
 import es.org.cxn.backapp.model.persistence.team.PersistentTeamEntity;
 import es.org.cxn.backapp.model.persistence.user.UserProfile;
 import es.org.cxn.backapp.model.persistence.user.UserType;
+
 import lombok.NonNull;
 
 /**
- * Represents a user entity with various personal and account details. This
- * interface defines the methods to access and modify user information such as
- * identifiers, names, roles, and associated address.
+ * Represents a user entity with various personal and account details. This interface defines the methods to access and
+ * modify user information such as identifiers, names, roles, and associated address.
  *
  * @author Santiago Paz Perez
  */
@@ -53,8 +53,7 @@ public interface UserEntity extends Serializable {
      * Adds a role to the user.
      *
      * @param role The role to add.
-     * @return {@code true} if the role was added successfully, {@code false}
-     *         otherwise.
+     * @return {@code true} if the role was added successfully, {@code false} otherwise.
      */
     boolean addRole(@NonNull PersistentRoleEntity role);
 
@@ -111,8 +110,8 @@ public interface UserEntity extends Serializable {
      * Retrieves the user's profile information.
      *
      * <p>
-     * The profile contains personal details such as the user's name, surname,
-     * birthdate, gender, and dependent family member metadata.
+     * The profile contains personal details such as the user's name, surname, birthdate, gender, and dependent family
+     * member metadata.
      * </p>
      *
      * @return The {@link UserProfile} associated with the user.
@@ -165,8 +164,7 @@ public interface UserEntity extends Serializable {
      * Removes a role from the user.
      *
      * @param role The role to remove.
-     * @return {@code true} if the role was removed successfully, {@code false}
-     *         otherwise.
+     * @return {@code true} if the role was removed successfully, {@code false} otherwise.
      */
     boolean removeRole(@NonNull PersistentRoleEntity role);
 
@@ -230,8 +228,8 @@ public interface UserEntity extends Serializable {
      * Sets the user's profile information.
      *
      * <p>
-     * The profile should include personal details such as the user's name, surname,
-     * birthdate, gender, and dependent family member metadata.
+     * The profile should include personal details such as the user's name, surname, birthdate, gender, and dependent
+     * family member metadata.
      * </p>
      *
      * @param value The new {@link UserProfile} to associate with the user.

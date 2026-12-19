@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.integration.controller;
 
 /*-
@@ -37,8 +36,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -61,6 +60,14 @@ import es.org.cxn.backapp.service.impl.DefaultEmailService;
 import es.org.cxn.backapp.service.impl.storage.DefaultImageStorageService;
 import es.org.cxn.backapp.test.utils.LocalDateTimeAdapter;
 
+/**
+ * Integration tests for the chess questions endpoints using a full Spring Boot context and {@link MockMvc}.
+ *
+ * <p>
+ * Verifies creation, retrieval, seen-status updates, and deletion of chess questions against the persistence layer
+ * while mocking external mail and image storage dependencies.
+ * </p>
+ */
 @SpringBootTest
 @AutoConfigureMockMvc(addFilters = false)
 @ActiveProfiles("test")
@@ -70,9 +77,8 @@ class ChessQuestionsControllerIT {
          * Gson instance for serializing and deserializing JSON objects during tests.
          *
          * <p>
-         * This is particularly useful for converting Java objects to their JSON
-         * representation when sending HTTP requests, and for parsing JSON responses
-         * received from the controllers back into Java objects.
+         * This is particularly useful for converting Java objects to their JSON representation when sending HTTP
+         * requests, and for parsing JSON responses received from the controllers back into Java objects.
          * </p>
          *
          */
@@ -97,23 +103,37 @@ class ChessQuestionsControllerIT {
         private JavaMailSender javaMailSender;
 
         /**
-         * Used to simulate HTTP requests and perform assertions on the results within
-         * the test cases.
+         * Used to simulate HTTP requests and perform assertions on the results within the test cases.
          *
          * <p>
-         * It allows the tests to be run in a way that simulates sending requests to the
-         * application's controllers without needing to start a full HTTP server.
+         * It allows the tests to be run in a way that simulates sending requests to the application's controllers
+         * without needing to start a full HTTP server.
          * </p>
          */
         @Autowired
         private MockMvc mockMvc;
 
+        /**
+         * Default constructor for the integration test class.
+         */
+        ChessQuestionsControllerIT() {
+                // Default constructor
+        }
+
+        /**
+         * Configures {@link #gson} with a {@link LocalDateTimeAdapter} before running any test methods.
+         */
         @BeforeAll
         static void initializeTest() {
                 gson = new GsonBuilder().registerTypeAdapter(LocalDateTime.class, new LocalDateTimeAdapter()).create();
 
         }
 
+        /**
+         * Registers test mail properties in the Spring environment before context initialization.
+         *
+         * @param registry the dynamic property registry used to override mail properties
+         */
         @DynamicPropertySource
         static void setProperties(final DynamicPropertyRegistry registry) {
                 registry.add("spring.mail.host", () -> "localhost");
@@ -122,6 +142,12 @@ class ChessQuestionsControllerIT {
                 registry.add("spring.mail.password", () -> "testpassword");
         }
 
+        /**
+         * Verifies that creating a chess question initializes {@code seen} to {@code false} and marking it as seen
+         * updates {@code seen} to {@code true}.
+         *
+         * @throws Exception if performing or asserting the MockMvc requests fails
+         */
         @Test
         @Transactional
         @WithMockUser(username = "santi@santi.es", roles = { "ADMIN" })
@@ -164,6 +190,12 @@ class ChessQuestionsControllerIT {
 
         }
 
+        /**
+         * Verifies that creating a chess question via {@code POST /api/chessQuestion} returns HTTP 201 Created with
+         * matching fields and a non-null timestamp.
+         *
+         * @throws Exception if performing or asserting the MockMvc request fails
+         */
         @Test
         @Transactional
         void testCreateChessQuestionReturnDataMatch() throws Exception {
@@ -202,6 +234,12 @@ class ChessQuestionsControllerIT {
                 Assertions.assertNotNull(deserializedResponse.date(), "Date is added and not null");
         }
 
+        /**
+         * Verifies that creating multiple chess questions and querying {@code GET /api/chessQuestion} returns all
+         * persisted questions.
+         *
+         * @throws Exception if performing or asserting the MockMvc requests fails
+         */
         @Test
         @Transactional
         @WithMockUser(username = "santi@santi.es", roles = { "ADMIN" })
@@ -239,6 +277,12 @@ class ChessQuestionsControllerIT {
 
         }
 
+        /**
+         * Verifies that deleting an existing chess question removes it from subsequent {@code GET /api/chessQuestion}
+         * responses.
+         *
+         * @throws Exception if performing or asserting the MockMvc requests fails
+         */
         @Test
         @Transactional
         @WithMockUser(username = "santi@santi.es", roles = { "ADMIN" })
@@ -305,6 +349,11 @@ class ChessQuestionsControllerIT {
                                 "The questions list has 1 question after deletion.");
         }
 
+        /**
+         * Verifies that attempting to delete a non-existent chess question returns HTTP 400 Bad Request.
+         *
+         * @throws Exception if performing or asserting the MockMvc request fails
+         */
         @Test
         @Transactional
         @WithMockUser(username = "santi@santi.es", roles = { "ADMIN" })
