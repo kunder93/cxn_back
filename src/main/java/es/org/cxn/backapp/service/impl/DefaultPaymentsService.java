@@ -94,9 +94,9 @@ public final class DefaultPaymentsService implements PaymentsService {
      */
     public DefaultPaymentsService(final PaymentsEntityRepository repository, final UserEntityRepository userRepo,
             final EmailService emailServ) {
-        paymentsRepository = Objects.requireNonNull(repository, "Payments entity repository cannot be null.");
-        userRepository = Objects.requireNonNull(userRepo, "User repository cannot be null.");
-        emailService = Objects.requireNonNull(emailServ, "Email service cannot be null.");
+        paymentsRepository = repository;
+        userRepository = userRepo;
+        emailService = emailServ;
     }
 
     /**

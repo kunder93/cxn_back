@@ -5,7 +5,7 @@ package es.org.cxn.backapp.controller.entity;
  * #%L
  * CXN-back-app
  * %%
- * Copyright (C) 2022 - 2025 Círculo Xadrez Narón
+ * Copyright (C) 2022 - 2026 Círculo Xadrez Narón
  * %%
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -27,7 +27,6 @@ package es.org.cxn.backapp.controller.entity;
  * #L%
  */
 
-import java.util.Objects;
 import java.util.stream.Stream;
 
 import jakarta.validation.Valid;
@@ -81,7 +80,7 @@ public class ActivitiesController {
      */
     public ActivitiesController(final ActivitiesService service) {
         super();
-        activitiesService = Objects.requireNonNull(service, "Received a null pointer as service");
+        activitiesService = service;
     }
 
     /**
@@ -205,9 +204,7 @@ public class ActivitiesController {
         } catch (ActivityNotFoundException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error: activity not found", e);
         }
-        return new ResponseStatusException(HttpStatus.NO_CONTENT) == null
-                ? null
-                : new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        return ResponseEntity.noContent().build();
     }
 
 }

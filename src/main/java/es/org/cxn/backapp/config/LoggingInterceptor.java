@@ -1,9 +1,6 @@
 
 package es.org.cxn.backapp.config;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-
 /*-
  * #%L
  * back-app
@@ -29,6 +26,11 @@ import jakarta.servlet.http.HttpServletResponse;
  * THE SOFTWARE.
  * #L%
  */
+
+import static es.org.cxn.backapp.util.LogUtils.sanitizeForLog;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -98,8 +100,12 @@ public class LoggingInterceptor implements HandlerInterceptor {
     public boolean preHandle(final HttpServletRequest request, final HttpServletResponse response, final Object handler)
             throws Exception {
         if (LOGGER.isInfoEnabled()) {
-            LOGGER.info("Handling request: {} {}", request.getMethod(), request.getRequestURI());
+            LOGGER.info(
+                    "Handling request: {} {}",
+                    sanitizeForLog(request.getMethod()),
+                    sanitizeForLog(request.getRequestURI()));
         }
         return true;
     }
+
 }

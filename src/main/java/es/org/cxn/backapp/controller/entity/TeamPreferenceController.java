@@ -5,7 +5,7 @@ package es.org.cxn.backapp.controller.entity;
  * #%L
  * CXN-back-app
  * %%
- * Copyright (C) 2022 - 2025 Círculo Xadrez Narón
+ * Copyright (C) 2022 - 2026 Círculo Xadrez Narón
  * %%
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -13,10 +13,10 @@ package es.org.cxn.backapp.controller.entity;
  * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
- *
+ * 
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- *
+ * 
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -27,12 +27,13 @@ package es.org.cxn.backapp.controller.entity;
  * #L%
  */
 
-import java.util.Objects;
-
 import jakarta.validation.constraints.Size;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -70,7 +71,24 @@ public class TeamPreferenceController {
      */
     public TeamPreferenceController(final TeamService service) {
         super();
-        teamService = Objects.requireNonNull(service, "Received a null pointer as service");
+        teamService = service;
+    }
+
+    /**
+     * Returns the email of the authenticated user.
+     *
+     * @return the authenticated user's email.
+     * @throws ResponseStatusException if the user is not authenticated.
+     */
+    private String getAuthenticatedUserEmail() {
+        final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()
+                || authentication instanceof AnonymousAuthenticationToken) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User is not authenticated");
+        }
+
+        return authentication.getName();
     }
 
     /**
@@ -79,10 +97,11 @@ public class TeamPreferenceController {
      * @param teamName the name of the team to add or remove as a preferred team.
      * @return the updated user team information.
      */
+    @PreAuthorize("isAuthenticated()")
     @PatchMapping("/{teamName}")
     public ResponseEntity<UserTeamInfoDto> addOrRemoveUserToTeam(
             @PathVariable @Size(max = TEAM_NAME_MAX_LENGTH) final String teamName) {
-        final var userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        final var userEmail = getAuthenticatedUserEmail();
         try {
             final var userInfo = teamService.addOrRemoveTeamPreference(userEmail, teamName);
             return ResponseEntity.ok(userInfo);
@@ -96,9 +115,10 @@ public class TeamPreferenceController {
      *
      * @return Ok response (HTTP 200) if successful.
      */
+    @PreAuthorize("isAuthenticated()")
     @DeleteMapping()
     public ResponseEntity<UserTeamInfoDto> removeTeam() {
-        final var userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        final var userEmail = getAuthenticatedUserEmail();
         try {
             final var userInfo = teamService.removeTeamPreference(userEmail);
             return ResponseEntity.ok(userInfo);

@@ -28,7 +28,6 @@ package es.org.cxn.backapp.controller.entity.member_resources;
  */
 
 import java.util.List;
-import java.util.Objects;
 
 import jakarta.validation.Valid;
 
@@ -72,7 +71,7 @@ public class BookController {
      * @param service books service.
      */
     public BookController(final BookService service) {
-        bookService = Objects.requireNonNull(service, "Books service must not be null.");
+        bookService = service;
     }
 
     /**
@@ -101,6 +100,7 @@ public class BookController {
      *
      * @return Book list.
      */
+    @PreAuthorize("isAuthenticated()")
     @GetMapping()
     public ResponseEntity<List<BookDataImageDto>> getAllBooks() {
         final var bookList = bookService.getAll();
@@ -113,6 +113,7 @@ public class BookController {
      * @param isbn The isbn number,
      * @return Http Ok or Bad Request.
      */
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/{isbn}")
     public ResponseEntity<BookResponse> getBook(@PathVariable final String isbn) {
         try {
@@ -138,6 +139,7 @@ public class BookController {
      * @throws ResponseStatusException if there is an error fetching the image (e.g., book not found or other service
      *                                 exceptions).
      */
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/{isbn}/coverImage")
     public ResponseEntity<byte[]> getBookImage(@PathVariable final String isbn) {
         try {
@@ -154,6 +156,7 @@ public class BookController {
      * @param isbn The isbn number,
      * @return Http Ok or Bad Request.
      */
+    @PreAuthorize("hasRole('ADMIN') or hasRole('PRESIDENTE') or hasRole('SECRETARIO')")
     @DeleteMapping("/{isbn}")
     public ResponseEntity<String> removeBook(@PathVariable final String isbn) {
         try {

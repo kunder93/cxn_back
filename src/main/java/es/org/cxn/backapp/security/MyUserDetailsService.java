@@ -1,7 +1,7 @@
 
 package es.org.cxn.backapp.security;
 
-import java.util.Objects;
+import java.util.Locale;
 
 /*-
  * #%L
@@ -57,7 +57,7 @@ public final class MyUserDetailsService implements UserDetailsService {
      */
     public MyUserDetailsService(final UserEntityRepository repository) {
         super();
-        userRepository = Objects.requireNonNull(repository, "Received a null pointer as repository");
+        userRepository = repository;
     }
 
     /**
@@ -65,7 +65,7 @@ public final class MyUserDetailsService implements UserDetailsService {
      */
     @Override
     public UserDetails loadUserByUsername(final String email) {
-        String normalizedEmail = email.toLowerCase().trim(); // Normalize email
+        final String normalizedEmail = email.trim().toLowerCase(Locale.ROOT); // Normalize email
 
         final var usrEntityOpt = userRepository.findByEmail(normalizedEmail);
         if (usrEntityOpt.isEmpty()) {

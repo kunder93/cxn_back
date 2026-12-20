@@ -26,6 +26,8 @@ package es.org.cxn.backapp.filter;
  * #L%
  */
 
+import static es.org.cxn.backapp.util.LogUtils.sanitizeForLog;
+
 import java.io.IOException;
 
 import jakarta.servlet.FilterChain;
@@ -195,7 +197,12 @@ public class JwtRequestFilter extends OncePerRequestFilter {
         final String httpMethod = request.getMethod();
 
         final boolean shouldSkip = isUnprotectedUri(requestURI) || isUnprotectedMethod(requestURI, httpMethod);
-        logger.debug("Skipping JWT filter for " + httpMethod + " " + requestURI + ": " + shouldSkip);
+        logger.debug("Skipping JWT filter for "
+                + sanitizeForLog(httpMethod)
+                + " "
+                + sanitizeForLog(requestURI)
+                + ": "
+                + shouldSkip);
         return shouldSkip;
     }
 

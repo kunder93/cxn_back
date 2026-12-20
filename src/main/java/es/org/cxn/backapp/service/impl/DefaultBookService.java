@@ -89,9 +89,9 @@ public class DefaultBookService implements BookService {
     public DefaultBookService(final BookEntityRepository repoBook, final AuthorEntityRepository repoAuth,
             final ImageStorageService imageStorageServ) {
         super();
-        imageStorageService = Objects.requireNonNull(imageStorageServ, "Received a null pointer as image service.");
-        bookRepository = Objects.requireNonNull(repoBook, "Received a null pointer as library repository");
-        authorRepository = Objects.requireNonNull(repoAuth, "Received a null pointer as author repository");
+        imageStorageService = imageStorageServ;
+        bookRepository = repoBook;
+        authorRepository = repoAuth;
     }
 
     /**

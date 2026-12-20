@@ -28,7 +28,6 @@ package es.org.cxn.backapp.controller.entity;
  */
 
 import java.util.Collection;
-import java.util.Objects;
 
 import jakarta.validation.Valid;
 
@@ -74,7 +73,7 @@ public class ChessQuestionsController {
     public ChessQuestionsController(final ChessQuestionsService service) {
         super();
 
-        chessQuestionsService = Objects.requireNonNull(service, "Received a null pointer as service");
+        chessQuestionsService = service;
     }
 
     /**
@@ -108,16 +107,12 @@ public class ChessQuestionsController {
     @PostMapping()
     public ResponseEntity<ChessQuestionResponse> createChessQuestion(@RequestBody
     @Valid final CreateChessQuestionRequest createChessQuestionRequestForm) {
-        try {
-            final var result = chessQuestionsService.add(createChessQuestionRequestForm.email(),
-                    createChessQuestionRequestForm.category(), createChessQuestionRequestForm.topic(),
-                    createChessQuestionRequestForm.message());
-            final var response = new ChessQuestionResponse(result.getIdentifier(), result.getEmail(),
-                    result.getCategory(), result.getTopic(), result.getMessage(), result.getDate(), result.isSeen());
-            return new ResponseEntity<>(response, HttpStatus.CREATED);
-        } catch (Exception e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
-        }
+        final var result = chessQuestionsService.add(createChessQuestionRequestForm.email(),
+                createChessQuestionRequestForm.category(), createChessQuestionRequestForm.topic(),
+                createChessQuestionRequestForm.message());
+        final var response = new ChessQuestionResponse(result.getIdentifier(), result.getEmail(),
+                result.getCategory(), result.getTopic(), result.getMessage(), result.getDate(), result.isSeen());
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     /**

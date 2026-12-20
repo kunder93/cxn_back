@@ -29,7 +29,6 @@ package es.org.cxn.backapp.config;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Objects;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
@@ -75,16 +74,15 @@ public class UserDataInitializer {
      */
     public UserDataInitializer(final UserService userServ, final UserEntityRepository userRepo,
             final RoleService roleServ) {
-        userService = Objects.requireNonNull(userServ, "Received user service as null.");
-        userRepository = Objects.requireNonNull(userRepo, "Received user repository as null.");
-        roleService = Objects.requireNonNull(roleServ, "Received role service as null.");
+        userService = userServ;
+        userRepository = userRepo;
+        roleService = roleServ;
     }
 
     /**
      * Creates an address details object from the provided sign-up request form.
      *
-     * @param signUpRequestForm the sign-up request form containing address
-     *                          information.
+     * @param signUpRequestForm the sign-up request form containing address information.
      * @return an {@link AddressRegistrationDetailsDto} containing address details.
      */
     private static AddressRegistrationDetailsDto createAddressDetails(final SignUpRequestForm signUpRequestForm) {
@@ -94,14 +92,11 @@ public class UserDataInitializer {
     }
 
     /**
-     * Creates a user details object from the provided sign-up request form and
-     * address details.
+     * Creates a user details object from the provided sign-up request form and address details.
      *
-     * @param signUpRequestForm the sign-up request form containing user
-     *                          information.
+     * @param signUpRequestForm the sign-up request form containing user information.
      * @param addressDetails    the address details for the user.
-     * @return a {@link UserRegistrationDetailsDto} containing user, address, and
-     *         dependent family member details.
+     * @return a {@link UserRegistrationDetailsDto} containing user, address, and dependent family member details.
      */
     private static UserRegistrationDetailsDto createUserDetails(final SignUpRequestForm signUpRequestForm,
             final AddressRegistrationDetailsDto addressDetails) {

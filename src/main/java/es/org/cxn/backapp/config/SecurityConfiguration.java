@@ -30,8 +30,6 @@ import static org.springframework.security.config.Customizer.withDefaults;
 
 import java.util.List;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -81,11 +79,6 @@ import es.org.cxn.backapp.security.DefaultJwtUtils;
 @EnableWebSecurity
 @EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfiguration {
-
-        /**
-         * Logger for logging security-related messages.
-         */
-        private static final Logger LOGGER = LoggerFactory.getLogger(SecurityConfiguration.class);
 
         /** Cache duration for CORS preflight responses in seconds (1 hour). */
         private static final long CORS_MAX_AGE_SECONDS = 3600L;
@@ -144,7 +137,6 @@ public class SecurityConfiguration {
         @Bean
         public CorsConfigurationSource corsConfigurationSource(
                         @Value("${app.cors.allowed-origins:http://localhost:3000}") final List<String> allowedOrigins) {
-                LOGGER.info("Configuring CORS for origins: {}", allowedOrigins);
                 final CorsConfiguration configuration = new CorsConfiguration();
                 configuration.setAllowedOrigins(allowedOrigins);
                 configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
@@ -168,8 +160,6 @@ public class SecurityConfiguration {
          */
         @Bean
         public DefaultSecurityFilterChain filterChain(final HttpSecurity http) throws Exception {
-
-                LOGGER.info("Configuring Security Filter Chain");
 
                 http.csrf(csrf -> csrf.disable())
                                 .sessionManagement(session -> session

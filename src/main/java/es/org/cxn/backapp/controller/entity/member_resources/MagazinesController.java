@@ -28,7 +28,6 @@ package es.org.cxn.backapp.controller.entity.member_resources;
  */
 
 import java.util.List;
-import java.util.Objects;
 
 import jakarta.validation.Valid;
 
@@ -72,7 +71,7 @@ public class MagazinesController {
      * @param service magazine service.
      */
     public MagazinesController(final MagazineService service) {
-        magazineService = Objects.requireNonNull(service, "Magazine service must not be null.");
+        magazineService = service;
     }
 
     /**
@@ -113,6 +112,7 @@ public class MagazinesController {
      * @param issn The issn number,
      * @return Http Ok or Bad Request.
      */
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/{issn}")
     public ResponseEntity<MagazineResponse> getMagazine(@PathVariable final String issn) {
         try {
@@ -137,6 +137,7 @@ public class MagazinesController {
      * @throws ResponseStatusException if there is an error fetching the image (e.g., magazine not found or other
      *                                 service exceptions).
      */
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/{issn}/coverImage")
     public ResponseEntity<byte[]> getMagazineImage(@PathVariable final String issn) {
         try {
@@ -153,6 +154,7 @@ public class MagazinesController {
      * @param issn The issn number,
      * @return Http Ok or Bad Request.
      */
+    @PreAuthorize("hasRole('ADMIN') or hasRole('PRESIDENTE') or hasRole('SECRETARIO')")
     @DeleteMapping("/{issn}")
     public ResponseEntity<String> removeMagazine(@PathVariable final String issn) {
         try {

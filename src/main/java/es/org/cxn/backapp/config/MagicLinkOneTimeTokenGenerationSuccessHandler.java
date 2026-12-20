@@ -26,6 +26,8 @@ package es.org.cxn.backapp.config;
  * #L%
  */
 
+import static es.org.cxn.backapp.util.LogUtils.sanitizeForLog;
+
 import java.io.IOException;
 
 import jakarta.mail.MessagingException;
@@ -104,9 +106,9 @@ public class MagicLinkOneTimeTokenGenerationSuccessHandler implements OneTimeTok
         try {
             this.emailService.sendRecoverPasswordEmail(email, email, magicLink);
         } catch (MessagingException e) {
-            LOGGER.error("Failed to send recovery email to {}: {}", email, e.getMessage(), e);
+            LOGGER.error("Failed to send recovery email to {}", sanitizeForLog(email), e);
         } catch (IOException e) {
-            LOGGER.error("IO error while sending recovery email to {}: {}", email, e.getMessage(), e);
+            LOGGER.error("IO error while sending recovery email to {}", sanitizeForLog(email), e);
         }
 
         this.redirectHandler.handle(request, response, oneTimeToken);

@@ -5,7 +5,7 @@ package es.org.cxn.backapp.controller.entity;
  * #%L
  * CXN-back-app
  * %%
- * Copyright (C) 2022 - 2025 Círculo Xadrez Narón
+ * Copyright (C) 2022 - 2026 Círculo Xadrez Narón
  * %%
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -26,8 +26,6 @@ package es.org.cxn.backapp.controller.entity;
  * THE SOFTWARE.
  * #L%
  */
-
-import java.util.Objects;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -65,7 +63,7 @@ public class AddressController {
     public AddressController(final AddressService service) {
         super();
 
-        addressService = Objects.requireNonNull(service, "Received a null pointer as service");
+        addressService = service;
     }
 
     /**
@@ -90,14 +88,12 @@ public class AddressController {
     /**
      * Returns country data and sub-countries for a given country.
      * <p>
-     * This endpoint retrieves information about a country and its associated
-     * sub-countries based on the provided country code.
+     * This endpoint retrieves information about a country and its associated sub-countries based on the provided
+     * country code.
      *
-     * @param countryCode The country code (identifier) for retrieving related
-     *                    sub-countries.
-     * @return a {@code ResponseEntity} containing a {@code SubCountryListResponse}
-     *         with the country data and its sub-countries, or an error response if
-     *         the country cannot be found.
+     * @param countryCode The country code (identifier) for retrieving related sub-countries.
+     * @return a {@code ResponseEntity} containing a {@code SubCountryListResponse} with the country data and its
+     *         sub-countries, or an error response if the country cannot be found.
      */
     @GetMapping(path = "/country/{countryCode}")
     public ResponseEntity<SubCountryListResponse> getAllSubCountriesFromCountry(

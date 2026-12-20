@@ -32,18 +32,16 @@ import java.util.Arrays;
 import es.org.cxn.backapp.model.ActivityEntity;
 
 /**
- * Represents the response model for an activity. This record encapsulates the
- * details of an activity including title, description, start and end dates,
- * category, and an associated image file. Used to transfer activity data to
- * clients.
+ * Represents the response model for an activity. This record encapsulates the details of an activity including title,
+ * description, start and end dates, category, and an associated image file. Used to transfer activity data to clients.
  *
  * @param title       The title of the activity. Must not be null.
  * @param description The description of the activity. Must not be null.
  * @param startDate   The start date and time of the activity. Must not be null.
  * @param endDate     The end date and time of the activity. Must not be null.
  * @param category    The category of the activity. Must not be null.
- * @param image       The image file associated with the activity. This is
- *                    optional and can be null if no image is provided.
+ * @param image       The image file associated with the activity. This is optional and can be null if no image is
+ *                    provided.
  */
 public record ActivityResponse(String title, String description, LocalDateTime startDate, LocalDateTime endDate,
         String category, byte[] image) {
@@ -54,25 +52,21 @@ public record ActivityResponse(String title, String description, LocalDateTime s
     private static final int HASH_MULTIPLIER = 31;
 
     /**
-     * Constructs an {@code ActivityResponse} from an {@code ActivityEntity} and an
-     * optional image as a byte array.
+     * Constructs an {@code ActivityResponse} from an {@code ActivityEntity} and an optional image as a byte array.
      *
-     * @param entity The {@code ActivityEntity} providing details of the activity.
-     *               Must not be null.
-     * @param img    The image file associated with the activity. This is optional
-     *               and can be null.
+     * @param entity The {@code ActivityEntity} providing details of the activity. Must not be null.
+     * @param img    The image file associated with the activity. This is optional and can be null.
      * @throws NullPointerException if the provided {@code ActivityEntity} is null.
      */
     public ActivityResponse(final ActivityEntity entity, final byte[] img) {
         this(entity.getTitle(), entity.getDescription(), entity.getStartDate(), entity.getEndDate(),
-                entity.getCategory(), img != null ? img.clone() : null);
+                entity.getCategory(), img);
     }
 
     /**
      * Constructs an {@code ActivityResponse} using all fields.
      * <p>
-     * Creates a defensive copy of the provided {@code image} array to ensure
-     * immutability.
+     * Creates a defensive copy of the provided {@code image} array to ensure immutability.
      *
      * @param title       The title of the activity.
      * @param description The description of the activity.
@@ -82,21 +76,19 @@ public record ActivityResponse(String title, String description, LocalDateTime s
      * @param image       The image file associated with the activity.
      */
     public ActivityResponse {
-        image = image != null ? image.clone() : null; // Defensive copy of the array
+        image = image != null ? image.clone() : new byte[0];
     }
 
     /**
      * Returns the image file associated with the activity.
      * <p>
-     * Provides a defensive copy of the internal {@code image} array to prevent
-     * external modification.
+     * Provides a defensive copy of the internal {@code image} array to prevent external modification.
      *
-     * @return A copy of the {@code image} array, or {@code null} if no image is
-     *         provided.
+     * @return A copy of the {@code image} array, or {@code null} if no image is provided.
      */
     @Override
     public byte[] image() {
-        return image != null ? image.clone() : null; // Defensive copy when returning
+        return image.clone();
     }
 
     @Override
@@ -109,10 +101,8 @@ public record ActivityResponse(String title, String description, LocalDateTime s
             // Compare all fields for equality
             isEqual = title.equals(other.title) && description.equals(other.description)
                     && startDate.equals(other.startDate) && endDate.equals(other.endDate)
-                    && category.equals(other.category) && Arrays.equals(image, other.image); // Use Arrays.equals for
-                                                                                             // byte arrays
+                    && category.equals(other.category) && Arrays.equals(image, other.image); // byte arrays
         }
-
         return isEqual; // Return the result at the end
     }
 

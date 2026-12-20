@@ -27,7 +27,6 @@ package es.org.cxn.backapp.service.impl;
  */
 
 import java.time.Instant;
-import java.util.Objects;
 import java.util.UUID;
 
 import jakarta.transaction.Transactional;
@@ -85,8 +84,8 @@ public class CustomOneTimeTokenService implements OneTimeTokenService {
      */
     public CustomOneTimeTokenService(final OneTimeTokenEntityRepository tokenRepo,
             final UserEntityRepository userRepo) {
-        this.tokenRepository = Objects.requireNonNull(tokenRepo, "Received a null pointer as token repository");
-        this.userRepository = Objects.requireNonNull(userRepo, "Received a null pointer as user repository");
+        this.tokenRepository = tokenRepo;
+        this.userRepository = userRepo;
     }
 
     /**
@@ -104,17 +103,17 @@ public class CustomOneTimeTokenService implements OneTimeTokenService {
     @Override
     @Transactional
     public OneTimeToken consume(final OneTimeTokenAuthenticationToken authenticationToken) {
-        String tokenValue = (String) authenticationToken.getCredentials();
+        final String tokenValue = (String) authenticationToken.getCredentials();
 
-        PersistentOneTimeTokenEntity entity = tokenRepository.findById(tokenValue)
+        final PersistentOneTimeTokenEntity entity = tokenRepository.findByTokenValue(tokenValue)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid or expired token"));
 
         if (entity.getExpiredAt().isBefore(Instant.now())) {
-            tokenRepository.delete(entity); // Eliminar el token expirado
             throw new IllegalArgumentException("Token expired");
         }
 
-        tokenRepository.delete(entity); // Eliminar el token tras su uso
+        tokenRepository.delete(entity);
+
         return new DefaultOneTimeToken(entity.getTokenValue(), entity.getUser().getEmail(), entity.getExpiredAt());
     }
 

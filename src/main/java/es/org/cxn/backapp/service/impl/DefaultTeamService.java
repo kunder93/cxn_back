@@ -29,7 +29,6 @@ package es.org.cxn.backapp.service.impl;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import jakarta.transaction.Transactional;
 
@@ -77,8 +76,8 @@ public final class DefaultTeamService implements TeamService {
      */
     public DefaultTeamService(final TeamEntityRepository teamRepo, final UserEntityRepository userRepo) {
         super();
-        this.teamRepository = Objects.requireNonNull(teamRepo, "Received a null pointer as team repository");
-        this.userRepository = Objects.requireNonNull(userRepo, "Received a null pointer as user repository");
+        this.teamRepository = teamRepo;
+        this.userRepository = userRepo;
     }
 
     @Override
@@ -211,9 +210,12 @@ public final class DefaultTeamService implements TeamService {
         if (!teamEntity.getUsersAssigned().contains(userEntity)) {
             throw new TeamServiceException("User with email: " + userEmail + " no found in team.");
         }
-        var teamUsers = teamEntity.getUsersAssigned();
+        final var teamUsers = teamEntity.getUsersAssigned();
         teamUsers.remove(userEntity);
+        teamEntity.setUsersAssigned(teamUsers);
+
         userEntity.setTeamAssigned(null);
+
         userRepository.save(userEntity);
         final var savedTeamEntity = teamRepository.save(teamEntity);
 

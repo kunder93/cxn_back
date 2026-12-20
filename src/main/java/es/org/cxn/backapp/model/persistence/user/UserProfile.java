@@ -107,4 +107,18 @@ public class UserProfile implements Serializable {
         // Default constructor
     }
 
+    /**
+     * Copy constructor for UserProfile.
+     *
+     * @param profile the profile to copy
+     */
+    public UserProfile(final UserProfile profile) {
+        this.name = profile.name;
+        this.firstSurname = profile.firstSurname;
+        this.secondSurname = profile.secondSurname;
+        this.birthDate = profile.birthDate;
+        this.gender = profile.gender;
+        this.dependentSponsorFullName = profile.dependentSponsorFullName;
+    }
+
 }

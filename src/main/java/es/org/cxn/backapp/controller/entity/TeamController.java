@@ -29,8 +29,8 @@ package es.org.cxn.backapp.controller.entity;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -80,7 +80,7 @@ public class TeamController {
      */
     public TeamController(final TeamService service) {
         super();
-        teamService = Objects.requireNonNull(service, "Received a null pointer as service");
+        teamService = service;
     }
 
     /**
@@ -94,7 +94,7 @@ public class TeamController {
     @PreAuthorize("hasRole('ADMIN') or hasRole('PRESIDENTE') or hasRole('SECRETARIO')")
     public ResponseEntity<TeamInfoResponse> addUserToTeam(
             @PathVariable @Size(max = TEAM_NAME_MAX_LENGTH) final String teamName,
-            @RequestBody final AddUserRequest addUserRequest) {
+            @Valid @RequestBody final AddUserRequest addUserRequest) {
         try {
             final var updatedTeam = teamService.addAssignedMember(teamName, addUserRequest.userEmail());
             return ResponseEntity.ok(new TeamInfoResponse(updatedTeam));
@@ -111,7 +111,7 @@ public class TeamController {
      */
     @PreAuthorize("hasRole('ADMIN') or hasRole('PRESIDENTE') or hasRole('SECRETARIO')")
     @PostMapping()
-    public ResponseEntity<TeamInfoResponse> createTeam(@RequestBody final CreateTeamRequest createTeamRequest) {
+    public ResponseEntity<TeamInfoResponse> createTeam(@Valid @RequestBody final CreateTeamRequest createTeamRequest) {
         try {
             final var createdTeam = teamService.createTeam(createTeamRequest.name(), createTeamRequest.description(),
                     createTeamRequest.category());

@@ -81,17 +81,17 @@ public class DefaultMagazineService implements MagazineService {
     /**
      * Constructs an entities service with the specified repositories.
      *
-     * @param repoMagazine     The magazine repository{@link MagazineEntityRepository}
-     * @param repoAuth         The author repository{@link AuthorEntityRepository}
+     * @param repoMagazine     The magazine repository {@link MagazineEntityRepository}
+     * @param repoAuth         The author repository {@link AuthorEntityRepository}
      * @param imageStorageServ THe image storage service.
      *
      */
     public DefaultMagazineService(final MagazineEntityRepository repoMagazine, final AuthorEntityRepository repoAuth,
             final ImageStorageService imageStorageServ) {
         super();
-        imageStorageService = Objects.requireNonNull(imageStorageServ, "Received a null pointer as image service.");
-        magazineRepository = Objects.requireNonNull(repoMagazine, "Received a null pointer as magazine repository");
-        authorRepository = Objects.requireNonNull(repoAuth, "Received a null pointer as author repository");
+        imageStorageService = imageStorageServ;
+        magazineRepository = repoMagazine;
+        authorRepository = repoAuth;
     }
 
     /**

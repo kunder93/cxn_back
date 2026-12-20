@@ -47,13 +47,11 @@ import es.org.cxn.backapp.service.exceptions.RecoverPasswordServiceException;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
 
 /**
- * Controlador para la gestión de tokens de un solo uso (One-Time Token, OTT) y
- * recuperación de contraseña.
+ * Controlador para la gestión de tokens de un solo uso (One-Time Token, OTT) y recuperación de contraseña.
  *
  * <p>
- * Este controlador permite generar un token de un solo uso y enviarlo por
- * correo electrónico para la recuperación de contraseña. También maneja la
- * solicitud de restablecimiento de contraseña utilizando el token recibido.
+ * Este controlador permite generar un token de un solo uso y enviarlo por correo electrónico para la recuperación de
+ * contraseña. También maneja la solicitud de restablecimiento de contraseña utilizando el token recibido.
  * </p>
  *
  * @author Santiago Paz Perez
@@ -73,8 +71,7 @@ public class OTTController {
     private final UserService userService;
 
     /**
-     * Servicio de recuperación de contraseña encargado de emitir y enviar el token
-     * OTT.
+     * Servicio de recuperación de contraseña encargado de emitir y enviar el token OTT.
      */
     private final RecoverPasswordService recoverPasswordService;
 
@@ -98,9 +95,8 @@ public class OTTController {
     }
 
     /**
-     * Generates a one-time token (OTT) and sends it to the user's email for
-     * password recovery. Both email and DNI are required to ensure that the request
-     * is secure.
+     * Generates a one-time token (OTT) and sends it to the user's email for password recovery. Both email and DNI are
+     * required to ensure that the request is secure.
      *
      * @param request OTTRequest containing the user's email and DNI.
      * @return Response indicating the success or failure of the operation.
@@ -113,12 +109,11 @@ public class OTTController {
         } catch (RecoverPasswordServiceException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
         }
-        return ResponseEntity.ok("One-Time Token sent to " + request.email());
+        return ResponseEntity.ok("If the account exists, a recovery token has been sent.");
     }
 
     /**
-     * Permite restablecer la contraseña del usuario utilizando un token de un solo
-     * uso.
+     * Permite restablecer la contraseña del usuario utilizando un token de un solo uso.
      *
      * @param request Objeto que contiene el token y la nueva contraseña.
      * @return Respuesta indicando el éxito o fallo de la operación.

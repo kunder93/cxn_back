@@ -12,6 +12,8 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 
+import org.apache.logging.log4j.internal.annotation.SuppressFBWarnings;
+
 import es.org.cxn.backapp.model.ProfileImageEntity;
 import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
 
@@ -148,8 +150,13 @@ public class PersistentProfileImageEntity implements ProfileImageEntity {
 
     /**
      * {@inheritDoc}
+     *
+     * @return the associated user entity.
      */
     @Override
+    @SuppressFBWarnings(
+            value = "EI_EXPOSE_REP",
+            justification = "Returns the associated JPA entity;defensive copy would break entity relationships.")
     public PersistentUserEntity getUser() {
         return user;
     }

@@ -30,7 +30,6 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 import jakarta.transaction.Transactional;
@@ -107,12 +106,10 @@ public final class DefaultFederateStateService implements FederateStateService {
     public DefaultFederateStateService(final FederateStateEntityRepository repoFederate, final UserService userServ,
             final PaymentsService paymentsServ, final ImageStorageService imageStorageServ) {
         super();
-        federateStateRepository = Objects.requireNonNull(repoFederate,
-                "Received a null pointer as federate state repository.");
-        userService = Objects.requireNonNull(userServ, "Received a null pointer as user service.");
-        paymentsService = Objects.requireNonNull(paymentsServ, "Receivec a null pointer as payments service.");
-        imageStorageService = Objects.requireNonNull(imageStorageServ,
-                "Receivec a null pointer as image storage service.");
+        federateStateRepository = repoFederate;
+        userService = userServ;
+        paymentsService = paymentsServ;
+        imageStorageService = imageStorageServ;
     }
 
     /**

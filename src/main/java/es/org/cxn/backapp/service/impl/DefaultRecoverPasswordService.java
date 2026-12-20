@@ -27,6 +27,7 @@ package es.org.cxn.backapp.service.impl;
  */
 
 import java.io.IOException;
+import java.util.Locale;
 
 import jakarta.mail.MessagingException;
 
@@ -87,8 +88,8 @@ public final class DefaultRecoverPasswordService implements RecoverPasswordServi
      * @param email Raw email address.
      * @return Normalized email address, or {@code null} if {@code email} is {@code null}.
      */
-    private String normalizeEmail(String email) {
-        return email != null ? email.trim().toLowerCase() : null;
+    private String normalizeEmail(final String email) {
+        return email != null ? email.trim().toLowerCase(Locale.ROOT) : null;
     }
 
     @Override

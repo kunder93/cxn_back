@@ -36,6 +36,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
+import org.apache.logging.log4j.internal.annotation.SuppressFBWarnings;
+
 import es.org.cxn.backapp.model.LichessAuthEntity;
 import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
 
@@ -169,8 +171,13 @@ public class PersistentLichessAuthEntity implements LichessAuthEntity {
 
     /**
      * {@inheritDoc}
+     *
+     * @return the associated user entity.
      */
     @Override
+    @SuppressFBWarnings(
+            value = "EI_EXPOSE_REP",
+            justification = "Returns the associated JPA entity; a defensive copy would break entity relationships.")
     public PersistentUserEntity getUser() {
         return user;
     }
@@ -240,6 +247,9 @@ public class PersistentLichessAuthEntity implements LichessAuthEntity {
      * {@inheritDoc}
      */
     @Override
+    @SuppressFBWarnings(
+            value = "EI_EXPOSE_REP2",
+            justification = "Stores the associated JPA entity reference to preserve entity relationships.")
     public void setUser(final PersistentUserEntity value) {
         user = value;
     }

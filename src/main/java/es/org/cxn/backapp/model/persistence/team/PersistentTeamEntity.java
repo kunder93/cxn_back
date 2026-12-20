@@ -176,23 +176,23 @@ public class PersistentTeamEntity implements TeamEntity {
     }
 
     /**
-     * Gets the list of users that belong to the team.
+     * Gets a defensive copy of the users assigned to the team.
      *
-     * @return a list of {@link PersistentUserEntity} representing the team members.
+     * @return a copy of the list of assigned users.
      */
     @Override
     public List<PersistentUserEntity> getUsersAssigned() {
-        return usersAssigned;
+        return new ArrayList<>(usersAssigned);
     }
 
     /**
-     * Gets the list of users that have this team as preferred.
+     * Gets a defensive copy of the users that have this team as preferred.
      *
-     * @return a list of {@link PersistentUserEntity} representing the team members.
+     * @return a copy of the list of preferred users.
      */
     @Override
     public List<PersistentUserEntity> getUsersPreferred() {
-        return usersPreferred;
+        return new ArrayList<>(usersPreferred);
     }
 
     /**
@@ -236,22 +236,22 @@ public class PersistentTeamEntity implements TeamEntity {
     }
 
     /**
-     * Sets the list of users associated as assgined to team.
+     * Sets the users assigned to the team using a defensive copy.
      *
-     * @param val list of {@link PersistentUserEntity} to associate with the team.
+     * @param val list of users to associate with the team.
      */
     @Override
     public void setUsersAssigned(final List<PersistentUserEntity> val) {
-        usersAssigned = val;
+        usersAssigned = val != null ? new ArrayList<>(val) : new ArrayList<>();
     }
 
     /**
-     * Sets the list of users associated as preferred to team.
+     * Sets the users that have this team as preferred using a defensive copy.
      *
-     * @param val a list of {@link PersistentUserEntity} to associate with the team.
+     * @param val list of users to associate with the team.
      */
     @Override
     public void setUsersPreferred(final List<PersistentUserEntity> val) {
-        usersPreferred = val;
+        usersPreferred = val != null ? new ArrayList<>(val) : new ArrayList<>();
     }
 }

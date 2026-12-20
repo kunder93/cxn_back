@@ -1,6 +1,8 @@
 
 package es.org.cxn.backapp.service.impl;
 
+import static es.org.cxn.backapp.util.LogUtils.sanitizeForLog;
+
 /*-
  * #%L
  * CXN-back-app
@@ -34,6 +36,7 @@ import java.time.LocalDateTime;
 import java.time.Period;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -174,14 +177,13 @@ public final class DefaultUserService implements UserService {
             final PaymentsService paymentsServ, final RoleService roleServ,
             final BCryptPasswordEncoder passwordEncoder) {
         super();
-        this.userRepository = Objects.requireNonNull(userRepo, "Received a null pointer as user repository");
-        this.countryRepository = Objects.requireNonNull(countryRepo, "Received a null pointer as country repository");
-        this.countrySubdivisionRepo = Objects.requireNonNull(countrySubdivRepo,
-                "Received a null pointer as country subdivision repository");
-        this.emailService = Objects.requireNonNull(emailServ, "Received a null pointer as email service.");
-        this.paymentsService = Objects.requireNonNull(paymentsServ, "Received a null pointer as payments service.");
-        this.roleService = Objects.requireNonNull(roleServ, "Received a null pointer as role service.");
-        this.passwordEncoder = Objects.requireNonNull(passwordEncoder, "Received a null pointer as password encoder.");
+        this.userRepository = userRepo;
+        this.countryRepository = countryRepo;
+        this.countrySubdivisionRepo = countrySubdivRepo;
+        this.emailService = emailServ;
+        this.paymentsService = paymentsServ;
+        this.roleService = roleServ;
+        this.passwordEncoder = passwordEncoder;
     }
 
     /**
@@ -273,25 +275,31 @@ public final class DefaultUserService implements UserService {
 
     @Override
     public UserEntity acceptUserAsMember(final String userDni) throws UserServiceException {
-        LOGGER.info("acceptUserAsMember: Inicio para userDni={}", userDni);
+        LOGGER.info("acceptUserAsMember: Inicio para userDni={}", sanitizeForLog(userDni));
 
         final var userEntity = findByDni(userDni);
-        LOGGER.info("acceptUserAsMember: Usuario encontrado con email={}", userEntity.getEmail());
+        LOGGER.info("acceptUserAsMember: Usuario encontrado con email={}",
+                sanitizeForLog(userEntity.getEmail()));
 
         validateCandidateRole(userEntity, userDni);
-        LOGGER.info("acceptUserAsMember: Rol candidato validado para userDni={}", userDni);
+        LOGGER.info("acceptUserAsMember: Rol candidato validado para userDni={}",
+                sanitizeForLog(userDni));
 
         final var updatedUser = changeUserRoleToSocio(userEntity);
-        LOGGER.info("acceptUserAsMember: Rol cambiado a socio para userDni={}", userDni);
+        LOGGER.info("acceptUserAsMember: Rol cambiado a socio para userDni={}",
+                sanitizeForLog(userDni));
 
         final var savedUser = userRepository.save(asPersistentUserEntity(updatedUser));
-        LOGGER.info("acceptUserAsMember: Usuario guardado con éxito, email={}", savedUser.getEmail());
+        LOGGER.info("acceptUserAsMember: Usuario guardado con éxito, email={}",
+                sanitizeForLog(savedUser.getEmail()));
 
         // Llamada asíncrona a procesos posteriores
-        LOGGER.info("acceptUserAsMember: Lanzando proceso asíncrono post-aceptación para userDni={}", userDni);
+        LOGGER.info("acceptUserAsMember: Lanzando proceso asíncrono post-aceptación para userDni={}",
+                sanitizeForLog(userDni));
         processPostAcceptAsync(savedUser);
 
-        LOGGER.info("acceptUserAsMember: Método finalizado correctamente para userDni={}", userDni);
+        LOGGER.info("acceptUserAsMember: Método finalizado correctamente para userDni={}",
+                sanitizeForLog(userDni));
         return savedUser;
     }
 
@@ -299,6 +307,10 @@ public final class DefaultUserService implements UserService {
     public UserEntity add(final UserRegistrationDetailsDto userDetails) throws UserServiceException {
         final var dni = userDetails.dni();
         final var noVeridicDniDate = LocalDate.of(1900, 2, 2);
+        final String rawPassword = userDetails.password();
+        if (rawPassword == null || rawPassword.isBlank()) {
+            throw new UserServiceException("Password must not be null or blank.");
+        }
         if (userRepository.findByDni(dni).isPresent()) {
             throw new UserServiceException(USER_DNI_EXISTS_MESSAGE);
         }
@@ -307,10 +319,19 @@ public final class DefaultUserService implements UserService {
             throw new UserServiceException(USER_EMAIL_EXISTS_MESSAGE);
         }
         final boolean isDependent = Boolean.TRUE.equals(userDetails.isDependentFamilyMember());
-        final String sponsorFullName = isDependent ? userDetails.dependentSponsorFullName().trim() : null;
+        final String rawSponsor = userDetails.dependentSponsorFullName();
+        final String sponsorFullName;
+        if (isDependent) {
+            if (rawSponsor == null || rawSponsor.isBlank()) {
+                throw new UserServiceException("Dependent family member requires sponsor full name.");
+            }
+            sponsorFullName = rawSponsor.trim();
+        } else {
+            sponsorFullName = null;
+        }
         final UserType resolvedKindMember = resolveKindMember(
                 userDetails.isDependentFamilyMember(),
-                userDetails.dependentSponsorFullName(),
+                sponsorFullName,
                 userDetails.birthDate());
 
         final UserProfile userProfile = new UserProfile();
@@ -321,10 +342,14 @@ public final class DefaultUserService implements UserService {
         userProfile.setBirthDate(userDetails.birthDate());
         userProfile.setDependentSponsorFullName(sponsorFullName);
 
+        final String encodedPassword = Objects.requireNonNull(
+                passwordEncoder.encode(rawPassword),
+                "Password encoder returned null.");
+
         final var saveBuidler = PersistentUserEntity.builder()
                 .dni(dni)
                 .enabled(true)
-                .password(passwordEncoder.encode(userDetails.password()))
+                .password(encodedPassword)
                 .profile(userProfile)
                 .email(email)
                 .kindMember(resolvedKindMember);
@@ -539,7 +564,7 @@ public final class DefaultUserService implements UserService {
      * @return trimmed lowercase email string, or {@code null} if {@code email} is {@code null}
      */
     private String normalizeEmail(final String email) {
-        return email != null ? email.trim().toLowerCase() : null;
+        return email != null ? email.trim().toLowerCase(Locale.ROOT) : null;
     }
 
     /**
@@ -558,19 +583,25 @@ public final class DefaultUserService implements UserService {
      */
     @Async
     public void processPostAcceptAsync(final UserEntity user) {
-        LOGGER.info("processPostAcceptAsync: Inicio para userDni={}", user.getDni());
+        LOGGER.info("processPostAcceptAsync: Inicio para userDni={}", sanitizeForLog(user.getDni()));
+
         try {
             emailService.sendWelcome(user.getEmail(), user.getCompleteName());
-            LOGGER.info("processPostAcceptAsync: Email de bienvenida enviado a {}", user.getEmail());
+            LOGGER.info("processPostAcceptAsync: Email de bienvenida enviado a {}",
+                    sanitizeForLog(user.getEmail()));
 
             generatePaymentForAcceptedUser(user);
-            LOGGER.info("processPostAcceptAsync: Pago generado para userDni={}", user.getDni());
+            LOGGER.info("processPostAcceptAsync: Pago generado para userDni={}",
+                    sanitizeForLog(user.getDni()));
 
         } catch (Exception e) {
-            LOGGER.error("Error en procesamiento asíncrono post-aceptación de usuario {}: {}", user.getDni(),
-                    e.getMessage(), e);
+            LOGGER.error("Error en procesamiento asíncrono post-aceptación de usuario {}: {}",
+                    sanitizeForLog(user.getDni()),
+                    sanitizeForLog(e.getMessage()),
+                    e);
         }
-        LOGGER.info("processPostAcceptAsync: Finalizado para userDni={}", user.getDni());
+
+        LOGGER.info("processPostAcceptAsync: Finalizado para userDni={}", sanitizeForLog(user.getDni()));
     }
 
     @Override

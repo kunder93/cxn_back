@@ -29,18 +29,19 @@ package es.org.cxn.backapp.controller;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Objects;
 
 import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -133,13 +134,31 @@ public class AuthController {
             final UserDetailsService userDetailsServ, final DefaultJwtUtils jwtUtils,
             final DefaultEmailService emailServ, final RoleService roleServ) {
         super();
-        this.jwtUtils = Objects.requireNonNull(jwtUtils, "Received a null pointer as jwtUtils");
-        this.userService = Objects.requireNonNull(serviceUser, "Received a null pointer as userService");
-        this.authManager = Objects.requireNonNull(authManag, "Received a null pointer as authenticationManager");
-        this.usrDtlsSrv = Objects.requireNonNull(userDetailsServ, "Received a null pointer as userDetailsService");
-        this.emailService = Objects.requireNonNull(emailServ, "Received a null pointer as email service.");
-        this.roleService = Objects.requireNonNull(roleServ, "Received a null pointer as role service.");
+        this.jwtUtils = jwtUtils;
+        this.userService = serviceUser;
+        this.authManager = authManag;
+        this.usrDtlsSrv = userDetailsServ;
+        this.emailService = emailServ;
+        this.roleService = roleServ;
 
+    }
+
+    /**
+     * Retrieves the username of the currently authenticated user.
+     *
+     * @return the username associated with the current authentication.
+     * @throws ResponseStatusException if no valid authenticated user is available, or the current authentication is
+     *                                 anonymous.
+     */
+    private String getAuthenticatedUsername() {
+        final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()
+                || authentication instanceof AnonymousAuthenticationToken) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User is not authenticated");
+        }
+
+        return authentication.getName();
     }
 
     /**
@@ -250,7 +269,7 @@ public class AuthController {
      */
     @PatchMapping("/unsubscribe")
     public ResponseEntity<String> unsubscribe(@RequestBody final UnsubscribeRequest unsubscribeRequest) {
-        final var authName = SecurityContextHolder.getContext().getAuthentication().getName();
+        final var authName = getAuthenticatedUsername();
         final String validationPassword = unsubscribeRequest.password();
 
         try {

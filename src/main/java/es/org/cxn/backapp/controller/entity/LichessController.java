@@ -43,6 +43,8 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.util.LinkedMultiValueMap;
@@ -140,6 +142,23 @@ public class LichessController {
         lichessService = lichessServ;
         environment = env;
         objectMapper = objMapper;
+    }
+
+    /**
+     * Retrieves the email of the currently authenticated user.
+     *
+     * @return the email associated with the authenticated user.
+     * @throws ResponseStatusException if no valid authenticated user is available.
+     */
+    private String getAuthenticatedUserEmail() {
+        final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()
+                || authentication instanceof AnonymousAuthenticationToken) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User is not authenticated");
+        }
+
+        return authentication.getName();
     }
 
     /**
@@ -275,6 +294,7 @@ public class LichessController {
      *
      * @return Dto with all lichess stored profiles.
      */
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/getAllLichessProfiles")
     public ResponseEntity<LichessProfileListResponse> getLichessProfiles() {
         final var profilesListDto = lichessService.getLichessProfiles();
@@ -292,10 +312,10 @@ public class LichessController {
      * @return A ResponseEntity containing the LichessProfileResponse object with the user's profile information and an
      *         HTTP status of 200 OK if successful, or a 400 Bad Request if the user is not found or an error occurs.
      */
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/getMyLichessProfile")
     public ResponseEntity<LichessProfileResponse> getMyLichessProfile() {
-        final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        final String username = authentication.getName();
+        final String username = getAuthenticatedUserEmail();
         try {
             // Directly assign the result of getLichessProfile to lichessProfile
             final LichessProfileDto lichessProfile = lichessService.getLichessProfile(username);
@@ -523,13 +543,13 @@ public class LichessController {
      * @param codeVerifier The code verifier to be stored
      * @return an HTTP response indicating whether the operation was successful
      */
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/{userEmail}/lichessAuth")
     public ResponseEntity<HttpStatus> storeCodeVerifier(@PathVariable @Email @NotBlank final String userEmail,
             @RequestBody @NotBlank
             @Size(min = CODE_VERIFIER_MIN_SIZE, max = CODE_VERIFIER_MAX_SIZE) final String codeVerifier) {
 
-        final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        final String userName = authentication.getName();
+        final String userName = getAuthenticatedUserEmail();
         try {
             lichessService.saveOAuthRequest(userName, codeVerifier.trim());
             return new ResponseEntity<>(HttpStatus.OK);
@@ -553,10 +573,10 @@ public class LichessController {
      * @throws ResponseStatusException if the token is expired or any other error occurs while retrieving or saving the
      *                                 profile data
      */
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/updateLichessProfile")
     public ResponseEntity<LichessProfileResponse> updateLichessProfile() {
-        final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        final String userEmail = authentication.getName();
+        final String userEmail = getAuthenticatedUserEmail();
 
         final String accessToken;
         try {

@@ -35,6 +35,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -53,6 +54,9 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -103,6 +107,67 @@ import es.org.cxn.backapp.service.impl.storage.DefaultImageStorageService;
  * @author Santi
  */
 class UserServiceTest {
+
+        /** Sample DNI used in registration tests. */
+        private static final String TEST_DNI = "12345678A";
+
+        /** Sample email used in registration tests. */
+        private static final String TEST_EMAIL = "ana@example.com";
+
+        /** Sample raw password used in registration tests. */
+        private static final String TEST_PASSWORD = "SecretPass123!";
+
+        /** Sample birth year used to build test registration dates. */
+        private static final int TEST_BIRTH_YEAR = 1995;
+
+        /** Sample birth month used to build test registration dates. */
+        private static final int TEST_BIRTH_MONTH = 5;
+
+        /** Sample birth day used to build test registration dates. */
+        private static final int TEST_BIRTH_DAY = 10;
+
+        /** ISO numeric country code for Spain used in test addresses. */
+        private static final int TEST_COUNTRY_CODE = 724;
+
+        /** Expected exception message when a dependent user lacks a sponsor. */
+        private static final String EXPECTED_MISSING_SPONSOR_MESSAGE
+                        = "Dependent family member requires sponsor full name.";
+
+        /** Sample apartment number used in test addresses. */
+        private static final String TEST_APARTMENT_NUMBER = "1";
+
+        /** Sample building name used in test addresses. */
+        private static final String TEST_BUILDING = "Edificio Norte";
+
+        /** Sample city used in test addresses. */
+        private static final String TEST_CITY = "Ferrol";
+
+        /** Sample postal code used in test addresses. */
+        private static final String TEST_POSTAL_CODE = "15401";
+
+        /** Sample street name used in test addresses. */
+        private static final String TEST_STREET = "Calle Real";
+
+        /** Sample region or subdivision name used in test addresses. */
+        private static final String TEST_REGION = "Galicia";
+
+        /** Sample first name used in registration tests. */
+        private static final String TEST_FIRST_NAME = "Ana";
+
+        /** Sample first surname used in registration tests. */
+        private static final String TEST_FIRST_SURNAME = "López";
+
+        /** Sample second surname used in registration tests. */
+        private static final String TEST_SECOND_SURNAME = "García";
+
+        /** Sample gender value used in registration tests. */
+        private static final String TEST_GENDER = "FEMALE";
+
+        /** Blank password value used to verify password validation. */
+        private static final String BLANK_PASSWORD = "   ";
+
+        /** Expected exception message when the password is null or blank. */
+        private static final String EXPECTED_BLANK_PASSWORD_MESSAGE = "Password must not be null or blank.";
 
         /**
          * Mock for {@link UserEntityRepository}.
@@ -845,6 +910,47 @@ class UserServiceTest {
         }
 
         /**
+         * Verifies that registering a user with a blank password rejects the operation with
+         * {@link UserServiceException} and neither encodes the password nor persists the user.
+         */
+        @Test
+        void testAddUserNullOrBlankPasswordThrowsException() {
+                final var addressDetails = new AddressRegistrationDetailsDto(
+                                TEST_APARTMENT_NUMBER,
+                                TEST_BUILDING,
+                                TEST_CITY,
+                                TEST_POSTAL_CODE,
+                                TEST_STREET,
+                                TEST_COUNTRY_CODE,
+                                TEST_REGION);
+
+                final var invalidUserDetails = new UserRegistrationDetailsDto(
+                                TEST_DNI,
+                                TEST_FIRST_NAME,
+                                TEST_FIRST_SURNAME,
+                                TEST_SECOND_SURNAME,
+                                LocalDate.of(TEST_BIRTH_YEAR, TEST_BIRTH_MONTH, TEST_BIRTH_DAY),
+                                TEST_GENDER,
+                                BLANK_PASSWORD,
+                                TEST_EMAIL,
+                                addressDetails,
+                                UserType.SOCIO_NUMERO,
+                                false,
+                                null);
+
+                when(userRepository.findByDni(TEST_DNI)).thenReturn(Optional.empty());
+                when(userRepository.findByEmail(TEST_EMAIL)).thenReturn(Optional.empty());
+
+                final var thrown = assertThrows(
+                                UserServiceException.class,
+                                () -> userService.add(invalidUserDetails));
+
+                assertEquals(EXPECTED_BLANK_PASSWORD_MESSAGE, thrown.getMessage());
+                verify(passwordEncoder, never()).encode(any());
+                verify(userRepository, never()).save(any());
+        }
+
+        /**
          * Tests the {@link es.org.cxn.backapp.service.UserService#changeUserPassword(String, String, String)} method to
          * ensure that a user's password is successfully updated and stored in encrypted form.
          *
@@ -876,31 +982,29 @@ class UserServiceTest {
          */
         @Test
         void testChangeUserPasswordSuccess() throws UserServiceException {
-                when(passwordEncoder.encode("password123")).thenReturn("password123");
-                when(passwordEncoder.encode("newpassword123")).thenReturn("newpassword123");
-                when(passwordEncoder.matches("password123", "password123")).thenReturn(true);
-                persistentUserEntity.setPassword(passwordEncoder.encode("password123"));
-                persistentUserEntity.setEmail("test@example.com");
-                // Configura el objeto mock
-                when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(persistentUserEntity));
+                final var email = "test@example.com";
+                final var currentPassword = "password123";
+                final var newPassword = "newpassword123";
+                final var encodedCurrent = "encodedCurrentPassword";
+                final var encodedNew = "encodedNewPassword";
 
-                var currentPassword = "password123";
-                var newPassword = "newpassword123";
+                persistentUserEntity.setEmail(email);
+                persistentUserEntity.setPassword(encodedCurrent);
 
-                // Simula el guardado de la entidad con la nueva contraseña cifrada
-                when(userRepository.save(any(PersistentUserEntity.class))).thenAnswer(invocation -> {
-                        return invocation.getArgument(0, PersistentUserEntity.class);
-                });
+                when(userRepository.findByEmail(email)).thenReturn(Optional.of(persistentUserEntity));
+                when(passwordEncoder.matches(currentPassword, encodedCurrent)).thenReturn(true);
+                when(passwordEncoder.encode(newPassword)).thenReturn(encodedNew);
+                when(userRepository.save(any(PersistentUserEntity.class)))
+                                .thenAnswer(invocation -> invocation.getArgument(0, PersistentUserEntity.class));
 
-                // Ejecuta el método
-                var result = userService.changeUserPassword("test@example.com", currentPassword, newPassword);
+                var result = userService.changeUserPassword(email, currentPassword, newPassword);
 
-                // Verifica que la nueva contraseña esté correctamente cifrada
-                assertThat(newPassword.equals(result.getPassword()))
-                                .withFailMessage("The new password should be correctly encoded and "
-                                                + "match the encrypted value.")
-                                .isTrue();
-
+                assertThat(result.getPassword())
+                                .isEqualTo(encodedNew)
+                                .isNotEqualTo(currentPassword)
+                                .isNotEqualTo(newPassword);
+                verify(passwordEncoder).encode(newPassword);
+                verify(userRepository).save(persistentUserEntity);
         }
 
         /**
@@ -1309,4 +1413,51 @@ class UserServiceTest {
                 // Verify that save was called once with the updated user
                 verify(userRepository, times(1)).save(result);
         }
+
+        /**
+         * Verifies that registering a dependent family member without a sponsor full name (null, empty, or blank)
+         * rejects the operation with {@link UserServiceException} and neither encodes the password nor persists the
+         * user.
+         *
+         * @param blankOrNullSponsor sponsor value under test (null, empty, or whitespace)
+         */
+        @ParameterizedTest
+        @NullAndEmptySource
+        @ValueSource(strings = { "   ", "\t" })
+        void testAddDependentUserMissingSponsorThrowsException(final String blankOrNullSponsor) {
+                final var addressDetails = new AddressRegistrationDetailsDto(
+                                "1",
+                                "Edificio Norte",
+                                "Ferrol",
+                                "15401",
+                                "Calle Real",
+                                TEST_COUNTRY_CODE,
+                                "Galicia");
+
+                final var invalidUserDetails = new UserRegistrationDetailsDto(
+                                TEST_DNI,
+                                "Ana",
+                                "López",
+                                "García",
+                                LocalDate.of(TEST_BIRTH_YEAR, TEST_BIRTH_MONTH, TEST_BIRTH_DAY),
+                                "FEMALE",
+                                TEST_PASSWORD,
+                                TEST_EMAIL,
+                                addressDetails,
+                                UserType.SOCIO_NUMERO,
+                                true,
+                                blankOrNullSponsor);
+
+                when(userRepository.findByDni(TEST_DNI)).thenReturn(Optional.empty());
+                when(userRepository.findByEmail(TEST_EMAIL)).thenReturn(Optional.empty());
+
+                final var thrown = assertThrows(
+                                UserServiceException.class,
+                                () -> userService.add(invalidUserDetails));
+
+                assertEquals(EXPECTED_MISSING_SPONSOR_MESSAGE, thrown.getMessage());
+                verify(passwordEncoder, never()).encode(any());
+                verify(userRepository, never()).save(any());
+        }
+
 }

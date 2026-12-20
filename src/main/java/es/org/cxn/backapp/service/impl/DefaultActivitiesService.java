@@ -30,7 +30,6 @@ package es.org.cxn.backapp.service.impl;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Stream;
 
 import jakarta.transaction.Transactional;
@@ -85,10 +84,8 @@ public final class DefaultActivitiesService implements ActivitiesService {
     public DefaultActivitiesService(final ActivityEntityRepository repoActivity,
             final DefaultImageStorageService imgStorageService) {
         super();
-        this.activityRepository = Objects.requireNonNull(repoActivity,
-                "Received a null pointer as activity repository");
-        this.imageStorageService = Objects.requireNonNull(imgStorageService,
-                "Received a null pointer as image storage service");
+        this.activityRepository = repoActivity;
+        this.imageStorageService = imgStorageService;
     }
 
     /**

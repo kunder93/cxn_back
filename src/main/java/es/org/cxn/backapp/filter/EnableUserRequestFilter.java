@@ -1,5 +1,7 @@
 package es.org.cxn.backapp.filter;
 
+import static es.org.cxn.backapp.util.LogUtils.sanitizeForLog;
+
 /*-
  * #%L
  * back-app
@@ -102,7 +104,7 @@ public class EnableUserRequestFilter extends OncePerRequestFilter {
         if (authentication != null && authentication.isAuthenticated()
                 && !(authentication instanceof AnonymousAuthenticationToken)) {
             final String email = authentication.getName();
-            LOGGER.info("Authentication detected for user: {}", email);
+            LOGGER.info("Authentication detected for user: {}", sanitizeForLog(email));
 
             if (authentication.getPrincipal() instanceof UserDetails userDetails) {
                 if (!userDetails.isEnabled()) {
@@ -117,7 +119,7 @@ public class EnableUserRequestFilter extends OncePerRequestFilter {
                     throw new DisabledUserException("User is disabled.");
                 }
             }
-            LOGGER.info("User '{}' is enabled. Proceeding with request.", email);
+            LOGGER.info("User '{}' is enabled. Proceeding with request.", sanitizeForLog(email));
         } else {
             LOGGER.info("No valid authentication found. Proceeding without user validation.");
         }
@@ -139,8 +141,7 @@ public class EnableUserRequestFilter extends OncePerRequestFilter {
         final var requestURI = request.getRequestURI();
         final var httpMethod = request.getMethod();
 
-        LOGGER.info("La URI en shouldNotFilter de ENABLE USER es: {}", requestURI);
-
+        LOGGER.info("La URI en shouldNotFilter de ENABLE USER es: {}", sanitizeForLog(requestURI));
         final var value = requestURI.startsWith("/h2-console")
                 || requestURI.startsWith(AppURL.SIGN_UP_URL)
                 || requestURI.startsWith(AppURL.SIGN_IN_URL)
@@ -151,7 +152,6 @@ public class EnableUserRequestFilter extends OncePerRequestFilter {
                 || requestURI.startsWith(AppURL.PARTICIPANTS_URL) && "POST".equals(httpMethod);
 
         LOGGER.info("El valor devuelto por shouldNotFilter es: {}", value);
-
         return value;
     }
 }

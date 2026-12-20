@@ -37,88 +37,85 @@ import org.junit.jupiter.api.Test;
 import es.org.cxn.backapp.model.form.responses.lichess.LichessProfileResponse;
 
 /**
- * Unit tests for the LichessProfileResponse class. This test class validates
- * the functionality and behavior of the LichessProfileResponse object, ensuring
- * that user data and game-related attributes are correctly handled.
+ * Unit tests for the LichessProfileResponse class. This test class validates the functionality and behavior of the
+ * LichessProfileResponse object, ensuring that user data and game-related attributes are correctly handled.
  */
 class LichessProfileResponseTest {
 
         /**
-         * Constant representing the Elo rating for Game 1. Used in test cases to
-         * validate the Elo rating for the first game type.
+         * Constant representing the Elo rating for Game 1. Used in test cases to validate the Elo rating for the first
+         * game type.
          */
         private static final int GAME_1_ELO = 1800;
 
         /**
-         * Constant representing the number of games played for Game 1. Used in test
-         * cases to validate the number of games for the first game type.
+         * Constant representing the number of games played for Game 1. Used in test cases to validate the number of
+         * games for the first game type.
          */
         private static final int GAME_1_AMOUNT_GAMES = 50;
 
         /**
-         * Constant representing the Elo rating for Game 2. Used in test cases to
-         * validate the Elo rating for the second game type.
+         * Constant representing the Elo rating for Game 2. Used in test cases to validate the Elo rating for the second
+         * game type.
          */
         private static final int GAME_2_ELO = 1800;
 
         /**
-         * Constant representing the number of games played for Game 2. Used in test
-         * cases to validate the number of games for the second game type.
+         * Constant representing the number of games played for Game 2. Used in test cases to validate the number of
+         * games for the second game type.
          */
         private static final int GAME_2_AMOUNT_GAMES = 50;
 
         /**
-         * Constant representing the user's real name. Used in test cases to verify the
-         * handling of the user's name.
+         * Constant representing the user's real name. Used in test cases to verify the handling of the user's name.
          */
         private static final String USER_NAME = "John Doe";
 
         /**
-         * Constant representing the Lichess username of the user. Used in test cases to
-         * validate the handling of the Lichess username.
+         * Constant representing the Lichess username of the user. Used in test cases to validate the handling of the
+         * Lichess username.
          */
         private static final String LICHESS_USER_NAME = "JD123";
 
         /**
-         * Constant representing the timestamp of the last update to the Lichess
-         * profile. Used in test cases to validate the handling of profile update
-         * timestamps.
+         * Constant representing the timestamp of the last update to the Lichess profile. Used in test cases to validate
+         * the handling of profile update timestamps.
          */
         private static final LocalDateTime LICHESS_PROFILE_LAST_UPDATE = LocalDateTime.now();
 
         /**
-         * Constant representing the Elo rating for Blitz games. Used in test cases to
-         * validate the Elo rating for Blitz game type.
+         * Constant representing the Elo rating for Blitz games. Used in test cases to validate the Elo rating for Blitz
+         * game type.
          */
         private static final int BLITZ_GAME_ELO = 2000;
 
         /**
-         * Constant representing the Elo rating for other games. Used in test cases to
-         * validate the Elo rating for general game types.
+         * Constant representing the Elo rating for other games. Used in test cases to validate the Elo rating for
+         * general game types.
          */
         private static final int OTHER_GAME_ELO = 1500;
 
         /**
-         * Constant representing the Elo rating for Bullet games. Used in test cases to
-         * validate the Elo rating for Bullet game type.
+         * Constant representing the Elo rating for Bullet games. Used in test cases to validate the Elo rating for
+         * Bullet game type.
          */
         private static final int BULLET_GAME_ELO = 1900;
 
         /**
-         * Constant representing the Elo rating for Rapid games. Used in test cases to
-         * validate the Elo rating for Rapid game type.
+         * Constant representing the Elo rating for Rapid games. Used in test cases to validate the Elo rating for Rapid
+         * game type.
          */
         private static final int RAPID_GAME_ELO = 2100;
 
         /**
-         * Constant representing the Elo rating for Classical games. Used in test cases
-         * to validate the Elo rating for Classical game type.
+         * Constant representing the Elo rating for Classical games. Used in test cases to validate the Elo rating for
+         * Classical game type.
          */
         private static final int CLASSICAL_GAME_ELO = 1800;
 
         /**
-         * Constant representing the Elo rating for Puzzle games. Used in test cases to
-         * validate the Elo rating for Puzzle game type.
+         * Constant representing the Elo rating for Puzzle games. Used in test cases to validate the Elo rating for
+         * Puzzle game type.
          */
         private static final int PUZZLE_GAME_ELO = 2200;
 
@@ -130,8 +127,8 @@ class LichessProfileResponseTest {
         }
 
         /**
-         * Verifies that two {@link LichessProfileResponse.Game} records with identical
-         * fields are equal and produce matching hash codes.
+         * Verifies that two {@link LichessProfileResponse.Game} records with identical fields are equal and produce
+         * matching hash codes.
          */
         @Test
         void testEqualsAndHashCodeForGame() {
@@ -147,8 +144,8 @@ class LichessProfileResponseTest {
         }
 
         /**
-         * Verifies that two {@link LichessProfileResponse} instances with identical
-         * profile metadata and game ratings are equal and share the same hash code.
+         * Verifies that two {@link LichessProfileResponse} instances with identical profile metadata and game ratings
+         * are equal and share the same hash code.
          */
         @Test
         void testEqualsAndHashCodeForLichessProfileResponse() {
@@ -169,8 +166,8 @@ class LichessProfileResponseTest {
         }
 
         /**
-         * Verifies that {@link LichessProfileResponse.Game} handles zero ratings and
-         * game counts as well as a {@code null} provisional flag.
+         * Verifies that {@link LichessProfileResponse.Game} handles zero ratings and game counts as well as a
+         * {@code null} provisional flag.
          */
         @Test
         void testGameHandlesEdgeCases() {
@@ -184,8 +181,8 @@ class LichessProfileResponseTest {
         }
 
         /**
-         * Verifies that constructing a {@link LichessProfileResponse.Game} record
-         * stores Elo rating, game count, and provisional status accurately.
+         * Verifies that constructing a {@link LichessProfileResponse.Game} record stores Elo rating, game count, and
+         * provisional status accurately.
          */
         @Test
         void testGameRecordCreation() {
@@ -200,8 +197,8 @@ class LichessProfileResponseTest {
         }
 
         /**
-         * Verifies that constructing a {@link LichessProfileResponse} populates user
-         * fields, update timestamp, and all game mode ratings as expected.
+         * Verifies that constructing a {@link LichessProfileResponse} populates user fields, update timestamp, and all
+         * game mode ratings as expected.
          */
         @Test
         void testLichessProfileResponseCreation() {
@@ -238,8 +235,8 @@ class LichessProfileResponseTest {
         }
 
         /**
-         * Verifies that constructing a {@link LichessProfileResponse} with {@code null}
-         * arguments leaves all profile and game components as {@code null}.
+         * Verifies that constructing a {@link LichessProfileResponse} with {@code null} arguments leaves all profile
+         * and game components as {@code null}.
          */
         @Test
         void testLichessProfileResponseHandlesNullValues() {
@@ -259,8 +256,8 @@ class LichessProfileResponseTest {
         }
 
         /**
-         * Verifies that {@link LichessProfileResponse#toString()} includes the user
-         * name, Lichess username, and last update timestamp.
+         * Verifies that {@link LichessProfileResponse#toString()} includes the user name, Lichess username, and last
+         * update timestamp.
          */
         @Test
         void testToStringForLichessProfileResponse() {

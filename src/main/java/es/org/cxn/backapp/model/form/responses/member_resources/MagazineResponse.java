@@ -1,3 +1,4 @@
+
 package es.org.cxn.backapp.model.form.responses.member_resources;
 
 /*-
@@ -32,23 +33,19 @@ import java.util.stream.Collectors;
 import es.org.cxn.backapp.model.MagazineEntity;
 
 /**
- * Represents the response DTO (Data Transfer Object) for a magazine entity.
- * This record is used to transfer magazine-related data between the backend and
- * frontend or other services.
+ * Represents the response DTO (Data Transfer Object) for a magazine entity. This record is used to transfer
+ * magazine-related data between the backend and frontend or other services.
  * <p>
- * The {@link MagazineResponse} includes information about a magazine, such as
- * its ISSN, title, publication year, language, description, and associated
- * authors.
+ * The {@link MagazineResponse} includes information about a magazine, such as its ISSN, title, publication year,
+ * language, description, and associated authors.
  * </p>
  *
  * @param issn        The ISSN number of the magazine, represented as a string.
  * @param title       The title of the magazine.
- * @param publishYear The publication year of the magazine, represented as a
- *                    string.
+ * @param publishYear The publication year of the magazine, represented as a string.
  * @param language    The language in which the magazine is written.
  * @param description The description of the magazine.
- * @param authors     A set of {@link AuthorResponse} representing the authors
- *                    of the magazine.
+ * @param authors     A set of {@link AuthorResponse} representing the authors of the magazine.
  *
  * @author Santiago Paz
  */
@@ -56,13 +53,23 @@ public record MagazineResponse(String issn, String title, String publishYear, St
         Set<AuthorResponse> authors) implements Comparable<MagazineResponse> {
 
     /**
-     * Constructs a {@link MagazineResponse} from a {@link MagazineEntity}.
-     * <p>
-     * This constructor maps the properties of the {@link MagazineEntity} to the
-     * corresponding fields of the {@link MagazineResponse}.
-     * </p>
+     * Creates a response with an immutable copy of the supplied authors.
      *
-     * @param magazine The {@link MagazineEntity} containing the magazine data.
+     * @param issn        the magazine ISSN
+     * @param title       the magazine title
+     * @param publishYear the publication year
+     * @param language    the magazine language
+     * @param description the magazine description
+     * @param authors     the magazine authors
+     */
+    public MagazineResponse {
+        authors = Set.copyOf(authors);
+    }
+
+    /**
+     * Constructs a {@link MagazineResponse} from a {@link MagazineEntity}.
+     *
+     * @param magazine the {@link MagazineEntity} containing the magazine data
      */
     public MagazineResponse(final MagazineEntity magazine) {
         this(magazine.getIssn(), magazine.getTitle(), magazine.getPublishDate().toString(), magazine.getLanguage(),
@@ -71,16 +78,14 @@ public record MagazineResponse(String issn, String title, String publishYear, St
     }
 
     /**
-     * Compares this {@link MagazineResponse} with another {@link MagazineResponse}
-     * by ISSN.
+     * Compares this {@link MagazineResponse} with another {@link MagazineResponse} by ISSN.
      *
-     * @param other The other {@link MagazineResponse} to compare.
-     * @return A negative integer, zero, or a positive integer as this
-     *         {@link MagazineResponse} is less than, equal to, or greater than the
-     *         specified {@link MagazineResponse}.
+     * @param other the other {@link MagazineResponse} to compare
+     * @return a negative integer, zero, or a positive integer as this {@link MagazineResponse} is less than, equal to,
+     *         or greater than the specified {@link MagazineResponse}
      */
     @Override
     public int compareTo(final MagazineResponse other) {
-        return this.issn.compareTo(other.issn); // Or you can compare by title or any other field
+        return this.issn.compareTo(other.issn);
     }
 }

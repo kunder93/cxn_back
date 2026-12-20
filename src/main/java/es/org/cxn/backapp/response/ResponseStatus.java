@@ -1,6 +1,8 @@
 
 package es.org.cxn.backapp.response;
 
+import java.util.Locale;
+
 /*-
  * #%L
  * back-app
@@ -57,7 +59,7 @@ public enum ResponseStatus {
      */
     @JsonValue
     public String getValue() {
-        return toString().toLowerCase();
+        return toString().toLowerCase(Locale.ROOT);
     }
 
 }

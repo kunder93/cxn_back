@@ -66,22 +66,22 @@ import es.org.cxn.backapp.service.exceptions.PaymentsServiceException;
 /**
  * Unit test class for {@link PaymentsController}.
  * <p>
- * This class contains unit tests for the methods in {@link PaymentsController}.
- * It uses Mockito for dependency injection and JUnit for assertions.
+ * This class contains unit tests for the methods in {@link PaymentsController}. It uses Mockito for dependency
+ * injection and JUnit for assertions.
  * </p>
  */
 class PaymentsControllerTest {
 
     /**
-     * Mocked instance of {@link PaymentsService} used to simulate the payment logic
-     * without invoking the actual implementation during unit testing.
+     * Mocked instance of {@link PaymentsService} used to simulate the payment logic without invoking the actual
+     * implementation during unit testing.
      */
     @Mock
     private PaymentsService paymentsService;
 
     /**
-     * Instance of {@link PaymentsController} with injected mocks, used for testing
-     * controller behavior in isolation from its dependencies.
+     * Instance of {@link PaymentsController} with injected mocks, used for testing controller behavior in isolation
+     * from its dependencies.
      */
     @InjectMocks
     private PaymentsController paymentsController;
@@ -102,9 +102,8 @@ class PaymentsControllerTest {
     }
 
     /**
-     * Verifies that {@link PaymentsController#createPayment(CreatePaymentRequest)}
-     * returns {@code 201 CREATED} and the created payment when the service
-     * succeeds.
+     * Verifies that {@link PaymentsController#createPayment(CreatePaymentRequest)} returns {@code 201 CREATED} and the
+     * created payment when the service succeeds.
      *
      * @throws PaymentsServiceException if stubbing the service layer fails
      */
@@ -122,9 +121,8 @@ class PaymentsControllerTest {
     }
 
     /**
-     * Verifies that {@link PaymentsController#createPayment(CreatePaymentRequest)}
-     * throws {@link ResponseStatusException} when the service throws
-     * {@link PaymentsServiceException}.
+     * Verifies that {@link PaymentsController#createPayment(CreatePaymentRequest)} throws
+     * {@link ResponseStatusException} when the service throws {@link PaymentsServiceException}.
      *
      * @throws PaymentsServiceException if stubbing the service layer fails
      */
@@ -139,8 +137,8 @@ class PaymentsControllerTest {
     }
 
     /**
-     * Verifies that {@link PaymentsController#getPaymentInfo(UUID)} returns
-     * {@code 200 OK} and the payment payload when the payment exists.
+     * Verifies that {@link PaymentsController#getPaymentInfo(UUID)} returns {@code 200 OK} and the payment payload when
+     * the payment exists.
      *
      * @throws PaymentsServiceException if stubbing the service layer fails
      */
@@ -157,9 +155,8 @@ class PaymentsControllerTest {
     }
 
     /**
-     * Verifies that {@link PaymentsController#getPaymentInfo(UUID)} throws
-     * {@link ResponseStatusException} when the service throws
-     * {@link PaymentsServiceException}.
+     * Verifies that {@link PaymentsController#getPaymentInfo(UUID)} throws {@link ResponseStatusException} when the
+     * service throws {@link PaymentsServiceException}.
      *
      * @throws PaymentsServiceException if stubbing the service layer fails
      */
@@ -172,8 +169,8 @@ class PaymentsControllerTest {
     }
 
     /**
-     * Verifies that {@link PaymentsController#getAllUsersPayments()} returns
-     * {@code 200 OK} and the map of payments grouped by user.
+     * Verifies that {@link PaymentsController#getAllUsersPayments()} returns {@code 200 OK} and the map of payments
+     * grouped by user.
      */
     @Test
     void getAllUsersPaymentsShouldReturnUsersPayments() {
@@ -187,9 +184,8 @@ class PaymentsControllerTest {
     }
 
     /**
-     * Verifies that {@link PaymentsController#getOwnPayments()} throws
-     * {@link ResponseStatusException} when the service throws
-     * {@link PaymentsServiceException} for the authenticated user.
+     * Verifies that {@link PaymentsController#getOwnPayments()} throws {@link ResponseStatusException} when the service
+     * throws {@link PaymentsServiceException} for the authenticated user.
      *
      * @throws PaymentsServiceException if stubbing the service layer fails
      */
@@ -209,8 +205,8 @@ class PaymentsControllerTest {
     }
 
     /**
-     * Verifies that {@link PaymentsController#makePayment(UUID)} returns
-     * {@code 200 OK} and the updated payment when settlement succeeds.
+     * Verifies that {@link PaymentsController#makePayment(UUID)} returns {@code 200 OK} and the updated payment when
+     * settlement succeeds.
      *
      * @throws PaymentsServiceException if stubbing the service layer fails
      */
@@ -227,9 +223,8 @@ class PaymentsControllerTest {
     }
 
     /**
-     * Verifies that {@link PaymentsController#makePayment(UUID)} throws
-     * {@link ResponseStatusException} when the service throws
-     * {@link PaymentsServiceException}.
+     * Verifies that {@link PaymentsController#makePayment(UUID)} throws {@link ResponseStatusException} when the
+     * service throws {@link PaymentsServiceException}.
      *
      * @throws PaymentsServiceException if stubbing the service layer fails
      */
@@ -242,8 +237,8 @@ class PaymentsControllerTest {
     }
 
     /**
-     * Verifies that {@link PaymentsController#cancelPayment(UUID)} returns
-     * {@code 200 OK} and the updated payment when cancellation succeeds.
+     * Verifies that {@link PaymentsController#cancelPayment(UUID)} returns {@code 200 OK} and the updated payment when
+     * cancellation succeeds.
      *
      * @throws PaymentsServiceException if stubbing the service layer fails
      */
@@ -260,9 +255,8 @@ class PaymentsControllerTest {
     }
 
     /**
-     * Verifies that {@link PaymentsController#cancelPayment(UUID)} throws
-     * {@link ResponseStatusException} when the service throws
-     * {@link PaymentsServiceException}.
+     * Verifies that {@link PaymentsController#cancelPayment(UUID)} throws {@link ResponseStatusException} when the
+     * service throws {@link PaymentsServiceException}.
      *
      * @throws PaymentsServiceException if stubbing the service layer fails
      */
@@ -275,14 +269,14 @@ class PaymentsControllerTest {
     }
 
     /**
-     * Verifies that {@link PaymentsController#getOwnPayments()} returns
-     * {@code 200 OK} and the authenticated user's payment details when the
-     * service returns payments for the current principal.
+     * Verifies that {@link PaymentsController#getOwnPayments()} returns {@code 200 OK} and the authenticated user's
+     * payment details when the service returns payments for the current principal.
      *
      * @throws PaymentsServiceException if stubbing or invoking the service fails
      */
     @Test
     void getOwnPaymentsShouldReturnUserPayments() throws PaymentsServiceException {
+
         try {
             // Arrange
             String email = "test@example.com";
@@ -290,6 +284,7 @@ class PaymentsControllerTest {
 
             SecurityContext securityContext = mock(SecurityContext.class);
             Authentication authentication = mock(Authentication.class);
+            when(authentication.isAuthenticated()).thenReturn(true);
             when(authentication.getName()).thenReturn(email);
             when(securityContext.getAuthentication()).thenReturn(authentication);
             SecurityContextHolder.setContext(securityContext);
@@ -309,9 +304,8 @@ class PaymentsControllerTest {
     }
 
     /**
-     * Verifies that {@link PaymentsController#getUserPayments(String)} returns
-     * {@code 200 OK} and the user's payment list when payments exist for the given
-     * DNI.
+     * Verifies that {@link PaymentsController#getUserPayments(String)} returns {@code 200 OK} and the user's payment
+     * list when payments exist for the given DNI.
      *
      * @throws PaymentsServiceException if stubbing or invoking the service fails
      */
