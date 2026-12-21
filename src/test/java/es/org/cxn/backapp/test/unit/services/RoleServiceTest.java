@@ -108,6 +108,7 @@ class RoleServiceTest {
      */
     @InjectMocks
     private DefaultRoleService roleService;
+
     /**
      * A sample persistent role entity used in test cases.
      * <p>
@@ -117,6 +118,16 @@ class RoleServiceTest {
      */
     private PersistentRoleEntity role;
 
+    /**
+     * Default constructor for the integration test class.
+     */
+    RoleServiceTest() {
+        // Default constructor
+    }
+
+    /**
+     * Initializes the test {@link PersistentRoleEntity} fixture before each test.
+     */
     @BeforeEach
     void setUp() {
         role = new PersistentRoleEntity();

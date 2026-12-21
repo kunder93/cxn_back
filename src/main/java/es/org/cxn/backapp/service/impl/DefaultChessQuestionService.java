@@ -30,7 +30,6 @@ package es.org.cxn.backapp.service.impl;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 
@@ -62,12 +61,11 @@ public final class DefaultChessQuestionService implements ChessQuestionsService 
     /**
      * Constructs an entities service with the specified repositories.
      *
-     * @param repo The chess questions repository.
-     *             {@link ChessQuestionEntityRepository}
+     * @param repo The chess questions repository. {@link ChessQuestionEntityRepository}
      */
     public DefaultChessQuestionService(final ChessQuestionEntityRepository repo) {
         super();
-        chessQuestionRepository = Objects.requireNonNull(repo, "Received a null pointer as chess question repository");
+        chessQuestionRepository = repo;
     }
 
     @Override

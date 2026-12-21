@@ -29,14 +29,15 @@ package es.org.cxn.backapp.model.persistence;
 import java.io.Serial;
 import java.time.LocalDateTime;
 
-import es.org.cxn.backapp.model.OAuthAuthorizationRequestEntity;
-import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+
+import es.org.cxn.backapp.model.OAuthAuthorizationRequestEntity;
+import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
 
 /**
  * Represents a persistent OAuth Authorization Request entity.
@@ -86,9 +87,8 @@ public class PersistentOAuthAuthorizationRequestEntity implements OAuthAuthoriza
     /**
      * Default constructor for the PersistentOAuthAuthorizationRequestEntity class.
      * <p>
-     * This constructor initializes a new instance of the
-     * PersistentOAuthAuthorizationRequestEntity class. It is required by JPA and
-     * other frameworks that use reflection for object creation.
+     * This constructor initializes a new instance of the PersistentOAuthAuthorizationRequestEntity class. It is
+     * required by JPA and other frameworks that use reflection for object creation.
      * </p>
      */
     public PersistentOAuthAuthorizationRequestEntity() {

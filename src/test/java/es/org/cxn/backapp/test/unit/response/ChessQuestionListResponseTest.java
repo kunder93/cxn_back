@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.response;
 
 /*-
@@ -41,8 +40,28 @@ import es.org.cxn.backapp.model.form.responses.ChessQuestionResponse;
 import es.org.cxn.backapp.model.form.responses.ChessQuestionsListResponse;
 import es.org.cxn.backapp.model.persistence.PersistentChessQuestionEntity;
 
+/**
+ * Unit tests for {@link ChessQuestionsListResponse}.
+ *
+ * <p>
+ * Verifies constructor handling for {@code null} and valid collections,
+ * defensive copying (immutability), and mapping via the static factory method
+ * {@link ChessQuestionsListResponse#from(Collection)}.
+ * </p>
+ */
 class ChessQuestionListResponseTest {
 
+    /**
+     * Default constructor for the test class.
+     */
+    ChessQuestionListResponseTest() {
+        // Default constructor
+    }
+
+    /**
+     * Verifies that passing a {@code null} collection to the constructor results
+     * in an empty list instead of throwing an exception or storing {@code null}.
+     */
     @Test
     void testConstructorWithNullCollection() {
         // When
@@ -52,6 +71,11 @@ class ChessQuestionListResponseTest {
         assertEquals(Collections.emptyList(), response.chessQuestionList());
     }
 
+    /**
+     * Verifies that constructing a {@link ChessQuestionsListResponse} with a valid
+     * collection preserves all {@link ChessQuestionResponse} elements and their
+     * order.
+     */
     @Test
     void testConstructorWithValidCollection() {
         // Given
@@ -70,6 +94,11 @@ class ChessQuestionListResponseTest {
         assertEquals(List.copyOf(chessQuestions), response.chessQuestionList());
     }
 
+    /**
+     * Verifies that {@link ChessQuestionsListResponse#chessQuestionList()} returns
+     * an unmodifiable defensive copy that throws
+     * {@link UnsupportedOperationException} when modified.
+     */
     @Test
     void testDefensiveCopy() {
         // Given
@@ -86,6 +115,10 @@ class ChessQuestionListResponseTest {
         });
     }
 
+    /**
+     * Verifies that {@link ChessQuestionsListResponse#from(Collection)} returns a
+     * response with an empty list when given an empty collection of entities.
+     */
     @Test
     void testStaticFactoryMethodWithEmptyEntities() {
         // When
@@ -95,6 +128,11 @@ class ChessQuestionListResponseTest {
         assertEquals(0, response.chessQuestionList().size());
     }
 
+    /**
+     * Verifies that {@link ChessQuestionsListResponse#from(Collection)} correctly
+     * maps a collection of {@link PersistentChessQuestionEntity} instances into
+     * {@link ChessQuestionResponse} elements.
+     */
     @Test
     void testStaticFactoryMethodWithValidEntities() {
         // Given

@@ -41,10 +41,9 @@ import es.org.cxn.backapp.service.exceptions.PaymentsServiceException;
 /**
  * Interface for services that handle payment operations.
  * <p>
- * This interface defines the methods for managing payment records in the
- * system. It includes the ability to create new payment records, which are then
- * saved to the database with relevant details such as the payment amount,
- * category, description, title, and associated user.
+ * This interface defines the methods for managing payment records in the system. It includes the ability to create new
+ * payment records, which are then saved to the database with relevant details such as the payment amount, category,
+ * description, title, and associated user.
  * </p>
  *
  * @see PaymentsEntity
@@ -57,31 +56,27 @@ public interface PaymentsService {
      * Cancels a payment by updating its state to
      * {@link es.org.cxn.backapp.model.persistence.payments.PaymentsState#CANCELLED}.
      * <p>
-     * This method retrieves a payment record by its unique identifier, checks if
-     * the payment is already in the
-     * {@link es.org.cxn.backapp.model.persistence.payments.PaymentsState#CANCELLED}
-     * state, and if not, updates its state to
-     * {@link es.org.cxn.backapp.model.persistence.payments.PaymentsState#CANCELLED}.
-     * The updated payment entity is then saved to the database.
+     * This method retrieves a payment record by its unique identifier, checks if the payment is already in the
+     * {@link es.org.cxn.backapp.model.persistence.payments.PaymentsState#CANCELLED} state, and if not, updates its
+     * state to {@link es.org.cxn.backapp.model.persistence.payments.PaymentsState#CANCELLED}. The updated payment
+     * entity is then saved to the database.
      * </p>
      *
      * @param paymentId the unique identifier of the payment to be cancelled.
      * @return the updated payment entity with state set to
      *         {@link es.org.cxn.backapp.model.persistence.payments.PaymentsState#CANCELLED}.
-     * @throws PaymentsServiceException if the payment with the given ID does not
-     *                                  exist or if the payment is already in the
+     * @throws PaymentsServiceException if the payment with the given ID does not exist or if the payment is already in
+     *                                  the
      *                                  {@link es.org.cxn.backapp.model.persistence.payments.PaymentsState#CANCELLED}
      *                                  state.
      */
     PaymentsEntity cancelPayment(UUID paymentId) throws PaymentsServiceException;
 
     /**
-     * Creates a new payment record with the given parameters and saves it to the
-     * database.
+     * Creates a new payment record with the given parameters and saves it to the database.
      * <p>
-     * This method creates a new payment entity, sets the provided values (amount,
-     * category, description, title, and user DNI), sets the payment state to
-     * {@link es.org.cxn.backapp.model.persistence.payments.PaymentsState#UNPAID},
+     * This method creates a new payment entity, sets the provided values (amount, category, description, title, and
+     * user DNI), sets the payment state to {@link es.org.cxn.backapp.model.persistence.payments.PaymentsState#UNPAID},
      * and assigns the current date and time to the created and paid timestamps.
      * </p>
      *
@@ -91,29 +86,26 @@ public interface PaymentsService {
      * @param title       the title or name of the payment.
      * @param userDni     the DNI of the user associated with the payment.
      * @return the newly created and saved payment entity.
-     * @throws PaymentsServiceException if the payment amount is {@code null} or not
-     *                                  greater than zero.
+     * @throws PaymentsServiceException if the payment amount is {@code null} or not greater than zero.
      * @see PaymentsCategory
      * @see es.org.cxn.backapp.model.persistence.payments.PaymentsState
      */
-    PaymentsEntity createPayment(BigDecimal amount, PaymentsCategory category, String description, String title,
+    PaymentsEntity createPayment(BigDecimal amount, PaymentsCategory category, String description,
+            String title,
             String userDni) throws PaymentsServiceException;
 
     /**
      * Finds a payment by its ID.
      *
      * <p>
-     * This method attempts to retrieve a {@link PaymentsEntity} from the repository
-     * based on the provided payment ID. If no payment is found with the specified
-     * ID, a {@link PaymentsServiceException} is thrown.
+     * This method attempts to retrieve a {@link PaymentsEntity} from the repository based on the provided payment ID.
+     * If no payment is found with the specified ID, a {@link PaymentsServiceException} is thrown.
      * </p>
      *
      * @param paymentId The ID of the payment to be retrieved.
-     * @return The {@link PaymentsEntity} object corresponding to the given payment
-     *         ID.
-     * @throws PaymentsServiceException if no payment with the specified ID is
-     *                                  found. The exception message will indicate
-     *                                  the ID that was not found.
+     * @return The {@link PaymentsEntity} object corresponding to the given payment ID.
+     * @throws PaymentsServiceException if no payment with the specified ID is found. The exception message will
+     *                                  indicate the ID that was not found.
      *
      * @see PaymentsEntity
      * @see PaymentsServiceException
@@ -123,24 +115,22 @@ public interface PaymentsService {
     /**
      * Retrieves all users with their associated payments.
      *
-     * @return a map where the key is the user's DNI and the value is a list of
-     *         their payments.
+     * @return a map where the key is the user's DNI and the value is a list of their payments.
      */
     Map<String, List<PaymentDetails>> getAllUsersWithPayments();
 
     /**
      * Retrieves all payments associated with a given user's DNI.
      * <p>
-     * This method queries the payments repository to find all payments linked to
-     * the specified user, identified by their DNI (Documento Nacional de
-     * Identidad). The resulting list contains all payment records related to the
-     * user. If user not exists or no have payments an empty list is returned.
+     * This method queries the payments repository to find all payments linked to the specified user, identified by
+     * their DNI (Documento Nacional de Identidad). The resulting list contains all payment records related to the user.
+     * If user not exists or no have payments an empty list is returned.
      * </p>
      *
-     * @param userDni the DNI (Documento Nacional de Identidad) of the user whose
-     *                payments are to be retrieved. Must not be null or empty.
-     * @return a list of {@link PaymentsEntity} objects representing the user's
-     *         payments. If no payments are found, an empty list is returned.
+     * @param userDni the DNI (Documento Nacional de Identidad) of the user whose payments are to be retrieved. Must not
+     *                be null or empty.
+     * @return a list of {@link PaymentsEntity} objects representing the user's payments. If no payments are found, an
+     *         empty list is returned.
      * @throws IllegalArgumentException if the provided userDni is null or empty.
      */
     List<PaymentDetails> getUserPayments(String userDni);
@@ -153,44 +143,38 @@ public interface PaymentsService {
      * @return The users payment list.
      * @throws PaymentsServiceException When user with given email not found.
      */
-    public List<PaymentDetails> getUserPaymentsByEmail(String email) throws PaymentsServiceException;
+    List<PaymentDetails> getUserPaymentsByEmail(String email) throws PaymentsServiceException;
 
     /**
      * Processes a payment by updating its state to
-     * {@link es.org.cxn.backapp.model.persistence.payments.PaymentsState#PAID} and
-     * setting the paid timestamp.
+     * {@link es.org.cxn.backapp.model.persistence.payments.PaymentsState#PAID} and setting the paid timestamp.
      * <p>
-     * This method retrieves a payment record by its unique identifier, verifies
-     * that the payment is currently in the
-     * {@link es.org.cxn.backapp.model.persistence.payments.PaymentsState#UNPAID}
-     * state, and then changes its state to
-     * {@link es.org.cxn.backapp.model.persistence.payments.PaymentsState#PAID}. The
-     * timestamp of the payment is also updated to the provided payment date.
+     * This method retrieves a payment record by its unique identifier, verifies that the payment is currently in the
+     * {@link es.org.cxn.backapp.model.persistence.payments.PaymentsState#UNPAID} state, and then changes its state to
+     * {@link es.org.cxn.backapp.model.persistence.payments.PaymentsState#PAID}. The timestamp of the payment is also
+     * updated to the provided payment date.
      * </p>
      *
      * @param paymentId   the unique identifier of the payment to be processed.
      * @param paymentDate the date and time when the payment was made.
      * @return the updated payment entity with state set to
-     *         {@link es.org.cxn.backapp.model.persistence.payments.PaymentsState#PAID}
-     *         and the paid timestamp set.
-     * @throws PaymentsServiceException if the payment with the given ID does not
-     *                                  exist or if the payment is not in the
+     *         {@link es.org.cxn.backapp.model.persistence.payments.PaymentsState#PAID} and the paid timestamp set.
+     * @throws PaymentsServiceException if the payment with the given ID does not exist or if the payment is not in the
      *                                  {@link es.org.cxn.backapp.model.persistence.payments.PaymentsState#UNPAID}
      *                                  state.
      */
-    PaymentsEntity makePayment(UUID paymentId, LocalDateTime paymentDate) throws PaymentsServiceException;
+    PaymentsEntity makePayment(UUID paymentId, LocalDateTime paymentDate)
+            throws PaymentsServiceException;
 
     /**
      * Removes a payment record by its unique identifier.
      * <p>
-     * This method deletes a payment from the system by using its unique identifier
-     * (payment ID). The payment record is permanently removed from the database. If
-     * no payment with the specified ID is found, no action is taken.
+     * This method deletes a payment from the system by using its unique identifier (payment ID). The payment record is
+     * permanently removed from the database. If no payment with the specified ID is found, no action is taken.
      * </p>
      *
      * @param paymentId the unique identifier of the payment to be removed.
-     * @throws PaymentsServiceException if an error occurs while removing the
-     *                                  payment (e.g., if the payment cannot be
+     * @throws PaymentsServiceException if an error occurs while removing the payment (e.g., if the payment cannot be
      *                                  found or deleted).
      */
     void remove(UUID paymentId) throws PaymentsServiceException;

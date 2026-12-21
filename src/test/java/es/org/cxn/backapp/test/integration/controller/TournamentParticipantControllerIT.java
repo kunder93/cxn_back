@@ -36,8 +36,8 @@ import java.time.LocalDate;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.context.ActiveProfiles;
@@ -74,6 +74,7 @@ class TournamentParticipantControllerIT {
          * FIDE ID for the participant Jane Smith.
          */
         private static final BigInteger FIDE_ID_JANE = BigInteger.valueOf(2345678);
+
         /**
          * FIDE ID for the participant Alice Johnson.
          */
@@ -123,6 +124,18 @@ class TournamentParticipantControllerIT {
         @Autowired
         private TournamentParticipantService service;
 
+        /**
+         * Default constructor for the test class.
+         */
+        TournamentParticipantControllerIT() {
+                // Default constructor
+        }
+
+        /**
+         * Configures dynamic Spring mail properties for integration testing.
+         *
+         * @param registry the dynamic property registry used to override mail settings
+         */
         @DynamicPropertySource
         static void setProperties(final DynamicPropertyRegistry registry) {
                 registry.add("spring.mail.host", () -> "localhost");
@@ -132,8 +145,10 @@ class TournamentParticipantControllerIT {
         }
 
         /**
-         * Tests the creation of a new tournament participant. Verifies that the
-         * participant is correctly added and the response is OK.
+         * Tests the creation of a new tournament participant. Verifies that the participant is correctly added and the
+         * response status is created.
+         *
+         * @throws Exception if performing the mock MVC request fails
          */
         @Test
         void testAddParticipant() throws Exception {
@@ -155,8 +170,10 @@ class TournamentParticipantControllerIT {
         }
 
         /**
-         * Tests the case when invalid participant data is submitted. Verifies that the
-         * request is rejected with a bad request status.
+         * Tests the case when invalid participant data is submitted. Verifies that the request is rejected with a bad
+         * request status.
+         *
+         * @throws Exception if performing the mock MVC request fails
          */
         @Test
         void testAddParticipantWithInvalidData() throws Exception {
@@ -171,8 +188,9 @@ class TournamentParticipantControllerIT {
         }
 
         /**
-         * Tests retrieval of all participants. Verifies that the list of participants
-         * is correctly returned.
+         * Tests retrieval of all participants. Verifies that the list of participants is correctly returned.
+         *
+         * @throws Exception if performing the mock MVC request fails
          */
         @Test
         void testGetAllParticipants() throws Exception {
@@ -213,8 +231,9 @@ class TournamentParticipantControllerIT {
         }
 
         /**
-         * Tests the case when no participants exist. Verifies that an empty list is
-         * returned.
+         * Tests the case when no participants exist. Verifies that an empty list is returned.
+         *
+         * @throws Exception if performing the mock MVC request fails
          */
         @Test
         void testGetAllParticipantsWhenNoneExist() throws Exception {
@@ -222,4 +241,5 @@ class TournamentParticipantControllerIT {
                 mockMvc.perform(get("/api/participants").accept(MediaType.APPLICATION_JSON)).andExpect(status().isOk())
                                 .andExpect(MockMvcResultMatchers.jsonPath("$").isEmpty());
         }
+
 }

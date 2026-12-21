@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.response;
 
 /*-
@@ -51,6 +50,18 @@ import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
 import es.org.cxn.backapp.model.persistence.user.UserProfile;
 import es.org.cxn.backapp.model.persistence.user.UserType;
 
+/**
+ * Unit tests for {@link UserListDataResponse}.
+ *
+ * <p>
+ * Verifies empty list construction, conversion from {@link UserEntity}
+ * collections
+ * </p>
+ *
+ * @see UserListDataResponse
+ * @see UserDataResponse
+ * @see PersistentUserEntity
+ */
 class UserListDataResponseTest {
 
         /**
@@ -131,6 +142,17 @@ class UserListDataResponseTest {
          */
         private static final String USER_PSSW = "absdwd123";
 
+        /**
+         * Default constructor for the test class.
+         */
+        UserListDataResponseTest() {
+                // Default constructor
+        }
+
+        /**
+         * Verifies that constructing a {@link UserListDataResponse} with an empty list
+         * yields an empty {@code usersList}.
+         */
         @Test
         void testConstructorWithEmptyList() {
                 UserListDataResponse response = new UserListDataResponse(Collections.emptyList());
@@ -138,6 +160,10 @@ class UserListDataResponseTest {
                 assertEquals(0, response.usersList().size());
         }
 
+        /**
+         * Verifies that mapping a list of {@link UserEntity} instances produces a
+         * {@link UserListDataResponse} containing the expected user entries.
+         */
         @Test
         void testFromUserEntities() {
                 // Mock UserEntities with required parameters
@@ -176,6 +202,11 @@ class UserListDataResponseTest {
                 assertEquals(SEC_USER_NAME, response.usersList().get(1).name()); // Assuming 'getFirstName()' exists
         }
 
+        /**
+         * Verifies that constructing a {@link UserDataResponse} from a
+         * {@link PersistentUserEntity} maps profile, identity, and email fields
+         * accurately.
+         */
         @Test
         void testUserEntityToUserDataResponseMapping() {
                 // Mock UserProfile with required parameters
@@ -215,6 +246,11 @@ class UserListDataResponseTest {
                 assertEquals(USER_EMAIL, userDataResponse.email()); // Verify email field
         }
 
+        /**
+         * Verifies that {@link UserListDataResponse#usersList()} returns a defensive
+         * copy
+         * so mutating the returned list does not alter the response's internal list.
+         */
         @Test
         void testUsersListMethodReturnsCopy() {
                 // Providing all required fields for UserDataResponse constructor

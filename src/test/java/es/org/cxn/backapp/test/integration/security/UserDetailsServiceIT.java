@@ -32,11 +32,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.LocalDate;
 
+import jakarta.transaction.Transactional;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -51,13 +54,11 @@ import es.org.cxn.backapp.service.dto.UserRegistrationDetailsDto;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
 import es.org.cxn.backapp.service.impl.DefaultEmailService;
 import es.org.cxn.backapp.service.impl.storage.DefaultImageStorageService;
-import jakarta.transaction.Transactional;
 
 /**
  * Integration tests for {@link MyUserDetailsService}.
  * <p>
- * These tests ensure that user details can be correctly loaded and handle
- * scenarios where the user does not exist.
+ * These tests ensure that user details can be correctly loaded and handle scenarios where the user does not exist.
  * </p>
  */
 @SpringBootTest
@@ -74,7 +75,7 @@ class UserDetailsServiceIT {
      * My custom userDetailsService.
      */
     @Autowired
-    private MyUserDetailsService myUserDetailsService;
+    private UserDetailsService myUserDetailsService;
 
     /**
      * The email service mocked implementation.
@@ -94,6 +95,18 @@ class UserDetailsServiceIT {
     @MockitoBean
     private JavaMailSender javaMailSender;
 
+    /**
+     * Default constructor for the integration test class.
+     */
+    UserDetailsServiceIT() {
+        // Default constructor
+    }
+
+    /**
+     * Registers dynamic Spring mail properties for the integration test context.
+     *
+     * @param registry the dynamic property registry used to override mail settings
+     */
     @DynamicPropertySource
     static void setProperties(final DynamicPropertyRegistry registry) {
         registry.add("spring.mail.host", () -> "localhost");
@@ -105,8 +118,8 @@ class UserDetailsServiceIT {
     /**
      * Tests loading user details by username.
      * <p>
-     * This test verifies that a user can be successfully loaded from the database
-     * and that the user details are correctly populated.
+     * This test verifies that a user can be successfully loaded from the database and that the user details are
+     * correctly populated.
      * </p>
      *
      * @throws UserServiceException if there is an error adding the user
@@ -159,8 +172,8 @@ class UserDetailsServiceIT {
     /**
      * Tests loading user details for a non-existent user.
      * <p>
-     * This test verifies that an exception is thrown when attempting to load
-     * details for a user that does not exist in the system.
+     * This test verifies that an exception is thrown when attempting to load details for a user that does not exist in
+     * the system.
      * </p>
      */
     @Test

@@ -68,11 +68,11 @@ import es.org.cxn.backapp.service.impl.storage.DefaultImageStorageService;
  * Unit tests for the {@link DefaultBookService}.
  *
  * This class is designed to verify the behavior and functionality of the
- * library service, which handles operations related to books and authors within
- * the library system. It uses mocked dependencies to isolate and test the
+ * book service, which handles operations related to books and authors within
+ * the book system. It uses mocked dependencies to isolate and test the
  * service logic.
  *
- * @see DefaultLibraryService
+ * @see DefaultBookService
  */
 class BookServiceTest {
 
@@ -161,12 +161,12 @@ class BookServiceTest {
     private DefaultImageStorageService imageStorageService;
 
     /**
-     * Service under test that handles library operations.
+     * Service under test that handles book operations.
      *
      * This service is the main class being tested and contains the business logic
-     * for managing books and authors in the library system.
+     * for managing books and authors in the book system.
      *
-     * @see DefaultLibraryService
+     * @see DefaultBookService
      */
     @InjectMocks
     private DefaultBookService bookService;
@@ -194,11 +194,20 @@ class BookServiceTest {
             BOOK_PUBLISH_DATE, BOOK_LANGUAGE, Arrays.asList(new AuthorRequest(AUTHOR_FIRST_NAME, AUTHOR_LAST_NAME)));
 
     /**
+     * Default constructor for the test class.
+     */
+    BookServiceTest() {
+        // Default constructor
+    }
+
+    /**
      * Tests the behavior of adding a book when the author already exists in the
      * database.
+     *
      * <p>
      * This test verifies that when a request to add a book is made with an author
      * who already exists in the database:
+     * </p>
      * <ul>
      * <li>The existing author is successfully added to the book's authors
      * list.</li>
@@ -206,9 +215,13 @@ class BookServiceTest {
      * called as expected.</li>
      * </ul>
      *
+     * <p>
      * The test mocks the authorRepository to return an existing author based on the
      * provided first and last name, and then mocks the bookRepository to save the
      * book with the author included.
+     * </p>
+     *
+     * @throws BookServiceException if adding the book fails unexpectedly
      */
     @Test
     void addBookAuthorAlreadyExistsAddsAuthorToBook() throws BookServiceException {
@@ -268,7 +281,11 @@ class BookServiceTest {
     /**
      * Ensures
      * {@link es.org.cxn.backapp.service.BookService#add(AddBookRequestDto, MultipartFile)}
-     * throws a {@link BookServiceException} when the image storage process fails.
+     * throws {@link BookServiceException} when saving the cover image fails with an
+     * {@link java.io.IOException}.
+     *
+     * @throws java.io.IOException if configuring or handling I/O failure in the
+     *                             test fails
      */
     @Test
     void addBookStorageFailureRaisesException() throws java.io.IOException {
@@ -288,6 +305,8 @@ class BookServiceTest {
     /**
      * Verifies that a valid book is added successfully using
      * {@link es.org.cxn.backapp.service.BookService#add(AddBookRequestDto, MultipartFile)}.
+     *
+     * @throws BookServiceException if adding the valid book fails unexpectedly
      */
     @Test
     void addBookValidBookAddsBookSuccessfully() throws BookServiceException {
@@ -323,6 +342,8 @@ class BookServiceTest {
     /**
      * Verifies that {@link es.org.cxn.backapp.service.BookService#find(String)}
      * returns a book when a book with the given ISBN exists in the repository.
+     *
+     * @throws BookServiceException if finding the book fails unexpectedly
      */
     @Test
     void findByIsbnExistingBookReturnsBook() throws BookServiceException {
@@ -340,6 +361,8 @@ class BookServiceTest {
     /**
      * Verifies that {@link es.org.cxn.backapp.service.BookService#remove(String)}
      * successfully removes a book when it exists in the repository.
+     *
+     * @throws BookServiceException if removing the book fails
      */
     @Test
     void removeBookByIsbnBookExistsRemovesBook() throws BookServiceException {

@@ -30,8 +30,9 @@ package es.org.cxn.backapp.service.impl;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Stream;
+
+import jakarta.transaction.Transactional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -45,17 +46,14 @@ import es.org.cxn.backapp.service.exceptions.activity.ActivityNotFoundException;
 import es.org.cxn.backapp.service.exceptions.activity.ActivityServiceException;
 import es.org.cxn.backapp.service.impl.storage.DefaultImageStorageService;
 import es.org.cxn.backapp.service.impl.storage.FileLocation;
-import jakarta.transaction.Transactional;
 
 /**
- * DefaultActivitiesService is the default implementation of the
- * {@link ActivitiesService} interface. It provides methods to add, retrieve,
- * and list activities, interacting with the {@link ActivityEntityRepository} to
- * perform data operations.
+ * DefaultActivitiesService is the default implementation of the {@link ActivitiesService} interface. It provides
+ * methods to add, retrieve, and list activities, interacting with the {@link ActivityEntityRepository} to perform data
+ * operations.
  *
  * <p>
- * This service is annotated with {@code @Service} to be automatically detected
- * and managed by Spring.
+ * This service is annotated with {@code @Service} to be automatically detected and managed by Spring.
  * </p>
  *
  * @see ActivitiesService
@@ -65,36 +63,29 @@ import jakarta.transaction.Transactional;
 public final class DefaultActivitiesService implements ActivitiesService {
 
     /**
-     * The repository for performing CRUD operations on activity entities. This
-     * repository interface provides methods for interacting with the
-     * {@link PersistentActivityEntity} data in the database.
+     * The repository for performing CRUD operations on activity entities. This repository interface provides methods
+     * for interacting with the {@link PersistentActivityEntity} data in the database.
      */
     private final ActivityEntityRepository activityRepository;
 
     /**
-     * The image storage service for handling activity image uploads. This service
-     * is responsible for saving images associated with activities to the specified
-     * storage location.
+     * The image storage service for handling activity image uploads. This service is responsible for saving images
+     * associated with activities to the specified storage location.
      */
     private final DefaultImageStorageService imageStorageService;
 
     /**
-     * Constructs a new DefaultActivitiesService with the specified repository and
-     * image storage service.
+     * Constructs a new DefaultActivitiesService with the specified repository and image storage service.
      *
      * @param repoActivity      the activity repository used for database operations
-     * @param imgStorageService the image storage service used to save activity
-     *                          images
-     * @throws NullPointerException if {@code repoActivity} or
-     *                              {@code imageStorageService} is null
+     * @param imgStorageService the image storage service used to save activity images
+     * @throws NullPointerException if {@code repoActivity} or {@code imageStorageService} is null
      */
     public DefaultActivitiesService(final ActivityEntityRepository repoActivity,
             final DefaultImageStorageService imgStorageService) {
         super();
-        this.activityRepository = Objects.requireNonNull(repoActivity,
-                "Received a null pointer as activity repository");
-        this.imageStorageService = Objects.requireNonNull(imgStorageService,
-                "Received a null pointer as image storage service");
+        this.activityRepository = repoActivity;
+        this.imageStorageService = imgStorageService;
     }
 
     /**
@@ -150,8 +141,7 @@ public final class DefaultActivitiesService implements ActivitiesService {
      *
      * @param title the activity title, unique identifier of the activity
      * @return the found {@link PersistentActivityEntity} instance
-     * @throws ActivityServiceException if no activity is found with the specified
-     *                                  identifier
+     * @throws ActivityServiceException if no activity is found with the specified identifier
      */
     @Override
     public ActivityDto getActivity(final String title) throws ActivityServiceException {
@@ -171,8 +161,7 @@ public final class DefaultActivitiesService implements ActivitiesService {
      * @param title the activity title, used to locate the associated image file.
      * @return the {@link MultipartFile} representing the image file.
      * @throws ActivityServiceException       Image loading error (I/O, etc.)
-     * @throws ActivityImageNotFoundException Activity exists but no image is
-     *                                        assigned
+     * @throws ActivityImageNotFoundException Activity exists but no image is assigned
      * @throws ActivityNotFoundException      Activity does not exist
      */
     @Override
@@ -202,11 +191,9 @@ public final class DefaultActivitiesService implements ActivitiesService {
     }
 
     /**
-     * Retrieves all activities from the database along with their associated
-     * images.
+     * Retrieves all activities from the database along with their associated images.
      *
-     * @return a {@link Stream} with entities data converted in {@link ActivityDto}
-     *         instances
+     * @return a {@link Stream} with entities data converted in {@link ActivityDto} instances
      */
     @Override
     public Stream<ActivityDto> getAllActivities() {
@@ -219,14 +206,11 @@ public final class DefaultActivitiesService implements ActivitiesService {
      * Removes an activity by its title.
      *
      * <p>
-     * If no activity exists with the specified title, an
-     * {@link ActivityNotFoundException} is thrown.
+     * If no activity exists with the specified title, an {@link ActivityNotFoundException} is thrown.
      * </p>
      *
-     * @param title the title of the activity to be removed; must not be null or
-     *              empty
-     * @throws ActivityNotFoundException if no activity is found with the specified
-     *                                   title
+     * @param title the title of the activity to be removed; must not be null or empty
+     * @throws ActivityNotFoundException if no activity is found with the specified title
      */
     @Override
     public void remove(final String title) throws ActivityNotFoundException {

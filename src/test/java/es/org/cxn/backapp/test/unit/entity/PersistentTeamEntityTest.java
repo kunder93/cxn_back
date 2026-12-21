@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.entity;
 
 /*-
@@ -40,11 +39,16 @@ import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
 
 /**
  * Unit test class for {@link PersistentTeamEntity}.
+ *
  * <p>
  * This class contains test cases to verify the correct behavior of
- * {@link PersistentTeamEntity}, including its equality, hashCode, and
- * getter/setter methods.
+ * {@link PersistentTeamEntity}, including constructor initialization, equality,
+ * hash code, and getter/setter methods for team attributes and assigned or
+ * preferred {@link PersistentUserEntity} collections.
  * </p>
+ *
+ * @see PersistentTeamEntity
+ * @see PersistentUserEntity
  */
 class PersistentTeamEntityTest {
 
@@ -53,11 +57,25 @@ class PersistentTeamEntityTest {
      */
     private PersistentTeamEntity teamEntity;
 
+    /**
+     * Default constructor for the test class.
+     */
+    PersistentTeamEntityTest() {
+        // Default constructor
+    }
+
+    /**
+     * Initializes {@link #teamEntity} with sample team data before each test.
+     */
     @BeforeEach
     void setUp() {
         teamEntity = new PersistentTeamEntity("ChessTeam", "Primera", "A club for chess lovers");
     }
 
+    /**
+     * Verifies {@code equals} behavior between equal and distinct
+     * {@link PersistentTeamEntity} instances.
+     */
     @Test
     void shouldCheckEquality() {
         PersistentTeamEntity sameTeam = new PersistentTeamEntity("ChessTeam", "Primera", "A club for chess lovers");
@@ -67,12 +85,20 @@ class PersistentTeamEntityTest {
         assertThat(teamEntity).isNotEqualTo(differentTeam);
     }
 
+    /**
+     * Verifies that equal {@link PersistentTeamEntity} instances produce the same
+     * hash code.
+     */
     @Test
     void shouldGenerateSameHashCodeForEqualObjects() {
         PersistentTeamEntity sameTeam = new PersistentTeamEntity("ChessTeam", "Primera", "A club for chess lovers");
         assertThat(teamEntity).hasSameHashCodeAs(sameTeam);
     }
 
+    /**
+     * Verifies that the parameterized constructor initializes name, category, and
+     * description while leaving assigned users empty.
+     */
     @Test
     void shouldInitializeWithConstructor() {
         assertThat(teamEntity.getName()).isEqualTo("ChessTeam");
@@ -81,24 +107,40 @@ class PersistentTeamEntityTest {
         assertThat(teamEntity.getUsersAssigned()).isEmpty();
     }
 
+    /**
+     * Verifies setting and getting the team category on
+     * {@link PersistentTeamEntity}.
+     */
     @Test
     void shouldSetAndGetCategory() {
         teamEntity.setCategory("Segunda");
         assertThat(teamEntity.getCategory()).isEqualTo("Segunda");
     }
 
+    /**
+     * Verifies setting and getting the team description on
+     * {@link PersistentTeamEntity}.
+     */
     @Test
     void shouldSetAndGetDescription() {
         teamEntity.setDescription("Updated description");
         assertThat(teamEntity.getDescription()).isEqualTo("Updated description");
     }
 
+    /**
+     * Verifies setting and getting the team name on
+     * {@link PersistentTeamEntity}.
+     */
     @Test
     void shouldSetAndGetName() {
         teamEntity.setName("NewTeam");
         assertThat(teamEntity.getName()).isEqualTo("NewTeam");
     }
 
+    /**
+     * Verifies setting and getting assigned {@link PersistentUserEntity} members on
+     * {@link PersistentTeamEntity}.
+     */
     @Test
     void shouldSetAndGetUsersAssigned() {
         List<PersistentUserEntity> users = new ArrayList<>();
@@ -107,6 +149,11 @@ class PersistentTeamEntityTest {
         assertThat(teamEntity.getUsersAssigned()).hasSize(1);
     }
 
+    /**
+     * Verifies setting and getting preferred {@link PersistentUserEntity} members
+     * on
+     * {@link PersistentTeamEntity}.
+     */
     @Test
     void shouldSetAndGetUsersPreferred() {
         List<PersistentUserEntity> users = new ArrayList<>();

@@ -30,7 +30,6 @@ package es.org.cxn.backapp.model.persistence;
 import java.io.Serial;
 import java.time.LocalDateTime;
 
-import es.org.cxn.backapp.model.ChessQuestionEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -38,6 +37,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
+
+import es.org.cxn.backapp.model.ChessQuestionEntity;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -116,9 +118,8 @@ public class PersistentChessQuestionEntity implements ChessQuestionEntity {
     /**
      * Default constructor for the PersistentChessQuestionEntity class.
      * <p>
-     * This constructor initializes a new instance of the
-     * PersistentChessQuestionEntity class. It is required for frameworks like JPA
-     * that rely on reflection to create objects.
+     * This constructor initializes a new instance of the PersistentChessQuestionEntity class. It is required for
+     * frameworks like JPA that rely on reflection to create objects.
      * </p>
      */
     public PersistentChessQuestionEntity() {

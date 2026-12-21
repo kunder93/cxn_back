@@ -39,8 +39,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
@@ -64,7 +64,9 @@ import es.org.cxn.backapp.test.utils.LocalDateAdapter;
 import es.org.cxn.backapp.test.utils.UsersControllerFactory;
 
 /**
- * @author Santiago Paz. Authentication controller integration tests.
+ * Integration tests for the role controller endpoints.
+ *
+ * @author Santiago Paz.
  */
 @SpringBootTest
 @ActiveProfiles("test")
@@ -111,6 +113,11 @@ class RoleControllerIntegrationIT {
                 super();
         }
 
+        /**
+         * Registers dynamic Spring mail properties for the integration test context.
+         *
+         * @param registry the dynamic property registry used to override mail settings
+         */
         @DynamicPropertySource
         static void setProperties(final DynamicPropertyRegistry registry) {
                 registry.add("spring.mail.host", () -> "localhost");
@@ -119,6 +126,10 @@ class RoleControllerIntegrationIT {
                 registry.add("spring.mail.password", () -> "testpassword");
         }
 
+        /**
+         * Initializes the shared {@link Gson} instance with a custom
+         * {@link LocalDate} adapter before running test cases.
+         */
         @BeforeAll
         static void setup() {
                 gson = new GsonBuilder().registerTypeAdapter(LocalDate.class, new LocalDateAdapter()).create();

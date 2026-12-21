@@ -32,12 +32,15 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import java.time.LocalDate;
 
+import jakarta.mail.Session;
+import jakarta.mail.internet.MimeMessage;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.context.ActiveProfiles;
@@ -60,27 +63,23 @@ import es.org.cxn.backapp.service.impl.DefaultEmailService;
 import es.org.cxn.backapp.service.impl.storage.DefaultImageStorageService;
 import es.org.cxn.backapp.test.utils.LocalDateAdapter;
 import es.org.cxn.backapp.test.utils.UsersControllerFactory;
-import jakarta.mail.Session;
-import jakarta.mail.internet.MimeMessage;
 
 /**
  * Integration tests for the Authentication Controller.
  *
  * <p>
- * This class tests the various endpoints related to user authentication,
- * including user registration (sign-up) and authentication (sign-in). The tests
- * cover scenarios such as successful user registration, handling duplicate user
+ * This class tests the various endpoints related to user authentication, including user registration (sign-up) and
+ * authentication (sign-in). The tests cover scenarios such as successful user registration, handling duplicate user
  * information, and generating valid JWT tokens upon successful authentication.
  * </p>
  *
  * <p>
- * The tests are conducted in a transactional context to ensure data consistency
- * and to isolate each test case.
+ * The tests are conducted in a transactional context to ensure data consistency and to isolate each test case.
  * </p>
  *
  * <p>
- * <strong>Note:</strong> This class requires a running Spring context and uses
- * {@link MockMvc} to perform HTTP requests and validate responses.
+ * <strong>Note:</strong> This class requires a running Spring context and uses {@link MockMvc} to perform HTTP requests
+ * and validate responses.
  * </p>
  *
  * <p>
@@ -100,6 +99,7 @@ class AuthControllerIntegrationIT {
          * URL endpoint for user sign-in.
          */
         private static final String SIGN_IN_URL = "/api/auth/signinn";
+
         /**
          * Gson instance for serializing/deserializing JSON objects during the tests.
          */
@@ -148,12 +148,12 @@ class AuthControllerIntegrationIT {
         }
 
         /**
-         * Sets up the test environment by initializing the Gson instance with a custom
-         * adapter for handling {@link LocalDate} objects.
+         * Sets up the test environment by initializing the Gson instance with a custom adapter for handling
+         * {@link LocalDate} objects.
          *
          * <p>
-         * This method is annotated with {@link BeforeAll}, which means it will be
-         * executed once before any test methods in this class are run.
+         * This method is annotated with {@link BeforeAll}, which means it will be executed once before any test methods
+         * in this class are run.
          * </p>
          */
         @BeforeAll
@@ -161,6 +161,11 @@ class AuthControllerIntegrationIT {
                 gson = new GsonBuilder().registerTypeAdapter(LocalDate.class, new LocalDateAdapter()).create();
         }
 
+        /**
+         * Configures dynamic mail properties for the integration test context.
+         *
+         * @param registry the {@link DynamicPropertyRegistry} used to register test mail properties
+         */
         @DynamicPropertySource
         static void setProperties(final DynamicPropertyRegistry registry) {
                 registry.add("spring.mail.host", () -> "localhost");
@@ -323,8 +328,7 @@ class AuthControllerIntegrationIT {
         }
 
         /**
-         * SingUp second user with same email as userA bad request cause email is in
-         * using.
+         * SingUp second user with same email as userA bad request cause email is in using.
          *
          * @throws Exception When fails.
          */

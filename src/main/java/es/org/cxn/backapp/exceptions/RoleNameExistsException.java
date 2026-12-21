@@ -1,6 +1,8 @@
 
 package es.org.cxn.backapp.exceptions;
 
+import java.io.Serial;
+
 /*-
  * #%L
  * back-app
@@ -29,22 +31,19 @@ package es.org.cxn.backapp.exceptions;
 
 import es.org.cxn.backapp.model.UserRoleName;
 
-import java.io.Serial;
-
 /**
- * Exception thrown by service when role with this name is found Cannot exist
- * more than one role with same name.
+ * Exception thrown by service when role with this name is found Cannot exist more than one role with same name.
  *
  * @author Santiago Paz.
  *
  */
 public final class RoleNameExistsException extends Exception {
 
-    /**
-     * Serial UID.
-     */
-    @Serial
-    private static final long serialVersionUID = 204929958575646602L;
+  /**
+   * Serial UID.
+   */
+  @Serial
+  private static final long serialVersionUID = 204929958575646602L;
 
   /**
    * The role name field.

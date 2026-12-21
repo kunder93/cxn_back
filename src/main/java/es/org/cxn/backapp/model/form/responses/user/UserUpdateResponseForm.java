@@ -31,13 +31,11 @@ import java.time.LocalDate;
 import es.org.cxn.backapp.model.UserEntity;
 
 /**
- * A record representing the response form used for updating a user's details in
- * the controller. This record encapsulates the essential fields that represent
- * a user in the update operation.
+ * A record representing the response form used for updating a user's details in the controller. This record
+ * encapsulates the essential fields that represent a user in the update operation.
  * <p>
- * The record is immutable and provides an automatic implementation of equals,
- * hashCode, and toString methods. The fields include the user's name, surnames,
- * birth date, gender, and dependent family member metadata.
+ * The record is immutable and provides an automatic implementation of equals, hashCode, and toString methods. The
+ * fields include the user's name, surnames, birth date, gender, and dependent family member metadata.
  * </p>
  *
  * @param name                     The user's first name.
@@ -55,8 +53,8 @@ public record UserUpdateResponseForm(String name, String firstSurname, String se
     /**
      * Constructs a {@code UserUpdateResponseForm} from a {@link UserEntity}.
      *
-     * @param user The {@code UserEntity} from which to create the response form.
-     *             The entity's properties are used to initialize the record fields.
+     * @param user The {@code UserEntity} from which to create the response form. The entity's properties are used to
+     *             initialize the record fields.
      */
     public UserUpdateResponseForm(final UserEntity user) {
         this(user.getProfile().getName(), user.getProfile().getFirstSurname(), user.getProfile().getSecondSurname(),

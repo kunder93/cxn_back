@@ -1,3 +1,4 @@
+
 package es.org.cxn.backapp.model.form.responses.team;
 
 /*-
@@ -31,9 +32,8 @@ import java.util.List;
 import es.org.cxn.backapp.service.dto.TeamInfoDto;
 
 /**
- * Represents a response object for team information, encapsulating team details
- * and members. This record provides an immutable representation of a team's
- * data.
+ * Represents a response object for team information, encapsulating team details and members. This record provides an
+ * immutable representation of a team's data.
  *
  * @param name        The name of the team.
  * @param description The description of the team.
@@ -42,13 +42,26 @@ import es.org.cxn.backapp.service.dto.TeamInfoDto;
  */
 public record TeamInfoResponse(String name, String description, String category,
         List<TeamParticipantResponse> members) {
+
     /**
-     * Constructs a {@code TeamInfoResponse} from a {@code TeamEntity}.
+     * Creates a response with an immutable copy of the supplied members.
      *
-     * @param team The team entity containing team details and members.
+     * @param name        the team name
+     * @param description the team description
+     * @param category    the team category
+     * @param members     the team members
+     */
+    public TeamInfoResponse {
+        members = List.copyOf(members);
+    }
+
+    /**
+     * Constructs a {@code TeamInfoResponse} from a {@code TeamInfoDto}.
+     *
+     * @param team the DTO containing team details and members
      */
     public TeamInfoResponse(final TeamInfoDto team) {
         this(team.name(), team.description(), team.category(),
-                List.copyOf(team.users().stream().map(TeamParticipantResponse::new).toList()));
+                team.users().stream().map(TeamParticipantResponse::new).toList());
     }
 }

@@ -31,30 +31,30 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDateTime;
 
+import jakarta.transaction.Transactional;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+
 import es.org.cxn.backapp.model.persistence.PersistentChessQuestionEntity;
 import es.org.cxn.backapp.repository.ChessQuestionEntityRepository;
-import jakarta.transaction.Transactional;
 
 /**
  * Integration test for the {@link ChessQuestionEntityRepository}.
  * <p>
- * This test verifies the basic persistence operations such as saving and
- * retrieving a {@link PersistentChessQuestionEntity} from the database. It uses
- * in-memory database configurations provided by the {@code @DataJpaTest}
- * annotation for fast execution.
+ * This test verifies the basic persistence operations such as saving and retrieving a
+ * {@link PersistentChessQuestionEntity} from the database. It uses in-memory database configurations provided by the
+ * {@code @DataJpaTest} annotation for fast execution.
  * </p>
  * <p>
- * The repository is tested with a {@link PersistentChessQuestionEntity} to
- * ensure that it can persist and retrieve entities correctly.
+ * The repository is tested with a {@link PersistentChessQuestionEntity} to ensure that it can persist and retrieve
+ * entities correctly.
  * </p>
  *
  * <p>
- * The {@link Transactional} annotation is used to ensure that each test runs in
- * a transaction, which is rolled back after the test completes, ensuring
- * isolation between tests.
+ * The {@link Transactional} annotation is used to ensure that each test runs in a transaction, which is rolled back
+ * after the test completes, ensuring isolation between tests.
  * </p>
  *
  * @author Santi
@@ -63,27 +63,30 @@ import jakarta.transaction.Transactional;
 class ChessQuestionEntityRepositoryIT {
 
     /**
-     * The repository for managing {@link PersistentChessQuestionEntity} persistence
-     * operations.
+     * The repository for managing {@link PersistentChessQuestionEntity} persistence operations.
      * <p>
-     * This repository is autowired into the test class to allow for testing of the
-     * data access layer.
+     * This repository is autowired into the test class to allow for testing of the data access layer.
      * </p>
      */
     @Autowired
     private ChessQuestionEntityRepository repository;
 
     /**
-     * Tests saving a {@link PersistentChessQuestionEntity} to the database and then
-     * retrieving it by its identifier.
+     * Default constructor for the integration test class.
+     */
+    ChessQuestionEntityRepositoryIT() {
+        // Default constructor
+    }
+
+    /**
+     * Tests saving a {@link PersistentChessQuestionEntity} to the database and then retrieving it by its identifier.
      * <p>
-     * The test ensures that the entity is correctly persisted and that all fields
-     * can be accurately retrieved.
+     * The test ensures that the entity is correctly persisted and that all fields can be accurately retrieved.
      * </p>
      *
      * <p>
-     * Assertions are made using AssertJ to validate that the entity was saved and
-     * retrieved correctly, and that all fields match the expected values.
+     * Assertions are made using AssertJ to validate that the entity was saved and retrieved correctly, and that all
+     * fields match the expected values.
      * </p>
      */
     @Transactional

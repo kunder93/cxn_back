@@ -1,7 +1,7 @@
 
 package es.org.cxn.backapp.security;
 
-import java.util.Objects;
+import java.util.Locale;
 
 /*-
  * #%L
@@ -33,6 +33,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import es.org.cxn.backapp.repository.UserEntityRepository;
 
@@ -43,7 +44,7 @@ import es.org.cxn.backapp.repository.UserEntityRepository;
  *
  */
 @Service
-public final class MyUserDetailsService implements UserDetailsService {
+public class MyUserDetailsService implements UserDetailsService {
 
     /**
      * User repository field.
@@ -57,15 +58,16 @@ public final class MyUserDetailsService implements UserDetailsService {
      */
     public MyUserDetailsService(final UserEntityRepository repository) {
         super();
-        userRepository = Objects.requireNonNull(repository, "Received a null pointer as repository");
+        userRepository = repository;
     }
 
     /**
      * Load User by user email as user identifier.
      */
     @Override
+    @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(final String email) {
-        String normalizedEmail = email.toLowerCase().trim(); // Normalize email
+        final String normalizedEmail = email.trim().toLowerCase(Locale.ROOT); // Normalize email
 
         final var usrEntityOpt = userRepository.findByEmail(normalizedEmail);
         if (usrEntityOpt.isEmpty()) {

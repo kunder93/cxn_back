@@ -1,6 +1,9 @@
 
 package es.org.cxn.backapp.model;
 
+import java.math.BigInteger;
+import java.time.LocalDate;
+
 /*-
  * #%L
  * back-app
@@ -28,9 +31,6 @@ package es.org.cxn.backapp.model;
  */
 
 import es.org.cxn.backapp.model.persistence.PersistentTournamentParticipantEntity;
-
-import java.math.BigInteger;
-import java.time.LocalDate;
 
 /**
  * Interface defining the contract for a tournament participant entity.

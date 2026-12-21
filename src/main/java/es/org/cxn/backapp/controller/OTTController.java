@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.controller;
 
 /*-
@@ -48,13 +47,11 @@ import es.org.cxn.backapp.service.exceptions.RecoverPasswordServiceException;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
 
 /**
- * Controlador para la gestión de tokens de un solo uso (One-Time Token, OTT) y
- * recuperación de contraseña.
+ * Controlador para la gestión de tokens de un solo uso (One-Time Token, OTT) y recuperación de contraseña.
  *
  * <p>
- * Este controlador permite generar un token de un solo uso y enviarlo por
- * correo electrónico para la recuperación de contraseña. También maneja la
- * solicitud de restablecimiento de contraseña utilizando el token recibido.
+ * Este controlador permite generar un token de un solo uso y enviarlo por correo electrónico para la recuperación de
+ * contraseña. También maneja la solicitud de restablecimiento de contraseña utilizando el token recibido.
  * </p>
  *
  * @author Santiago Paz Perez
@@ -62,8 +59,20 @@ import es.org.cxn.backapp.service.exceptions.UserServiceException;
 @RestController
 @RequestMapping("/api/ott/my-generate-url")
 public class OTTController {
+
+    /**
+     * Servicio encargado de generar, validar y consumir tokens de un solo uso.
+     */
     private final OneTimeTokenService oneTimeTokenService;
+
+    /**
+     * Servicio de gestión de usuarios utilizado para actualizar la contraseña.
+     */
     private final UserService userService;
+
+    /**
+     * Servicio de recuperación de contraseña encargado de emitir y enviar el token OTT.
+     */
     private final RecoverPasswordService recoverPasswordService;
 
     /**
@@ -86,46 +95,48 @@ public class OTTController {
     }
 
     /**
-     * Generates a one-time token (OTT) and sends it to the user's email for
-     * password recovery. Both email and DNI are required to ensure that the request
-     * is secure.
+     * Generates a one-time token (OTT) and sends it to the user's email for password recovery. Both email and DNI are
+     * required to ensure that the request is secure.
      *
      * @param request OTTRequest containing the user's email and DNI.
      * @return Response indicating the success or failure of the operation.
      * @throws ResponseStatusException if an error occurs when sending the email.
      */
     @PostMapping()
-    public ResponseEntity<String> requestOTT(@RequestBody OTTRequest request) {
+    public ResponseEntity<String> requestOTT(final @RequestBody OTTRequest request) {
         try {
             recoverPasswordService.sendToken(request.email(), request.dni());
         } catch (RecoverPasswordServiceException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
         }
-        return ResponseEntity.ok("One-Time Token sent to " + request.email());
+        return ResponseEntity.ok("If the account exists, a recovery token has been sent.");
     }
 
     /**
-     * Permite restablecer la contraseña del usuario utilizando un token de un solo
-     * uso.
+     * Permite restablecer la contraseña del usuario utilizando un token de un solo uso.
      *
      * @param request Objeto que contiene el token y la nueva contraseña.
      * @return Respuesta indicando el éxito o fallo de la operación.
      */
     @PostMapping("/password/reset")
-    public ResponseEntity<String> resetPassword(@RequestBody ResetPasswordRequest request) {
-        try {
-            OneTimeToken verifiedToken = oneTimeTokenService
-                    .consume(new OneTimeTokenAuthenticationToken(request.token()));
-            // Verify token not null.
-            if (verifiedToken == null) {
-                return ResponseEntity.badRequest().body("Token inválido o expirado.");
-            }
+    public ResponseEntity<String> resetPassword(final @RequestBody ResetPasswordRequest request) {
+        ResponseEntity<String> response;
 
-            userService.recoverPassword(verifiedToken.getUsername(), request.newPassword());
-            return ResponseEntity.ok("Tu contraseña ha sido actualizada correctamente.");
+        try {
+            final OneTimeToken verifiedToken = oneTimeTokenService
+                    .consume(new OneTimeTokenAuthenticationToken(request.token()));
+
+            if (verifiedToken == null) {
+                response = ResponseEntity.badRequest().body("Token inválido o expirado.");
+            } else {
+                userService.recoverPassword(verifiedToken.getUsername(), request.newPassword());
+                response = ResponseEntity.ok("Tu contraseña ha sido actualizada correctamente.");
+            }
         } catch (UserServiceException | IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body("Token inválido o expirado.");
+            response = ResponseEntity.badRequest().body("Token inválido o expirado.");
         }
+
+        return response;
     }
 
 }

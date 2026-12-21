@@ -1,5 +1,5 @@
 /**
- * This module has service dto
+ * This module has service dto.
  * <p>
  * This module manage service dto.
  * </p>

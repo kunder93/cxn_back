@@ -32,6 +32,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.env.Environment;
@@ -39,6 +43,8 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.util.LinkedMultiValueMap;
@@ -61,16 +67,13 @@ import es.org.cxn.backapp.service.dto.LichessProfileDto;
 import es.org.cxn.backapp.service.dto.LichessSaveProfileDto;
 import es.org.cxn.backapp.service.dto.LichessSaveProfileDto.SaveGameStatistics;
 import es.org.cxn.backapp.service.exceptions.LichessServiceException;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Controller class for handling Lichess OAuth2 authorization. It provides
- * endpoints to handle Lichess authentication and the exchange of authorization
- * codes for access tokens.
+ * Controller class for handling Lichess OAuth2 authorization. It provides endpoints to handle Lichess authentication
+ * and the exchange of authorization codes for access tokens.
  */
 @RestController
 @RequestMapping("/api")
@@ -82,14 +85,13 @@ public class LichessController {
     private static final Logger LOGGER = LoggerFactory.getLogger(LichessController.class);
 
     /**
-     * Minimum size for the code verifier as defined by RFC 7636. The code verifier
-     * must be at least 43 characters long.
+     * Minimum size for the code verifier as defined by RFC 7636. The code verifier must be at least 43 characters long.
      */
     private static final int CODE_VERIFIER_MIN_SIZE = 43;
 
     /**
-     * Maximum size for the code verifier as defined by RFC 7636. The code verifier
-     * must not exceed 128 characters in length.
+     * Maximum size for the code verifier as defined by RFC 7636. The code verifier must not exceed 128 characters in
+     * length.
      */
     private static final int CODE_VERIFIER_MAX_SIZE = 128;
 
@@ -107,15 +109,13 @@ public class LichessController {
      * Holds the environment configuration of the application.
      *
      * <p>
-     * This field allows access to the current environment properties and profiles,
-     * enabling the application to differentiate between environments such as
-     * development, staging, and production.
+     * This field allows access to the current environment properties and profiles, enabling the application to
+     * differentiate between environments such as development, staging, and production.
      * </p>
      *
      * <p>
-     * It is useful for checking active profiles, loading environment-specific
-     * properties, and configuring beans or services based on the environment
-     * settings.
+     * It is useful for checking active profiles, loading environment-specific properties, and configuring beans or
+     * services based on the environment settings.
      * </p>
      */
     private final Environment environment;
@@ -145,17 +145,31 @@ public class LichessController {
     }
 
     /**
-     * Converts a Lichess profile Data Transfer Object (DTO) from the service layer
-     * to a controller response format. This method encapsulates the transformation
-     * of the service DTO into a LichessProfileResponse record, including the user's
-     * name, Lichess username, last update time, and game statistics for various
-     * game types.
+     * Retrieves the email of the currently authenticated user.
      *
-     * @param serviceDto The LichessProfileDto object containing the user's profile
-     *                   information and game statistics from the service layer.
-     * @return A LichessProfileResponse object representing the user's profile,
-     *         including their Lichess username and game statistics for Blitz,
-     *         Bullet, Rapid, Classical, and Puzzle game types.
+     * @return the email associated with the authenticated user.
+     * @throws ResponseStatusException if no valid authenticated user is available.
+     */
+    private String getAuthenticatedUserEmail() {
+        final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()
+                || authentication instanceof AnonymousAuthenticationToken) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User is not authenticated");
+        }
+
+        return authentication.getName();
+    }
+
+    /**
+     * Converts a Lichess profile Data Transfer Object (DTO) from the service layer to a controller response format.
+     * This method encapsulates the transformation of the service DTO into a LichessProfileResponse record, including
+     * the user's name, Lichess username, last update time, and game statistics for various game types.
+     *
+     * @param serviceDto The LichessProfileDto object containing the user's profile information and game statistics from
+     *                   the service layer.
+     * @return A LichessProfileResponse object representing the user's profile, including their Lichess username and
+     *         game statistics for Blitz, Bullet, Rapid, Classical, and Puzzle game types.
      */
     private LichessProfileResponse fromLichessProfileServiceDtoToControllerResponse(
             final LichessProfileDto serviceDto) {
@@ -182,18 +196,16 @@ public class LichessController {
     }
 
     /**
-     * Converts a list of {@link LichessProfileDto} objects to a
-     * {@link LichessProfileListResponse}.
+     * Converts a list of {@link LichessProfileDto} objects to a {@link LichessProfileListResponse}.
      *
-     * This method maps each {@link LichessProfileDto} to a
-     * {@link LichessProfileResponse}, encapsulating user details and their
-     * corresponding game statistics. It transforms the necessary fields from the
-     * DTOs to the response format used by the controller.
+     * This method maps each {@link LichessProfileDto} to a {@link LichessProfileResponse}, encapsulating user details
+     * and their corresponding game statistics. It transforms the necessary fields from the DTOs to the response format
+     * used by the controller.
      *
-     * @param profilesListDto A list of {@link LichessProfileDto} objects
-     *                        representing the Lichess profiles to be converted.
-     * @return A {@link LichessProfileListResponse} containing a list of
-     *         {@link LichessProfileResponse} objects derived from the input DTOs.
+     * @param profilesListDto A list of {@link LichessProfileDto} objects representing the Lichess profiles to be
+     *                        converted.
+     * @return A {@link LichessProfileListResponse} containing a list of {@link LichessProfileResponse} objects derived
+     *         from the input DTOs.
      */
     private LichessProfileListResponse fromServiceDtoToControllerResponseList(
             final List<LichessProfileDto> profilesListDto) {
@@ -210,16 +222,13 @@ public class LichessController {
     }
 
     /**
-     * Retrieves user's Lichess profile using their dni identifier. This endpoint
-     * fetches the user's profile information, including their username and game
-     * statistics. If the user is not found or an error occurs during the retrieval
-     * process, a Bad Request response is returned.
+     * Retrieves user's Lichess profile using their dni identifier. This endpoint fetches the user's profile
+     * information, including their username and game statistics. If the user is not found or an error occurs during the
+     * retrieval process, a Bad Request response is returned.
      *
      * @param userDni The user identifier.
-     * @return A ResponseEntity containing the LichessProfileResponse object with
-     *         the user's profile information and an HTTP status of 200 OK if
-     *         successful, or a 400 Bad Request if the user is not found or an error
-     *         occurs.
+     * @return A ResponseEntity containing the LichessProfileResponse object with the user's profile information and an
+     *         HTTP status of 200 OK if successful, or a 400 Bad Request if the user is not found or an error occurs.
      */
     @GetMapping("/getLichessProfile/{userDni}")
     public ResponseEntity<LichessProfileResponse> getLichessProfile(final @PathVariable String userDni) {
@@ -233,6 +242,16 @@ public class LichessController {
         }
     }
 
+    /**
+     * Consulta la cuenta del usuario autenticado en la API de Lichess y transforma la respuesta JSON en un
+     * {@link LichessSaveProfileDto} con sus estadísticas por modalidad.
+     *
+     * @param accessToken token OAuth de acceso usado en la cabecera {@code Authorization: Bearer}
+     * @param userDni     identificador DNI del usuario en el sistema asociado al perfil de Lichess
+     * @return un {@link LichessSaveProfileDto} con los datos de cuenta y estadísticas obtenidas
+     * @throws LichessServiceException si la respuesta no es {@code 200 OK}, el cuerpo es nulo o ocurre un error en la
+     *                                 petición HTTP o en el parseo JSON
+     */
     private LichessSaveProfileDto getLichessProfileAsDto(final String accessToken, final String userDni)
             throws LichessServiceException {
         final String lichessApiUrl = "https://lichess.org/api/account";
@@ -275,6 +294,7 @@ public class LichessController {
      *
      * @return Dto with all lichess stored profiles.
      */
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/getAllLichessProfiles")
     public ResponseEntity<LichessProfileListResponse> getLichessProfiles() {
         final var profilesListDto = lichessService.getLichessProfiles();
@@ -285,20 +305,17 @@ public class LichessController {
     }
 
     /**
-     * Retrieves the authenticated user's Lichess profile. This endpoint fetches the
-     * user's profile information, including their username and game statistics. If
-     * the user is not found or an error occurs during the retrieval process, a Bad
-     * Request response is returned.
+     * Retrieves the authenticated user's Lichess profile. This endpoint fetches the user's profile information,
+     * including their username and game statistics. If the user is not found or an error occurs during the retrieval
+     * process, a Bad Request response is returned.
      *
-     * @return A ResponseEntity containing the LichessProfileResponse object with
-     *         the user's profile information and an HTTP status of 200 OK if
-     *         successful, or a 400 Bad Request if the user is not found or an error
-     *         occurs.
+     * @return A ResponseEntity containing the LichessProfileResponse object with the user's profile information and an
+     *         HTTP status of 200 OK if successful, or a 400 Bad Request if the user is not found or an error occurs.
      */
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/getMyLichessProfile")
     public ResponseEntity<LichessProfileResponse> getMyLichessProfile() {
-        final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        final String username = authentication.getName();
+        final String username = getAuthenticatedUserEmail();
         try {
             // Directly assign the result of getLichessProfile to lichessProfile
             final LichessProfileDto lichessProfile = lichessService.getLichessProfile(username);
@@ -310,39 +327,33 @@ public class LichessController {
     }
 
     /**
-     * Handles the callback from Lichess with the authorization code. This method
-     * retrieves the authorization code, exchanges it for an access token, and logs
-     * relevant information. It retrieves the user's Lichess profile and saves it to
-     * the database. If successful, it returns an HTML response indicating success;
-     * otherwise, it returns an HTML response indicating an error.
+     * Handles the callback from Lichess with the authorization code. This method retrieves the authorization code,
+     * exchanges it for an access token, and logs relevant information. It retrieves the user's Lichess profile and
+     * saves it to the database. If successful, it returns an HTML response indicating success; otherwise, it returns an
+     * HTML response indicating an error.
      *
      * <p>
-     * In case of success, the user is notified that their Lichess profile has been
-     * linked successfully, and they are instructed to log out and back into the
-     * application to see the changes reflected.
+     * In case of success, the user is notified that their Lichess profile has been linked successfully, and they are
+     * instructed to log out and back into the application to see the changes reflected.
      * </p>
      * <p>
-     * If the operation fails, the user is informed of the error and provided with
-     * contact information for support.
+     * If the operation fails, the user is informed of the error and provided with contact information for support.
      * </p>
      *
-     * @param userEmail         the email of the authenticated user, must be a valid
-     *                          email
-     * @param authorizationCode the authorization code received from Lichess, must
-     *                          not be blank and has a maximum length of 43
-     *                          characters
-     * @param state             the state parameter to prevent CSRF attacks, with a
-     *                          maximum length of 128 characters
-     * @return A ResponseEntity containing an HTML response: - On success: an HTML
-     *         page notifying the user that the linking was successful. - On error:
-     *         an HTML page notifying the user of the error and providing contact
+     * @param userEmail         the email of the authenticated user, must be a valid email
+     * @param authorizationCode the authorization code received from Lichess, must not be blank and has a maximum length
+     *                          of 43 characters
+     * @param state             the state parameter to prevent CSRF attacks, with a maximum length of 128 characters
+     * @return A ResponseEntity containing an HTML response: - On success: an HTML page notifying the user that the
+     *         linking was successful. - On error: an HTML page notifying the user of the error and providing contact
      *         information.
-     * @throws LichessServiceException if an error occurs during the token exchange
-     *                                 process or while saving the profile.
+     * @throws LichessServiceException if an error occurs during the token exchange process or while saving the profile.
      */
     @GetMapping("/{userEmail}/lichessAuth")
     public ResponseEntity<String> handleLichessCallback(@PathVariable @Email @NotBlank final String userEmail,
-            @RequestParam("code") @NotBlank @Size(max = MAX_LENGTH_AUTH_CODE, message = "MAX SIZE OF AUTH_CODE NOT VALID") final String authorizationCode,
+            @RequestParam("code") @NotBlank
+            @Size(max = MAX_LENGTH_AUTH_CODE,
+                    message = "MAX SIZE OF AUTH_CODE NOT VALID") final String authorizationCode,
             @RequestParam @Size(max = MAX_LENGTH_STATE, message = "MAX SIZE OF STATE NOT VALID") final String state)
             throws LichessServiceException {
 
@@ -375,7 +386,9 @@ public class LichessController {
     }
 
     /**
-     * @return Boolean value if environment matches with production profile.
+     * Checks whether the application is running with the production profile active.
+     *
+     * @return {@code true} if the active environment matches the {@code prod} profile, {@code false} otherwise
      */
     private boolean isProdProfile() {
         return environment.matchesProfiles("prod");
@@ -467,9 +480,8 @@ public class LichessController {
     }
 
     /**
-     * Sends a request to Lichess to exchange the authorization code for an access
-     * token. This method handles the construction of the request, parsing the
-     * response, and saving the token information.
+     * Sends a request to Lichess to exchange the authorization code for an access token. This method handles the
+     * construction of the request, parsing the response, and saving the token information.
      *
      * @param code         the authorization code received from Lichess
      * @param codeVerifier the code verifier used in the PKCE flow
@@ -477,8 +489,7 @@ public class LichessController {
      * @param clientId     the client ID of the application
      * @param userEmail    the email of the authenticated user
      * @return the access token if the exchange was successful, null otherwise
-     * @throws LichessServiceException if an error occurs during the token request
-     *                                 or parsing the response
+     * @throws LichessServiceException if an error occurs during the token request or parsing the response
      */
     private String requestAccessToken(final String code, final String codeVerifier, final String redirectUri,
             final String clientId, final String userEmail) throws LichessServiceException {
@@ -525,20 +536,20 @@ public class LichessController {
     }
 
     /**
-     * Stores the code verifier received during the OAuth2 authorization process.
-     * This method verifies the authenticated user and saves the code verifier for
-     * later use.
+     * Stores the code verifier received during the OAuth2 authorization process. This method verifies the authenticated
+     * user and saves the code verifier for later use.
      *
      * @param userEmail    The email of authenticated user
      * @param codeVerifier The code verifier to be stored
      * @return an HTTP response indicating whether the operation was successful
      */
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/{userEmail}/lichessAuth")
     public ResponseEntity<HttpStatus> storeCodeVerifier(@PathVariable @Email @NotBlank final String userEmail,
-            @RequestBody @NotBlank @Size(min = CODE_VERIFIER_MIN_SIZE, max = CODE_VERIFIER_MAX_SIZE) final String codeVerifier) {
+            @RequestBody @NotBlank
+            @Size(min = CODE_VERIFIER_MIN_SIZE, max = CODE_VERIFIER_MAX_SIZE) final String codeVerifier) {
 
-        final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        final String userName = authentication.getName();
+        final String userName = getAuthenticatedUserEmail();
         try {
             lichessService.saveOAuthRequest(userName, codeVerifier.trim());
             return new ResponseEntity<>(HttpStatus.OK);
@@ -548,26 +559,24 @@ public class LichessController {
     }
 
     /**
-     * Updates the Lichess profile of the authenticated user by retrieving profile
-     * data from Lichess API and saving it in the application.
+     * Updates the Lichess profile of the authenticated user by retrieving profile data from Lichess API and saving it
+     * in the application.
      *
      * <p>
-     * This endpoint requires the user to be authenticated. It retrieves the user's
-     * email from the security context, fetches an access token, and then uses that
-     * token to get the user's profile data from Lichess. The profile data is then
-     * saved, and the updated profile information is returned in the response.
+     * This endpoint requires the user to be authenticated. It retrieves the user's email from the security context,
+     * fetches an access token, and then uses that token to get the user's profile data from Lichess. The profile data
+     * is then saved, and the updated profile information is returned in the response.
      * </p>
      *
-     * @return {@link ResponseEntity} containing the updated Lichess profile data in
-     *         the form of a {@link LichessProfileResponse}
-     * @throws ResponseStatusException if the token is expired or any other error
-     *                                 occurs while retrieving or saving the profile
-     *                                 data
+     * @return {@link ResponseEntity} containing the updated Lichess profile data in the form of a
+     *         {@link LichessProfileResponse}
+     * @throws ResponseStatusException if the token is expired or any other error occurs while retrieving or saving the
+     *                                 profile data
      */
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/updateLichessProfile")
     public ResponseEntity<LichessProfileResponse> updateLichessProfile() {
-        final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        final String userEmail = authentication.getName();
+        final String userEmail = getAuthenticatedUserEmail();
 
         final String accessToken;
         try {

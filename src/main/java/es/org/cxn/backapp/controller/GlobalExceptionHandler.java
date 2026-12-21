@@ -124,16 +124,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
       }
 
       /**
-       * Handle Throwable for authentication-related issues.
+       * Handles illegal argument exceptions.
        *
-       * @param throwable the throwable (more general than exception).
+       * @param exception the exception.
        * @param request   the request.
-       * @return Response entity with unauthorized status.
+       * @return Response entity with bad request status.
        */
-      @ExceptionHandler(Throwable.class)
-      public ResponseEntity<Response<String>> handleThrowable(final Throwable throwable, final WebRequest request) {
-            final Response<String> response = new DefaultResponse<>(throwable.getMessage(), ResponseStatus.FAILURE);
-            return new ResponseEntity<>(response, HttpStatus.UNAUTHORIZED);
+      @ExceptionHandler(IllegalArgumentException.class)
+      public ResponseEntity<Object> handleIllegalArgumentException(
+                  final IllegalArgumentException exception, final WebRequest request) {
+            return handleExceptionInternal(
+                        exception, null, new HttpHeaders(), HttpStatus.BAD_REQUEST, request);
       }
 
 }

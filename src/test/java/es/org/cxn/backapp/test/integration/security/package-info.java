@@ -9,15 +9,6 @@
  * integration scenarios.
  * </p>
  *
- * <p>
- * Test classes in this package may include:
- * <ul>
- * <li>Tests for JWT authentication and filtering mechanisms</li>
- * <li>Security context handling and user session management tests</li>
- * <li>Cross-Origin Resource Sharing (CORS) configuration verification</li>
- * </ul>
- * </p>
- *
  */
 package es.org.cxn.backapp.test.integration.security;
 

@@ -28,7 +28,8 @@ package es.org.cxn.backapp.controller.entity;
  */
 
 import java.util.Collection;
-import java.util.Objects;
+
+import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -49,7 +50,6 @@ import es.org.cxn.backapp.model.form.responses.ChessQuestionsListResponse;
 import es.org.cxn.backapp.model.persistence.PersistentChessQuestionEntity;
 import es.org.cxn.backapp.service.ChessQuestionsService;
 import es.org.cxn.backapp.service.exceptions.ChessQuestionServiceException;
-import jakarta.validation.Valid;
 
 /**
  * Rest controller for chess questions.
@@ -73,7 +73,7 @@ public class ChessQuestionsController {
     public ChessQuestionsController(final ChessQuestionsService service) {
         super();
 
-        chessQuestionsService = Objects.requireNonNull(service, "Received a null pointer as service");
+        chessQuestionsService = service;
     }
 
     /**
@@ -100,24 +100,19 @@ public class ChessQuestionsController {
     /**
      * Create a new chess question.
      *
-     * @param createChessQuestionRequestForm form with data to create a chess
-     *                                       question.
+     * @param createChessQuestionRequestForm form with data to create a chess question.
      *                                       {@link CreateChessQuestionRequest}.
      * @return form with the created chess question data.
      */
     @PostMapping()
     public ResponseEntity<ChessQuestionResponse> createChessQuestion(@RequestBody
     @Valid final CreateChessQuestionRequest createChessQuestionRequestForm) {
-        try {
-            final var result = chessQuestionsService.add(createChessQuestionRequestForm.email(),
-                    createChessQuestionRequestForm.category(), createChessQuestionRequestForm.topic(),
-                    createChessQuestionRequestForm.message());
-            final var response = new ChessQuestionResponse(result.getIdentifier(), result.getEmail(),
-                    result.getCategory(), result.getTopic(), result.getMessage(), result.getDate(), result.isSeen());
-            return new ResponseEntity<>(response, HttpStatus.CREATED);
-        } catch (Exception e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
-        }
+        final var result = chessQuestionsService.add(createChessQuestionRequestForm.email(),
+                createChessQuestionRequestForm.category(), createChessQuestionRequestForm.topic(),
+                createChessQuestionRequestForm.message());
+        final var response = new ChessQuestionResponse(result.getIdentifier(), result.getEmail(),
+                result.getCategory(), result.getTopic(), result.getMessage(), result.getDate(), result.isSeen());
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     /**

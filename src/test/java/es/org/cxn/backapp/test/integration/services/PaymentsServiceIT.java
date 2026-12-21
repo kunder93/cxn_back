@@ -33,6 +33,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import jakarta.transaction.Transactional;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -56,14 +58,12 @@ import es.org.cxn.backapp.service.exceptions.PaymentsServiceException;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
 import es.org.cxn.backapp.service.impl.DefaultEmailService;
 import es.org.cxn.backapp.service.impl.storage.DefaultImageStorageService;
-import jakarta.transaction.Transactional;
 
 /**
  * Unit tests for {@link PaymentsService}.
  * <p>
- * This class contains tests to verify the functionality of the
- * {@link PaymentsService} service. It ensures that various methods of the
- * service behave as expected and handle different scenarios correctly. The
+ * This class contains tests to verify the functionality of the {@link PaymentsService} service. It ensures that various
+ * methods of the service behave as expected and handle different scenarios correctly. The
  * </p>
  *
  * @author Santiago Paz
@@ -73,29 +73,25 @@ import jakarta.transaction.Transactional;
 final class PaymentsServiceIT {
 
         /**
-         * The service for managing payments. Used to test the functionality of
-         * {@link PaymentsService}.
+         * The service for managing payments. Used to test the functionality of {@link PaymentsService}.
          */
         @Autowired
         private PaymentsService paymentsService;
 
         /**
-         * The service for managing users. Used to perform operations related to user
-         * management and registration.
+         * The service for managing users. Used to perform operations related to user management and registration.
          */
         @Autowired
         private UserService userService;
 
         /**
-         * Mocked mail sender to avoid sending actual emails during tests. Simulates
-         * email sending functionality.
+         * Mocked mail sender to avoid sending actual emails during tests. Simulates email sending functionality.
          */
         @MockitoBean
         private JavaMailSender mailSender;
 
         /**
-         * Mocked email service to test email-related functionality without triggering
-         * real email-sending operations.
+         * Mocked email service to test email-related functionality without triggering real email-sending operations.
          */
         @MockitoBean
         private DefaultEmailService emailService;
@@ -111,6 +107,18 @@ final class PaymentsServiceIT {
          */
         private final String userDni = "32721880X";
 
+        /**
+         * Default constructor for the test class.
+         */
+        PaymentsServiceIT() {
+                // Default constructor
+        }
+
+        /**
+         * Configures dynamic Spring mail properties for integration testing.
+         *
+         * @param registry the dynamic property registry used to override mail settings
+         */
         @DynamicPropertySource
         static void setProperties(final DynamicPropertyRegistry registry) {
                 registry.add("spring.mail.host", () -> "localhost");
@@ -119,6 +127,11 @@ final class PaymentsServiceIT {
                 registry.add("spring.mail.password", () -> "testpassword");
         }
 
+        /**
+         * Registers a default test user with address details before each test.
+         *
+         * @throws UserServiceException if registering the test user fails
+         */
         @BeforeEach
         void setUp() throws UserServiceException {
                 // Define variables for address details
@@ -155,12 +168,10 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the behavior of the cancelPayment method when attempting to cancel a
-         * payment that has already been cancelled. Verifies that a
-         * PaymentsServiceException is thrown with the expected error message.
+         * Tests the behavior of the cancelPayment method when attempting to cancel a payment that has already been
+         * cancelled. Verifies that a PaymentsServiceException is thrown with the expected error message.
          *
-         * @throws PaymentsServiceException if there is an error during the initial
-         *                                  cancellation of the payment.
+         * @throws PaymentsServiceException if there is an error during the initial cancellation of the payment.
          */
         @Test
         @Transactional
@@ -179,7 +190,8 @@ final class PaymentsServiceIT {
                 // the exception is thrown
                 final PaymentsServiceException exception = Assertions.assertThrows(PaymentsServiceException.class,
                                 () -> paymentsService.cancelPayment(createdPayment.getId()),
-                                "Cancelling a payment that is already cancelled should throw a PaymentsServiceException.");
+                                "Cancelling a payment that is already cancelled should throw "
+                                                + "a PaymentsServiceException.");
 
                 // Assert: Verify the exception message
                 final String expectedMessage = "Payment with id: " + createdPayment.getId() + " is already "
@@ -189,9 +201,8 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the behavior of the cancelPayment method when attempting to cancel a
-         * non-existing payment. Verifies that a PaymentsServiceException is thrown with
-         * the expected error message.
+         * Tests the behavior of the cancelPayment method when attempting to cancel a non-existing payment. Verifies
+         * that a PaymentsServiceException is thrown with the expected error message.
          */
         @Test
         @Transactional
@@ -213,8 +224,9 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the cancellation of a payment that exists. Ensures the payment state
-         * transitions to CANCELLED when the cancelPayment method is called.
+         * Verifies that cancelling an existing payment transitions its state to {@link PaymentsState#CANCELLED}.
+         *
+         * @throws PaymentsServiceException if creating or cancelling the payment fails
          */
         @Test
         @Transactional
@@ -237,25 +249,22 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the
-         * {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)}
-         * method for creating a payment with valid details.
+         * Tests the {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)} method
+         * for creating a payment with valid details.
          *
          * <p>
-         * This test case verifies that the {@link PaymentsService#createPayment} method
-         * successfully creates a payment with the provided details (amount, category,
-         * title, description, and user DNI). It also checks that the created payment
-         * has the correct attributes such as amount, category, title, description,
-         * state, and associated user DNI.
+         * This test case verifies that the {@link PaymentsService#createPayment} method successfully creates a payment
+         * with the provided details (amount, category, title, description, and user DNI). It also checks that the
+         * created payment has the correct attributes such as amount, category, title, description, state, and
+         * associated user DNI.
          * </p>
          *
          * <p>
-         * Additionally, the test confirms that the payment is initially marked as
-         * {@link PaymentsState#UNPAID} and that the payment ID is generated correctly.
+         * Additionally, the test confirms that the payment is initially marked as {@link PaymentsState#UNPAID} and that
+         * the payment ID is generated correctly.
          * </p>
          *
-         * @throws PaymentsServiceException if there is an error during payment
-         *                                  creation.
+         * @throws PaymentsServiceException if there is an error during payment creation.
          *
          * @see PaymentsService
          * @see PaymentsCategory
@@ -294,15 +303,13 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the
-         * {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)}
-         * method when the payment amount is null.
+         * Tests the {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)} method
+         * when the payment amount is null.
          *
          * <p>
-         * This test case verifies that the {@link PaymentsService#createPayment} method
-         * throws a {@link NullPointerException} when the payment amount is null. It
-         * ensures that the system enforces the rule that the payment amount cannot be
-         * null.
+         * This test case verifies that the {@link PaymentsService#createPayment} method throws a
+         * {@link NullPointerException} when the payment amount is null. It ensures that the system enforces the rule
+         * that the payment amount cannot be null.
          * </p>
          *
          * @throws NullPointerException if the payment amount is null.
@@ -333,18 +340,14 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the
-         * {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)}
-         * method when the payment amount is zero.
+         * Tests the {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)} method
+         * when the payment amount is zero.
          *
          * <p>
-         * This test case verifies that the {@link PaymentsService#createPayment} method
-         * throws a {@link PaymentsServiceException} when the payment amount is zero. It
-         * ensures that the system enforces the rule that payments cannot have an amount
-         * of zero.
+         * This test case verifies that the {@link PaymentsService#createPayment} method throws a
+         * {@link PaymentsServiceException} when the payment amount is zero. It ensures that the system enforces the
+         * rule that payments cannot have an amount of zero.
          * </p>
-         *
-         * @throws PaymentsServiceException if the payment amount is zero.
          *
          * @see PaymentsService
          */
@@ -372,15 +375,13 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the
-         * {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)}
-         * method when the payment description is null.
+         * Tests the {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)} method
+         * when the payment description is null.
          *
          * <p>
-         * This test case verifies that the {@link PaymentsService#createPayment} method
-         * throws a {@link NullPointerException} when the payment description is null.
-         * It ensures that the system enforces the requirement for a non-null
-         * description when creating a payment.
+         * This test case verifies that the {@link PaymentsService#createPayment} method throws a
+         * {@link NullPointerException} when the payment description is null. It ensures that the system enforces the
+         * requirement for a non-null description when creating a payment.
          * </p>
          *
          * @throws NullPointerException if the payment description is null.
@@ -411,19 +412,14 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the
-         * {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)}
-         * method when the payment amount exceeds the maximum allowed value.
+         * Tests the {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)} method
+         * when the payment amount exceeds the maximum allowed value.
          *
          * <p>
-         * This test case verifies that the {@link PaymentsService#createPayment} method
-         * throws a {@link PaymentsServiceException} when the payment amount exceeds
-         * 100. It ensures that the system enforces a maximum payment amount
-         * restriction.
+         * This test case verifies that the {@link PaymentsService#createPayment} method throws a
+         * {@link PaymentsServiceException} when the payment amount exceeds 100. It ensures that the system enforces a
+         * maximum payment amount restriction.
          * </p>
-         *
-         * @throws PaymentsServiceException if the payment amount exceeds the maximum
-         *                                  allowed value of 100.
          *
          * @see PaymentsService
          */
@@ -447,19 +443,18 @@ final class PaymentsServiceIT {
                 // Assert: Verify the exception message
                 final String expectedMessage = "Amount greater than 100 is not valid.";
                 Assertions.assertEquals(expectedMessage, exception.getMessage(),
-                                "The exception message should indicate that the payment amount cannot be greater than 100.");
+                                "The exception message should indicate that the payment amount "
+                                                + "cannot be greater than 100.");
         }
 
         /**
-         * Tests the
-         * {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)}
-         * method when the payment category is null.
+         * Tests the {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)} method
+         * when the payment category is null.
          *
          * <p>
-         * This test case verifies that the {@link PaymentsService#createPayment} method
-         * throws a {@link NullPointerException} when the payment category is null. It
-         * ensures that the system enforces a non-null payment category for creating
-         * payments.
+         * This test case verifies that the {@link PaymentsService#createPayment} method throws a
+         * {@link NullPointerException} when the payment category is null. It ensures that the system enforces a
+         * non-null payment category for creating payments.
          * </p>
          *
          * @throws NullPointerException if the payment category is null.
@@ -490,15 +485,13 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the
-         * {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)}
-         * method when the payment title is null.
+         * Tests the {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)} method
+         * when the payment title is null.
          *
          * <p>
-         * This test case verifies that the {@link PaymentsService#createPayment} method
-         * throws a {@link NullPointerException} when the payment title is null. It
-         * ensures that the system enforces a non-null payment title for creating
-         * payments.
+         * This test case verifies that the {@link PaymentsService#createPayment} method throws a
+         * {@link NullPointerException} when the payment title is null. It ensures that the system enforces a non-null
+         * payment title for creating payments.
          * </p>
          *
          * @throws NullPointerException if the payment title is null.
@@ -529,14 +522,13 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the
-         * {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)}
-         * method when the user DNI is null.
+         * Tests the {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)} method
+         * when the user DNI is null.
          *
          * <p>
-         * This test case verifies that the {@link PaymentsService#createPayment} method
-         * throws a {@link NullPointerException} when the user DNI is null. It ensures
-         * that the system enforces a non-null user DNI for creating payments.
+         * This test case verifies that the {@link PaymentsService#createPayment} method throws a
+         * {@link NullPointerException} when the user DNI is null. It ensures that the system enforces a non-null user
+         * DNI for creating payments.
          * </p>
          *
          * @throws NullPointerException if the user DNI is null.
@@ -569,14 +561,13 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the
-         * {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)}
-         * method when the user DNI is empty (null).
+         * Tests the {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)} method
+         * when the user DNI is empty (null).
          *
          * <p>
-         * This test case verifies that the {@link PaymentsService#createPayment} method
-         * throws a {@link NullPointerException} when the user DNI is null. It ensures
-         * that the system enforces a non-null user DNI for creating payments.
+         * This test case verifies that the {@link PaymentsService#createPayment} method throws a
+         * {@link NullPointerException} when the user DNI is null. It ensures that the system enforces a non-null user
+         * DNI for creating payments.
          * </p>
          *
          * @throws NullPointerException if the user DNI is null or empty.
@@ -609,14 +600,12 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the {@link PaymentsService#getUserPayments(String)} method when the
-         * user DNI is null.
+         * Tests the {@link PaymentsService#getUserPayments(String)} method when the user DNI is null.
          *
          * <p>
-         * This test case verifies that the
-         * {@link PaymentsService#getUserPayments(String)} method throws a
-         * {@link NullPointerException} when the user DNI is null. It ensures that the
-         * system enforces a non-null user DNI for retrieving user payments.
+         * This test case verifies that the {@link PaymentsService#getUserPayments(String)} method throws a
+         * {@link NullPointerException} when the user DNI is null. It ensures that the system enforces a non-null user
+         * DNI for retrieving user payments.
          * </p>
          *
          * @throws NullPointerException if the user DNI is null.
@@ -639,18 +628,12 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the {@link PaymentsService#getUserPayments(String)} method when the
-         * user does not exist.
+         * Tests the {@link PaymentsService#getUserPayments(String)} method when the user does not exist.
          *
          * <p>
-         * This test case verifies that the
-         * {@link PaymentsService#getUserPayments(String)} method returns an empty list
-         * when attempting to retrieve payments for a user who does not exist in the
-         * system.
+         * This test case verifies that the {@link PaymentsService#getUserPayments(String)} method returns an empty list
+         * when attempting to retrieve payments for a user who does not exist in the system.
          * </p>
-         *
-         * @throws PaymentsServiceException if an error occurs while retrieving
-         *                                  payments.
          *
          * @see PaymentsService
          */
@@ -665,20 +648,16 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the {@link PaymentsService#getUserPayments(String)} method when the
-         * user has multiple payments.
+         * Tests the {@link PaymentsService#getUserPayments(String)} method when the user has multiple payments.
          *
          * <p>
-         * This test case verifies that the
-         * {@link PaymentsService#getUserPayments(String)} method correctly retrieves a
-         * list of payments associated with the specified user. The test checks that the
-         * list is not empty, the size of the list matches the number of payments
-         * created, and the details of the payments in the list match the expected
-         * values.
+         * This test case verifies that the {@link PaymentsService#getUserPayments(String)} method correctly retrieves a
+         * list of payments associated with the specified user. The test checks that the list is not empty, the size of
+         * the list matches the number of payments created, and the details of the payments in the list match the
+         * expected values.
          * </p>
          *
-         * @throws PaymentsServiceException if an error occurs while creating or
-         *                                  retrieving payments.
+         * @throws PaymentsServiceException if an error occurs while creating or retrieving payments.
          *
          * @see PaymentsService
          */
@@ -764,18 +743,16 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the {@link PaymentsService#makePayment(UUID, LocalDateTime)} method
-         * when attempting to mark an already paid payment as paid again.
+         * Tests the {@link PaymentsService#makePayment(UUID, LocalDateTime)} method when attempting to mark an already
+         * paid payment as paid again.
          *
          * <p>
-         * This test case verifies that a {@link PaymentsServiceException} is thrown
-         * when attempting to mark a payment as paid after it has already been marked as
-         * paid. The exception message should indicate that the payment is not in the
-         * "UNPAID" state.
+         * This test case verifies that a {@link PaymentsServiceException} is thrown when attempting to mark a payment
+         * as paid after it has already been marked as paid. The exception message should indicate that the payment is
+         * not in the "UNPAID" state.
          * </p>
          *
-         * @throws PaymentsServiceException if an error occurs while creating or
-         *                                  processing the payment.
+         * @throws PaymentsServiceException if an error occurs while creating or processing the payment.
          *
          * @see PaymentsService
          */
@@ -812,19 +789,15 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the {@link PaymentsService#makePayment(UUID, LocalDateTime)} method
-         * when the payment date is null.
+         * Tests the {@link PaymentsService#makePayment(UUID, LocalDateTime)} method when the payment date is null.
          *
          * <p>
-         * This test case verifies that a {@link NullPointerException} is thrown when
-         * attempting to make a payment with a null payment date. The exception message
-         * should indicate that the payment date must not be null.
+         * This test case verifies that a {@link NullPointerException} is thrown when attempting to make a payment with
+         * a null payment date. The exception message should indicate that the payment date must not be null.
          * </p>
          *
-         * @throws PaymentsServiceException if an exception occurs during the payment
-         *                                  creation process (e.g., from the
-         *                                  {@link PaymentsService#createPayment}
-         *                                  method).
+         * @throws PaymentsServiceException if an exception occurs during the payment creation process (e.g., from the
+         *                                  {@link PaymentsService#createPayment} method).
          *
          * @see PaymentsService
          */
@@ -856,18 +829,14 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the {@link PaymentsService#makePayment(UUID, LocalDateTime)} method
-         * when attempting to make a payment with a non-existing payment ID.
+         * Tests the {@link PaymentsService#makePayment(UUID, LocalDateTime)} method when attempting to make a payment
+         * with a non-existing payment ID.
          *
          * <p>
-         * This test case verifies that a {@link PaymentsServiceException} is thrown
-         * when attempting to make a payment with an ID that does not exist in the
-         * system. The exception message should indicate that no payment with the
+         * This test case verifies that a {@link PaymentsServiceException} is thrown when attempting to make a payment
+         * with an ID that does not exist in the system. The exception message should indicate that no payment with the
          * provided ID was found.
          * </p>
-         *
-         * @throws PaymentsServiceException if an exception occurs during the payment
-         *                                  process.
          *
          * @see PaymentsService
          */

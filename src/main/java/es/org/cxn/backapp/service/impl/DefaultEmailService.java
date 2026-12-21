@@ -33,19 +33,20 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import jakarta.mail.Message.RecipientType;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.InternetAddress;
+
 import org.apache.commons.text.StringSubstitutor;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
 import es.org.cxn.backapp.service.EmailService;
-import jakarta.mail.Message.RecipientType;
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.InternetAddress;
 
 /**
- * Implementation of {@link EmailService} for sending email's. Provides a method
- * to send simple email's using {@link JavaMailSender}.
+ * Implementation of {@link EmailService} for sending email's. Provides a method to send simple email's using
+ * {@link JavaMailSender}.
  */
 @Service
 public class DefaultEmailService implements EmailService {
@@ -58,8 +59,8 @@ public class DefaultEmailService implements EmailService {
     /**
      * Main service constructor.
      *
-     * @param mailSender The mail java mail sender implementation.Can be null when
-     *                   no email service is provided by JavaMail config.
+     * @param mailSender The mail java mail sender implementation.Can be null when no email service is provided by
+     *                   JavaMail config.
      */
     public DefaultEmailService(final Optional<JavaMailSender> mailSender) {
         this.mailSender = mailSender;
@@ -87,23 +88,22 @@ public class DefaultEmailService implements EmailService {
      * @param oldEmail   The old email address.
      * @param newEmail   The new email address.
      * @param memberName The name of the member.
-     * @throws MessagingException If there is an error while composing or sending
-     *                            the email.
+     * @throws MessagingException If there is an error while composing or sending the email.
      * @throws IOException        If there is an error reading the email template.
      */
     @Override
     public void sendChangeEmail(final String oldEmail, final String newEmail, final String memberName)
             throws MessagingException, IOException {
-
         if (mailSender.isEmpty()) {
-
-        } else {
-
-            sendEmail(oldEmail, "CXN: Cambio de correo", "mailTemplates/ChangeEmailMessage.html",
-                    Map.of("name", memberName, "oldEmail", oldEmail, "newEmail", newEmail));
-            sendEmail(newEmail, "CXN: Cambio de correo", "mailTemplates/ChangeEmailMessage.html",
-                    Map.of("name", memberName, "oldEmail", oldEmail, "newEmail", newEmail));
+            return;
         }
+
+        final Map<String, String> placeholders = Map.of(
+                "name", memberName,
+                "oldEmail", oldEmail,
+                "newEmail", newEmail);
+        sendEmail(oldEmail, "CXN: Cambio de correo", "mailTemplates/ChangeEmailMessage.html", placeholders);
+        sendEmail(newEmail, "CXN: Cambio de correo", "mailTemplates/ChangeEmailMessage.html", placeholders);
     }
 
     @Override
@@ -119,35 +119,33 @@ public class DefaultEmailService implements EmailService {
      * @param subject      The subject of the email.
      * @param templatePath The path to the email template.
      * @param placeholders A map of placeholders to replace in the template.
-     * @throws MessagingException If there is an error while composing or sending
-     *                            the email.
+     * @throws MessagingException If there is an error while composing or sending the email.
      * @throws IOException        If there is an error reading the email template.
      */
     private void sendEmail(final String toEmail, final String subject, final String templatePath,
             final Map<String, String> placeholders) throws MessagingException, IOException {
         if (mailSender.isEmpty()) {
-        } else {
-            final var message = mailSender.get().createMimeMessage();
-            message.setFrom(new InternetAddress("principal@xadreznaron.es", "Xadrez Narón"));
-            message.setRecipients(RecipientType.TO, toEmail);
-            message.setSubject(subject);
-
-            final String htmlTemplate = loadEmailTemplate(templatePath);
-            final String formattedHtml = StringSubstitutor.replace(htmlTemplate, placeholders);
-
-            message.setContent(formattedHtml, "text/html; charset=utf-8");
-            mailSender.get().send(message);
+            return;
         }
+
+        final var message = mailSender.get().createMimeMessage();
+        message.setFrom(new InternetAddress("principal@xadreznaron.es", "Xadrez Narón"));
+        message.setRecipients(RecipientType.TO, toEmail);
+        message.setSubject(subject);
+
+        final String htmlTemplate = loadEmailTemplate(templatePath);
+        final String formattedHtml = StringSubstitutor.replace(htmlTemplate, placeholders);
+
+        message.setContent(formattedHtml, "text/html; charset=utf-8");
+        mailSender.get().send(message);
     }
 
     /**
-     * Sends a payment generated email to the user after they become confirmed
-     * member.
+     * Sends a payment generated email to the user after they become confirmed member.
      *
      * @param toEmail    The recipient's email address.
      * @param memberName The complete name of the member.
-     * @throws MessagingException If there is an error while composing or sending
-     *                            the email.
+     * @throws MessagingException If there is an error while composing or sending the email.
      * @throws IOException        If there is an error reading the email template.
      */
     @Override
@@ -165,8 +163,7 @@ public class DefaultEmailService implements EmailService {
      * @param memberName      The name of the member.
      * @param paymentQuantity The amount paid.
      * @param reason          The reason for the payment.
-     * @throws MessagingException If there is an error while composing or sending
-     *                            the email.
+     * @throws MessagingException If there is an error while composing or sending the email.
      * @throws IOException        If there is an error reading the email template.
      */
     @Override
@@ -189,8 +186,7 @@ public class DefaultEmailService implements EmailService {
      * @param toEmail    The recipient's email address.
      * @param memberName The name of the member.
      * @param body       The body content of the email.
-     * @throws MessagingException If there is an error while composing or sending
-     *                            the email.
+     * @throws MessagingException If there is an error while composing or sending the email.
      * @throws IOException        If there is an error reading the email template.
      */
     @Override
@@ -211,8 +207,7 @@ public class DefaultEmailService implements EmailService {
      *
      * @param toEmail    The recipient's email address.
      * @param memberName The name of the member.
-     * @throws MessagingException If there is an error while composing or sending
-     *                            the email.
+     * @throws MessagingException If there is an error while composing or sending the email.
      * @throws IOException        If there is an error reading the email template.
      */
     @Override

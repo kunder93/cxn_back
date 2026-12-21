@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.controller;
 
 /*-
@@ -50,6 +49,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -67,6 +67,14 @@ import es.org.cxn.backapp.service.ChessQuestionsService;
 import es.org.cxn.backapp.service.exceptions.ChessQuestionServiceException;
 import es.org.cxn.backapp.test.utils.TestJsonUtils;
 
+/**
+ * Web MVC unit tests for {@link ChessQuestionsController}.
+ *
+ * <p>
+ * Uses {@link MockMvc} and {@link MockitoBean} to verify HTTP status codes, JSON payloads, and delegation to
+ * {@link ChessQuestionsService} across question creation, seen-status updates, listing, and deletion endpoints.
+ * </p>
+ */
 @WebMvcTest(ChessQuestionsController.class)
 @AutoConfigureMockMvc(addFilters = false)
 class ChessQuestionsControllerTest {
@@ -74,42 +82,54 @@ class ChessQuestionsControllerTest {
         /**
          * MockMvc instance used for performing HTTP requests in the tests.
          * <p>
-         * This is used to simulate HTTP requests and validate responses in the context
-         * of integration testing.
+         * This is used to simulate HTTP requests and validate responses in the context of integration testing.
          * </p>
          */
         @Autowired
         private MockMvc mockMvc;
 
         /**
-         * Mock of the {@link ChessQuestionsService} used to simulate interactions with
-         * the chess questions service layer.
+         * Mock of the {@link ChessQuestionsService} used to simulate interactions with the chess questions service
+         * layer.
          * <p>
-         * This mock is used to stub and verify interactions with the chess questions
-         * service during testing, without invoking the actual service layer logic.
+         * This mock is used to stub and verify interactions with the chess questions service during testing, without
+         * invoking the actual service layer logic.
          * </p>
          */
         @MockitoBean
         private ChessQuestionsService chessQuestionsService;
 
         /**
-         * Mocked {@link UserDetailsService} required by security filters in the
-         * {@code @WebMvcTest} slice when service beans are not loaded.
+         * Mocked {@link UserDetailsService} required by security filters in the {@code @WebMvcTest} slice when service
+         * beans are not loaded.
          */
         @MockitoBean
         private UserDetailsService userDetailsService;
 
         /**
-         * Mock of the {@link DefaultJwtUtils} used to simulate interactions with JWT
-         * utilities.
+         * Mock of the {@link DefaultJwtUtils} used to simulate interactions with JWT utilities.
          * <p>
-         * This mock is used to stub and verify interactions with JWT utilities, which
-         * may be required for security-related operations in the controller.
+         * This mock is used to stub and verify interactions with JWT utilities, which may be required for
+         * security-related operations in the controller.
          * </p>
          */
         @MockitoBean
         private DefaultJwtUtils jwtUtils;
 
+        /**
+         * Default constructor for the test class.
+         */
+        ChessQuestionsControllerTest() {
+                // Default constructor
+        }
+
+        /**
+         * Verifies that marking a chess question as seen returns HTTP 404 Not Found when
+         * {@link ChessQuestionsService#changeChessQuestionSeen(Integer)} throws a not-found
+         * {@link ChessQuestionServiceException}.
+         *
+         * @throws Exception if performing the MockMvc request fails
+         */
         @Test
         void testChangeChessQuestionHasSeenQuestionNotFound() throws Exception {
                 // Arrange
@@ -125,6 +145,13 @@ class ChessQuestionsControllerTest {
                                 .andExpect(status().isNotFound());
         }
 
+        /**
+         * Verifies that marking a chess question as seen returns HTTP 400 Bad Request when
+         * {@link ChessQuestionsService#changeChessQuestionSeen(Integer)} throws a
+         * {@link ChessQuestionServiceException}.
+         *
+         * @throws Exception if performing the MockMvc request fails
+         */
         @Test
         void testChangeChessQuestionHasSeenServiceException() throws Exception {
                 // Arrange
@@ -141,6 +168,12 @@ class ChessQuestionsControllerTest {
                                 .andExpect(status().isBadRequest());
         }
 
+        /**
+         * Verifies that marking a chess question as seen returns HTTP 201 Created and the updated question fields when
+         * the service succeeds.
+         *
+         * @throws Exception if performing the MockMvc request fails
+         */
         @Test
         void testChangeChessQuestionHasSeenSuccess() throws Exception {
                 // Arrange
@@ -170,6 +203,13 @@ class ChessQuestionsControllerTest {
                                 .andExpect(jsonPath("$.seen").value(result.isSeen()));
         }
 
+        /**
+         * Verifies that creating a chess question returns HTTP 400 Bad Request when {@link ChessQuestionsService#add}
+         * throws an {@link IllegalArgumentException}.
+         *
+         * @throws Exception if performing the MockMvc request fails
+         */
+        @WithMockUser(username = "user@email.com")
         @Test
         void testCreateChessQuestionServiceException() throws Exception {
                 // Arrange
@@ -181,8 +221,8 @@ class ChessQuestionsControllerTest {
 
                 when(chessQuestionsService.add(any(String.class), any(String.class), any(String.class),
                                 any(String.class)))
-                                .thenThrow(new IllegalArgumentException(
-                                                "Illegal argument exception can be thrown by repository.save"));
+                                                .thenThrow(new IllegalArgumentException(
+                                                                "Illegal arg exception thrown by repository.save"));
 
                 // Act & Assert
                 mockMvc.perform(post("/api/chessQuestion").contentType(MediaType.APPLICATION_JSON)
@@ -190,6 +230,12 @@ class ChessQuestionsControllerTest {
                                 .andExpect(status().isBadRequest());
         }
 
+        /**
+         * Verifies that creating a chess question returns HTTP 201 Created and the created question payload when the
+         * service succeeds.
+         *
+         * @throws Exception if performing the MockMvc request fails
+         */
         @Test
         void testCreateChessQuestionSuccess() throws Exception {
                 // Arrange
@@ -211,7 +257,7 @@ class ChessQuestionsControllerTest {
 
                 when(chessQuestionsService.add(any(String.class), any(String.class), any(String.class),
                                 any(String.class)))
-                                .thenReturn(result);
+                                                .thenReturn(result);
 
                 // Act & Assert
                 mockMvc.perform(post("/api/chessQuestion").contentType(MediaType.APPLICATION_JSON)
@@ -224,6 +270,12 @@ class ChessQuestionsControllerTest {
                                 .andExpect(jsonPath("$.seen").value(result.isSeen()));
         }
 
+        /**
+         * Verifies that deleting a chess question by ID returns HTTP 204 No Content when
+         * {@link ChessQuestionsService#delete(int)} completes normally.
+         *
+         * @throws Exception if performing the MockMvc request fails
+         */
         @Test
         void testDeleteChessQuestionSuccess() throws Exception {
                 // Arrange
@@ -232,6 +284,12 @@ class ChessQuestionsControllerTest {
                 mockMvc.perform(delete("/api/chessQuestion/{id}", 1)).andExpect(status().isNoContent());
         }
 
+        /**
+         * Verifies that deleting a chess question returns HTTP 400 Bad Request when
+         * {@link ChessQuestionsService#delete(int)} throws a {@link ChessQuestionServiceException}.
+         *
+         * @throws Exception if performing the MockMvc request fails
+         */
         @Test
         void testDeleteChessQuestionThrowsException() throws Exception {
                 // Arrange
@@ -241,6 +299,12 @@ class ChessQuestionsControllerTest {
                 mockMvc.perform(delete("/api/chessQuestion/{id}", 1)).andExpect(status().isBadRequest());
         }
 
+        /**
+         * Verifies that {@code GET /api/chessQuestion} returns HTTP 200 OK and maps the returned questions into a
+         * {@link ChessQuestionsListResponse}.
+         *
+         * @throws Exception if performing or deserializing the MockMvc response fails
+         */
         @Test
         void testGetAllChessQuestionsReturnQuestionsAnd200OK() throws Exception {
                 // Mock the service to return a list of chess questions

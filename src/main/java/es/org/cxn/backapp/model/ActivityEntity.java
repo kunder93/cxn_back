@@ -29,9 +29,8 @@ package es.org.cxn.backapp.model;
 import java.time.LocalDateTime;
 
 /**
- * Represents an activity entity with details such as category, title,
- * description, start and end dates, creation timestamp, and unique identifier.
- * This interface provides getter and setter methods for each attribute.
+ * Represents an activity entity with details such as category, title, description, start and end dates, creation
+ * timestamp, and unique identifier. This interface provides getter and setter methods for each attribute.
  */
 public interface ActivityEntity extends java.io.Serializable {
 

@@ -38,6 +38,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import es.org.cxn.backapp.config.JwtProperties;
+
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
@@ -46,9 +47,8 @@ import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 
 /**
- * Service class for handling JWT operations including token generation,
- * validation, and claim extraction. This class implements core JWT
- * functionality following the JJWT library specifications.
+ * Service class for handling JWT operations including token generation, validation, and claim extraction. This class
+ * implements core JWT functionality following the JJWT library specifications.
  *
  * <p>
  * Responsible for:
@@ -70,8 +70,8 @@ public class DefaultJwtUtils {
      * Secret key used to sign and verify JWT tokens.
      *
      * <p>
-     * The signing key should be kept confidential and must be securely stored. It
-     * is used to ensure that the JWT is valid and was issued by a trusted source.
+     * The signing key should be kept confidential and must be securely stored. It is used to ensure that the JWT is
+     * valid and was issued by a trusted source.
      */
     private final SecretKey signingKey;
 
@@ -79,9 +79,8 @@ public class DefaultJwtUtils {
      * Duration for which the JWT token is valid.
      *
      * <p>
-     * This duration specifies the expiration time for the generated JWT token.
-     * Tokens that expire before use should be considered invalid, requiring
-     * re-authentication or token renewal.
+     * This duration specifies the expiration time for the generated JWT token. Tokens that expire before use should be
+     * considered invalid, requiring re-authentication or token renewal.
      */
     private final Duration expirationTime;
 
@@ -126,8 +125,8 @@ public class DefaultJwtUtils {
     /**
      * Extracts the expiration time from the token as an Instant.
      *
-     * @param token JWT token to inspect
-     * @return Instant representing token expiration time
+     * @param token JWT token to inspect.
+     * @return Instant representing token expiration time.
      */
     public Instant extractExpiration(final String token) {
         return extractClaim(token, claims -> claims.getExpiration()).toInstant();
@@ -167,7 +166,7 @@ public class DefaultJwtUtils {
      * @throws JwtException if the token cannot be parsed
      */
     public boolean isTokenExpired(final String token) {
-        boolean isExpired = false;
+        boolean isExpired;
 
         try {
             final Instant expiration = extractExpiration(token);
@@ -175,6 +174,7 @@ public class DefaultJwtUtils {
         } catch (ExpiredJwtException ex) {
             isExpired = true;
         }
+
         return isExpired;
     }
 
@@ -209,11 +209,15 @@ public class DefaultJwtUtils {
      *         </ul>
      */
     public boolean validateToken(final String token, final UserDetails userDetails) {
+        boolean isValid = false;
+
         try {
             final String username = extractUsername(token);
-            return username.equals(userDetails.getUsername()) && !isTokenExpired(token);
+            isValid = username.equals(userDetails.getUsername()) && !isTokenExpired(token);
         } catch (ExpiredJwtException ex) {
-            return false;
+            isValid = false;
         }
+
+        return isValid;
     }
 }

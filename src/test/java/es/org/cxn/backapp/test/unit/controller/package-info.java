@@ -1,12 +1,5 @@
 /**
  * Contains unit tests for controllers and security configurations.
- * <p>
- * This package includes tests for various controllers within the application,
- * such as the {@link es.org.cxn.backapp.controller.ChessQuestionsController}
- * and {@link es.org.cxn.backapp.controller.entity.resources.LibraryController}. It also
- * includes tests for security configurations managed by
- * {@link es.org.cxn.backapp.config.TestSecurityConfiguration}.
- * </p>
  *
  * <p>
  * The tests verify the correct behavior and functionality of these components,

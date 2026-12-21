@@ -1,9 +1,10 @@
 package es.org.cxn.backapp.model.form.requests.team;
 
-import es.org.cxn.backapp.model.form.requests.ValidationConstants;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+
+import es.org.cxn.backapp.model.form.requests.ValidationConstants;
 
 /*-
  * #%L
@@ -32,20 +33,18 @@ import jakarta.validation.constraints.Size;
  */
 
 /**
- * Represents a request to create a new team. This record contains the necessary
- * information to create a team, including its name, description, and category.
+ * Represents a request to create a new team. This record contains the necessary information to create a team, including
+ * its name, description, and category.
  *
  * <p>
  * All fields are validated with the following constraints:
  * </p>
  * <ul>
- * <li>{@code name}: must not be {@code null}, blank, and must have a maximum
- * length defined by {@link ValidationConstants#MAX_TEAM_NAME_LENGTH}.</li>
- * <li>{@code description}: must not be {@code null}, blank, and must have a
- * maximum length defined by
+ * <li>{@code name}: must not be {@code null}, blank, and must have a maximum length defined by
+ * {@link ValidationConstants#MAX_TEAM_NAME_LENGTH}.</li>
+ * <li>{@code description}: must not be {@code null}, blank, and must have a maximum length defined by
  * {@link ValidationConstants#MAX_TEAM_DESCRIPTION_LENGTH}.</li>
- * <li>{@code category}: must not be {@code null}, blank, and must have a
- * maximum length defined by
+ * <li>{@code category}: must not be {@code null}, blank, and must have a maximum length defined by
  * {@link ValidationConstants#MAX_TEAM_CATEGORY_LENGTH}.</li>
  * </ul>
  *
@@ -53,13 +52,7 @@ import jakarta.validation.constraints.Size;
  * @param description the description of the team.
  * @param category    the category the team belongs to.
  */
-public record CreateTeamRequest(@NotNull
-@NotBlank
-@Size(max = ValidationConstants.MAX_TEAM_NAME_LENGTH) String name,
-        @NotNull
-        @NotBlank
-        @Size(max = ValidationConstants.MAX_TEAM_DESCRIPTION_LENGTH) String description,
-        @NotNull
-        @NotBlank
-        @Size(max = ValidationConstants.MAX_TEAM_CATEGORY_LENGTH) String category) {
+public record CreateTeamRequest(@NotNull @NotBlank @Size(max = ValidationConstants.MAX_TEAM_NAME_LENGTH) String name,
+                @NotNull @NotBlank @Size(max = ValidationConstants.MAX_TEAM_DESCRIPTION_LENGTH) String description,
+                @NotNull @NotBlank @Size(max = ValidationConstants.MAX_TEAM_CATEGORY_LENGTH) String category) {
 }

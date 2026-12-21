@@ -1,7 +1,4 @@
-
 package es.org.cxn.backapp.test.unit.response;
-
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 /*-
  * #%L
@@ -29,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
  * #L%
  */
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -85,7 +83,17 @@ class ActivityResponseTest {
          */
         private static final String ACTIVITY_CATEGORY = "Sports";
 
-        // Test the constructor with all fields
+        /**
+         * Default constructor for the test class.
+         */
+        ActivityResponseTest() {
+                // Default constructor
+        }
+
+        /**
+         * Verifies that constructing an {@link ActivityResponse} with all explicit
+         * fields preserves every property and image byte.
+         */
         @Test
         void testConstructorWithAllFields() {
                 // Arrange
@@ -104,7 +112,11 @@ class ActivityResponseTest {
                 assertArrayEquals(ACTIVITY_IMAGE, response.image()); // Ensure that the image is cloned
         }
 
-        // Test the constructor with an ActivityEntity and an image byte array
+        /**
+         * Verifies that constructing an {@link ActivityResponse} from a
+         * {@link PersistentActivityEntity} and an image byte array maps all fields and
+         * image bytes accurately.
+         */
         @Test
         void testConstructorWithEntityAndImage() {
                 // Arrange
@@ -128,7 +140,11 @@ class ActivityResponseTest {
                 assertArrayEquals(ACTIVITY_IMAGE, response.image()); // Ensure that the image is cloned
         }
 
-        // Test the equality of two different ActivityResponse objects
+        /**
+         * Verifies that two {@link ActivityResponse} instances with different titles
+         * are
+         * not considered equal.
+         */
         @Test
         void testEqualsWithDifferentObjects() {
                 // Arrange
@@ -144,7 +160,10 @@ class ActivityResponseTest {
                 assertNotEquals(response1, response2); // Should not be equal due to different titles
         }
 
-        // Test the equality of two identical ActivityResponse objects
+        /**
+         * Verifies that two {@link ActivityResponse} instances with identical field
+         * values are considered equal.
+         */
         @Test
         void testEqualsWithIdenticalObjects() {
                 // Arrange
@@ -160,7 +179,10 @@ class ActivityResponseTest {
                 assertEquals(response1, response2); // Should be equal
         }
 
-        // Test hashCode consistency with equal objects
+        /**
+         * Verifies that equal {@link ActivityResponse} instances produce identical
+         * {@code hashCode} values.
+         */
         @Test
         void testHashCodeConsistency() {
                 // Arrange
@@ -177,26 +199,39 @@ class ActivityResponseTest {
                                                                           // objects
         }
 
-        // Test the defensive copy of the image
+        /**
+         * Verifies that mutating the byte array returned by
+         * {@link ActivityResponse#image()} does not alter the internal state or the
+         * original constant array.
+         */
         @Test
         void testImageDefensiveCopy() {
                 // Arrange
+                final byte modifiedByte = 99;
+                final byte expectedOriginalByte = 1;
 
-                ActivityResponse response = new ActivityResponse(ACTIVITY_TITLE, "Description", ACTIVITY_START_DATE,
-                                ACTIVITY_END_DATE, "Sports", ACTIVITY_IMAGE);
+                ActivityResponse response = new ActivityResponse(
+                                ACTIVITY_TITLE,
+                                "Description",
+                                ACTIVITY_START_DATE,
+                                ACTIVITY_END_DATE,
+                                "Sports",
+                                ACTIVITY_IMAGE);
 
                 // Act
-                byte[] responseImage = response.image(); // Get a defensive copy of the image
-                responseImage[0] = 99; // Modify the response image
+                byte[] responseImage = response.image();
+                responseImage[0] = modifiedByte;
 
                 // Assert
-                // The original image should not be modified, so the first byte should still be
-                // 1
-                assertNotEquals(ACTIVITY_IMAGE[0], responseImage[0]); // The original image should not be modified
-                assertEquals(1, ACTIVITY_IMAGE[0]); // The original image should remain unchanged
+                assertNotEquals(ACTIVITY_IMAGE[0], responseImage[0]);
+                assertEquals(expectedOriginalByte, ACTIVITY_IMAGE[0]);
         }
 
-        // Test the toString method
+        /**
+         * Verifies that {@link ActivityResponse#toString()} includes the activity
+         * title,
+         * description, start and end dates, and category.
+         */
         @Test
         void testToString() {
                 // Arrange

@@ -48,12 +48,11 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.multipart.MultipartFile;
-
-import org.springframework.security.core.userdetails.UserDetailsService;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -68,37 +67,48 @@ import es.org.cxn.backapp.service.exceptions.FederateStateServiceException;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
 import es.org.cxn.backapp.test.utils.LocalDateTimeAdapter;
 
+/**
+ * Web MVC slice tests for {@link FederateController}.
+ *
+ * <p>
+ * Verifies HTTP endpoints under {@code /api/user/federate} for auto-renewal toggling, federation
+ * confirmation/cancellation, multipart DNI federation requests, and federate state retrieval, including error handling
+ * for {@link FederateStateServiceException} and {@link UserServiceException}.
+ * </p>
+ *
+ * @see FederateController
+ * @see FederateStateService
+ */
 @WebMvcTest(FederateController.class)
 @AutoConfigureMockMvc(addFilters = false)
 class FederateControllerTest {
 
         /**
-         * Constant representing the first user's DNI (National ID). This value is used
-         * to identify the first federated user in test cases.
+         * Constant representing the first user's DNI (National ID). This value is used to identify the first federated
+         * user in test cases.
          */
         private static final String USER_DNI_1 = "12312345A";
 
         /**
-         * Constant representing the second user's DNI (National ID). This value is used
-         * to identify the second federated user in test cases.
+         * Constant representing the second user's DNI (National ID). This value is used to identify the second
+         * federated user in test cases.
          */
         private static final String USER_DNI_2 = "67867890B";
 
         /**
-         * Constant representing the number of days ago for the first user's DNI last
-         * update. Used to simulate the last update timestamp in the test.
+         * Constant representing the number of days ago for the first user's DNI last update. Used to simulate the last
+         * update timestamp in the test.
          */
         private static final int DAYS_AGO_1 = 1;
 
         /**
-         * Constant representing the number of days ago for the second user's DNI last
-         * update. Used to simulate the last update timestamp in the test.
+         * Constant representing the number of days ago for the second user's DNI last update. Used to simulate the last
+         * update timestamp in the test.
          */
         private static final int DAYS_AGO_2 = 3;
 
         /**
-         * The MockMvc instance used to perform HTTP requests and assert responses in
-         * the tests.
+         * The MockMvc instance used to perform HTTP requests and assert responses in the tests.
          */
         @Autowired
         private MockMvc mockMvc;
@@ -110,8 +120,7 @@ class FederateControllerTest {
         private UserDetailsService userDetailsService;
 
         /**
-         * The mock service used to simulate interactions with the FederateStateService
-         * in the test context.
+         * The mock service used to simulate interactions with the FederateStateService in the test context.
          */
         @MockitoBean
         private FederateStateService federateStateService;
@@ -123,29 +132,33 @@ class FederateControllerTest {
         private UserService userService;
 
         /**
-         * The mock object that holds the SecurityContext for the current security
-         * context, used in tests to simulate user authentication and authorization.
+         * The mock object that holds the SecurityContext for the current security context, used in tests to simulate
+         * user authentication and authorization.
          */
         @MockitoBean
         private SecurityContextHolder securityContextHolder;
 
         /**
-         * The Gson instance configured with a custom adapter to handle LocalDateTime
-         * serialization and deserialization.
+         * The Gson instance configured with a custom adapter to handle LocalDateTime serialization and deserialization.
          */
         private Gson gson = new GsonBuilder().registerTypeAdapter(LocalDateTime.class, new LocalDateTimeAdapter())
                         .create();
 
         /**
-         * Tests the scenario where a {@link FederateStateServiceException} is thrown
-         * during the execution of the {@code changeAutoRenew} method in the
-         * {@link FederateStateService}.
+         * Default constructor for the integration test class.
+         */
+        FederateControllerTest() {
+                // Default constructor
+        }
+
+        /**
+         * Tests the scenario where a {@link FederateStateServiceException} is thrown during the execution of the
+         * {@code changeAutoRenew} method in the {@link FederateStateService}.
          *
          * <p>
-         * This test mocks the service layer to simulate the scenario where a
-         * {@link FederateStateServiceException} is thrown when attempting to change the
-         * auto-renewal status. It ensures that the controller correctly handles the
-         * exception and returns a {@code 400 Bad Request} response.
+         * This test mocks the service layer to simulate the scenario where a {@link FederateStateServiceException} is
+         * thrown when attempting to change the auto-renewal status. It ensures that the controller correctly handles
+         * the exception and returns a {@code 400 Bad Request} response.
          * </p>
          *
          * @throws Exception if the mockMvc operation fails during the test execution
@@ -160,16 +173,14 @@ class FederateControllerTest {
         }
 
         /**
-         * Tests the successful execution of the {@code changeAutoRenew} method in the
-         * {@link FederateStateService}.
+         * Tests the successful execution of the {@code changeAutoRenew} method in the {@link FederateStateService}.
          *
          * <p>
-         * This test verifies that when the {@code changeAutoRenew} method is executed
-         * successfully, the correct response is returned with the updated federate
-         * state. It mocks the service layer to return a
-         * {@link PersistentFederateStateEntity} object and asserts that the returned
-         * response contains the expected values: - The federate state as a string - The
-         * auto-renew status as a boolean - The last update date as a string (LocalDate)
+         * This test verifies that when the {@code changeAutoRenew} method is executed successfully, the correct
+         * response is returned with the updated federate state. It mocks the service layer to return a
+         * {@link PersistentFederateStateEntity} object and asserts that the returned response contains the expected
+         * values: - The federate state as a string - The auto-renew status as a boolean - The last update date as a
+         * string (LocalDate)
          * </p>
          *
          * @throws Exception if the mockMvc operation fails during the test execution
@@ -191,9 +202,9 @@ class FederateControllerTest {
 
                 mockMvc.perform(patch("/api/user/federate/changeAutoRenew")).andExpect(status().isOk())
                                 .andExpect(jsonPath("$.state").value(federateStatus.name())) // Expect the 'state' as a
-                                                                                             // string
+                                // string
                                 .andExpect(jsonPath("$.autoRenew").value(autoRenewal)) // Expect 'autoRenewal' as
-                                                                                       // Boolean
+                                // Boolean
                                 .andExpect(jsonPath("$.dniLastUpdate").value(lastUpdate.toString())); // Expect
                                                                                                       // 'dniLastUpdate'
                                                                                                       // as
@@ -202,15 +213,13 @@ class FederateControllerTest {
         }
 
         /**
-         * Tests the {@code changeAutoRenew} method in the {@link FederateStateService}
-         * when a {@link UserServiceException} is thrown.
+         * Tests the {@code changeAutoRenew} method in the {@link FederateStateService} when a
+         * {@link UserServiceException} is thrown.
          *
          * <p>
-         * This test verifies that when the {@code changeAutoRenew} method encounters a
-         * {@link UserServiceException}, it responds with a {@code 400 Bad Request}
-         * status. The test mocks the service layer to throw a
-         * {@link UserServiceException} and asserts that the appropriate HTTP status is
-         * returned.
+         * This test verifies that when the {@code changeAutoRenew} method encounters a {@link UserServiceException}, it
+         * responds with a {@code 400 Bad Request} status. The test mocks the service layer to throw a
+         * {@link UserServiceException} and asserts that the appropriate HTTP status is returned.
          * </p>
          *
          * @throws Exception if the mockMvc operation fails during the test execution
@@ -227,16 +236,14 @@ class FederateControllerTest {
         }
 
         /**
-         * Tests the {@code confirmCancelFederate} method in the
-         * {@link FederateStateService} when a {@link FederateStateServiceException} is
-         * thrown.
+         * Tests the {@code confirmCancelFederate} method in the {@link FederateStateService} when a
+         * {@link FederateStateServiceException} is thrown.
          *
          * <p>
-         * This test verifies that when the {@code confirmCancelFederate} method
-         * encounters a {@link FederateStateServiceException}, it responds with a
-         * {@code 400 Bad Request} status. The test mocks the service layer to throw a
-         * {@link FederateStateServiceException} with a specific error message and
-         * asserts that the appropriate HTTP status is returned.
+         * This test verifies that when the {@code confirmCancelFederate} method encounters a
+         * {@link FederateStateServiceException}, it responds with a {@code 400 Bad Request} status. The test mocks the
+         * service layer to throw a {@link FederateStateServiceException} with a specific error message and asserts that
+         * the appropriate HTTP status is returned.
          * </p>
          *
          * @throws Exception if the mockMvc operation fails during the test execution
@@ -260,17 +267,15 @@ class FederateControllerTest {
         }
 
         /**
-         * Tests the {@code confirmCancelFederate} method in the
-         * {@link FederateStateService} when it completes successfully and returns a
-         * valid {@link PersistentFederateStateEntity}.
+         * Tests the {@code confirmCancelFederate} method in the {@link FederateStateService} when it completes
+         * successfully and returns a valid {@link PersistentFederateStateEntity}.
          *
          * <p>
-         * This test verifies that when the {@code confirmCancelFederate} method is
-         * invoked with a valid DNI, the response contains the expected federate state,
-         * auto-renewal status, and the last update date. The test mocks the service
-         * layer to return a {@link PersistentFederateStateEntity} with the predefined
-         * properties such as DNI, federate state, and other related fields. It then
-         * asserts that the response from the controller correctly matches these values.
+         * This test verifies that when the {@code confirmCancelFederate} method is invoked with a valid DNI, the
+         * response contains the expected federate state, auto-renewal status, and the last update date. The test mocks
+         * the service layer to return a {@link PersistentFederateStateEntity} with the predefined properties such as
+         * DNI, federate state, and other related fields. It then asserts that the response from the controller
+         * correctly matches these values.
          * </p>
          *
          * @throws Exception if the mockMvc operation fails during the test execution
@@ -279,6 +284,7 @@ class FederateControllerTest {
         @WithMockUser(roles = { "ADMIN" })
         void testConfirmCancelFederateOk() throws Exception {
                 final String validDni = "12312345B";
+                final String endpoint = "/api/user/federate";
                 final ConfirmCancelFederateRequest requestBody = new ConfirmCancelFederateRequest(validDni);
 
                 final String frontImageUrl = "RouteToFileDirectory/somePath";
@@ -286,39 +292,32 @@ class FederateControllerTest {
                 final boolean autoRenewal = Boolean.TRUE;
                 final LocalDate lastUpdate = LocalDate.now();
                 final FederateState federateStatus = FederateState.FEDERATE;
-                PersistentFederateStateEntity federateStateEntity = new PersistentFederateStateEntity(validDni,
-                                frontImageUrl,
-                                backImageUrl, autoRenewal, lastUpdate, federateStatus);
+                final PersistentFederateStateEntity federateStateEntity = new PersistentFederateStateEntity(
+                                validDni, frontImageUrl, backImageUrl, autoRenewal, lastUpdate, federateStatus);
                 when(federateStateService.confirmCancelFederate(validDni)).thenReturn(federateStateEntity);
 
                 final String requestBodyJson = gson.toJson(requestBody);
 
-                mockMvc.perform(patch("/api/user/federate").contentType(MediaType.APPLICATION_JSON)
+                mockMvc.perform(patch(endpoint)
+                                .contentType(MediaType.APPLICATION_JSON)
                                 .content(requestBodyJson))
-                                .andExpect(status().isOk()) // Expecting 200 OK status
-                                .andExpect(jsonPath("$.dni").value(validDni)) // Check the DNI in the response
-                                .andExpect(jsonPath("$.state").value(federateStateEntity.getState().name())) // Check
-                                                                                                             // the
-                                                                                                             // federate
-                                                                                                             // state
-                                .andExpect(jsonPath("$.autoRenew").value(federateStateEntity.isAutomaticRenewal())) // Check
-                                                                                                                    // auto-renew
-                                                                                                                    // //
-                                                                                                                    // status
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.dni").value(validDni))
+                                .andExpect(jsonPath("$.state").value(federateStateEntity.getState().name()))
+                                .andExpect(jsonPath("$.autoRenew").value(federateStateEntity.isAutomaticRenewal()))
                                 .andExpect(jsonPath("$.dniLastUpdate")
                                                 .value(federateStateEntity.getDniLastUpdate().toString()));
         }
 
         /**
-         * Tests the {@code confirmCancelFederate} method in the
-         * {@link FederateStateService} when a {@link UserServiceException} is thrown.
+         * Tests the {@code confirmCancelFederate} method in the {@link FederateStateService} when a
+         * {@link UserServiceException} is thrown.
          *
          * <p>
-         * This test verifies that when the {@code confirmCancelFederate} method
-         * encounters a {@link UserServiceException}, it responds with a
-         * {@code 400 Bad Request} status. The test mocks the service layer to throw a
-         * {@link UserServiceException} with a specific error message and asserts that
-         * the appropriate HTTP status is returned.
+         * This test verifies that when the {@code confirmCancelFederate} method encounters a
+         * {@link UserServiceException}, it responds with a {@code 400 Bad Request} status. The test mocks the service
+         * layer to throw a {@link UserServiceException} with a specific error message and asserts that the appropriate
+         * HTTP status is returned.
          * </p>
          *
          * @throws Exception if the mockMvc operation fails during the test execution
@@ -341,6 +340,12 @@ class FederateControllerTest {
                                 .andExpect(status().isBadRequest()); // Expecting 400 Bad Request status
         }
 
+        /**
+         * Verifies that {@code POST /api/user/federate} returns HTTP 200 OK and the federate state response fields when
+         * DNI files and auto-renewal preference are processed successfully.
+         *
+         * @throws Exception if performing or asserting the multipart request fails
+         */
         @Test
         @WithMockUser(username = "test@example.com")
         void testFederateMember() throws Exception {
@@ -379,42 +384,53 @@ class FederateControllerTest {
                                 .contentType(MediaType.MULTIPART_FORM_DATA))
                                 .andExpect(status().isOk()) // Expect 200 OK
                                 .andExpect(jsonPath("$.state").value(federateState.name())) // Check if state is correct
-                                                                                            // in response
+                                // in response
                                 .andExpect(jsonPath("$.autoRenew").value(autoRenewal)) // Check autoRenewal flag in
-                                                                                       // response
+                                // response
                                 .andExpect(jsonPath("$.dniLastUpdate").value(lastUpdate.toString())); // Check the last
                                                                                                       // update date
         }
 
+        /**
+         * Verifies that {@code POST /api/user/federate} returns HTTP 400 Bad Request when federating a member throws a
+         * {@code FederateStateServiceException}.
+         *
+         * @throws Exception if performing or asserting the multipart request fails
+         */
         @Test
         @WithMockUser(username = "test@example.com")
         void testFederateMemberFederateStateServiceException() throws Exception {
-                // Mock data
                 final String userEmail = "test@example.com";
+                final String endpoint = "/api/user/federate";
+                final String errorMessage = "Federate state service exception occurred";
+                final String expectedContent = "400 BAD_REQUEST \"" + errorMessage + "\"";
                 final boolean autoRenewal = true;
 
-                // Mock the service method to throw FederateStateServiceException
-                when(federateStateService.federateMember(eq(userEmail), any(MultipartFile.class),
-                                any(MultipartFile.class),
-                                eq(autoRenewal)))
-                                .thenThrow(new FederateStateServiceException(
-                                                "Federate state service exception occurred"));
+                when(federateStateService.federateMember(
+                                eq(userEmail), any(MultipartFile.class), any(MultipartFile.class), eq(autoRenewal)))
+                                                .thenThrow(new FederateStateServiceException(errorMessage));
 
-                // Create mock multipart files for front and back DNI
-                MockMultipartFile frontDni = new MockMultipartFile("frontDni", "frontDni.jpg", "image/jpeg",
+                final var frontDni = new MockMultipartFile(
+                                "frontDni", "frontDni.jpg", MediaType.IMAGE_JPEG_VALUE,
                                 "mockfrontDniContent".getBytes());
-                MockMultipartFile backDni = new MockMultipartFile("backDni", "backDni.jpg", "image/jpeg",
-                                "mockbackDniContent".getBytes());
+                final var backDni = new MockMultipartFile(
+                                "backDni", "backDni.jpg", MediaType.IMAGE_JPEG_VALUE, "mockbackDniContent".getBytes());
 
-                // Perform the request and expect a 400 BAD REQUEST with the exception message
-                mockMvc.perform(multipart("/api/user/federate").file(frontDni).file(backDni)
+                mockMvc.perform(multipart(endpoint)
+                                .file(frontDni)
+                                .file(backDni)
                                 .param("autoRenewal", String.valueOf(autoRenewal))
                                 .contentType(MediaType.MULTIPART_FORM_DATA))
-                                .andExpect(status().isBadRequest()).andExpect(
-                                                jsonPath("$.content").value(
-                                                                "400 BAD_REQUEST \"Federate state service exception occurred\""));
+                                .andExpect(status().isBadRequest())
+                                .andExpect(jsonPath("$.content").value(expectedContent));
         }
 
+        /**
+         * Verifies that {@code POST /api/user/federate} returns HTTP 400 Bad Request when federating a member throws a
+         * {@code UserServiceException}.
+         *
+         * @throws Exception if performing or asserting the multipart request fails
+         */
         @Test
         @WithMockUser(username = "test@example.com")
         void testFederateMemberUserServiceException() throws Exception {
@@ -426,7 +442,7 @@ class FederateControllerTest {
                 when(federateStateService.federateMember(eq(userEmail), any(MultipartFile.class),
                                 any(MultipartFile.class),
                                 eq(autoRenewal)))
-                                .thenThrow(new UserServiceException("User service exception occurred"));
+                                                .thenThrow(new UserServiceException("User service exception occurred"));
 
                 // Create mock multipart files for front and back DNI
                 MockMultipartFile frontDni = new MockMultipartFile("frontDni", "frontDni.jpg", "image/jpeg",
@@ -443,6 +459,12 @@ class FederateControllerTest {
                                                 .value("400 BAD_REQUEST \"User service exception occurred\""));
         }
 
+        /**
+         * Verifies that {@code GET /api/user/federate} returns HTTP 400 Bad Request when retrieving federate state
+         * throws a {@code FederateStateServiceException}.
+         *
+         * @throws Exception if performing or asserting the MockMvc request fails
+         */
         @Test
         @WithMockUser(username = "test@example.com")
         void testGetFederateStateFederateStateServiceException() throws Exception {
@@ -461,6 +483,12 @@ class FederateControllerTest {
                                                 "400 BAD_REQUEST \"Federate state service exception occurred\""));
         }
 
+        /**
+         * Verifies that {@code GET /api/user/federate/getAll} returns HTTP 200 OK with an empty member list when the
+         * federate state service returns no entries.
+         *
+         * @throws Exception if performing or asserting the MockMvc request fails
+         */
         @Test
         @WithMockUser(username = "admin@example.com", roles = { "ADMIN" })
         void testGetFederateStateMembersEmptyList() throws Exception {
@@ -472,6 +500,12 @@ class FederateControllerTest {
                                 .andExpect(jsonPath("$.federateStateMembersList").isEmpty());
         }
 
+        /**
+         * Verifies that {@code GET /api/user/federate/getAll} returns HTTP 200 OK and maps federate state entities into
+         * the expected JSON list fields.
+         *
+         * @throws Exception if performing or asserting the MockMvc request fails
+         */
         @Test
         @WithMockUser(username = "admin@example.com", roles = { "ADMIN" })
         void testGetFederateStateMembersSuccess() throws Exception {
@@ -507,6 +541,12 @@ class FederateControllerTest {
                                                 .value(LocalDate.now().minusDays(DAYS_AGO_2).toString()));
         }
 
+        /**
+         * Verifies that {@code GET /api/user/federate} returns HTTP 200 OK and the federate state details for the
+         * authenticated user.
+         *
+         * @throws Exception if performing or asserting the MockMvc request fails
+         */
         @Test
         @WithMockUser(username = "test@example.com")
         void testGetFederateStateSuccess() throws Exception {
@@ -534,6 +574,12 @@ class FederateControllerTest {
                                 .andExpect(jsonPath("$.dniLastUpdate").value(lastUpdate.toString()));
         }
 
+        /**
+         * Verifies that {@code GET /api/user/federate} returns HTTP 400 Bad Request when the service throws a
+         * {@code UserServiceException}.
+         *
+         * @throws Exception if performing or asserting the MockMvc request fails
+         */
         @Test
         @WithMockUser(username = "test@example.com")
         void testGetFederateStateUserServiceException() throws Exception {
@@ -551,31 +597,45 @@ class FederateControllerTest {
                                                 .value("400 BAD_REQUEST \"User service exception occurred\""));
         }
 
+        /**
+         * Verifies that {@code PATCH /api/user/federate/updateDni} returns HTTP 400 Bad Request when updating the DNI
+         * throws a {@code FederateStateServiceException}.
+         *
+         * @throws Exception if performing or asserting the multipart request fails
+         */
         @Test
         @WithMockUser(username = "user@example.com")
         void testUpdateDniFederateStateServiceException() throws Exception {
-                // Create mock front and back DNI files
-                MockMultipartFile frontDni = new MockMultipartFile("frontDni", "front.jpg", MediaType.IMAGE_JPEG_VALUE,
-                                "front-content".getBytes());
-                MockMultipartFile backDni = new MockMultipartFile("backDni", "back.jpg", MediaType.IMAGE_JPEG_VALUE,
-                                "back-content".getBytes());
+                final String username = "user@example.com";
+                final String endpoint = "/api/user/federate/updateDni";
+                final String expectedErrorContent = "400 BAD_REQUEST \"DNI update failed\"";
 
-                // Mock the service to throw a FederateStateServiceException
-                when(federateStateService.updateDni("user@example.com", frontDni, backDni))
+                final MockMultipartFile frontDni = new MockMultipartFile(
+                                "frontDni", "front.jpg", MediaType.IMAGE_JPEG_VALUE, "front-content".getBytes());
+                final MockMultipartFile backDni = new MockMultipartFile(
+                                "backDni", "back.jpg", MediaType.IMAGE_JPEG_VALUE, "back-content".getBytes());
+
+                when(federateStateService.updateDni(username, frontDni, backDni))
                                 .thenThrow(new FederateStateServiceException("DNI update failed"));
 
-                // Perform the PATCH request and expect a 400 Bad Request status
-                mockMvc.perform(multipart("/api/user/federate/updateDni").file(frontDni).file(backDni).with(request -> {
-                        request.setMethod("PATCH"); // Manually set the method to PATCH
-                        return request;
-                })).andExpect(status().isBadRequest()) // Expect 400 Bad Request
-                                .andExpect(jsonPath("$.status").value("failure")) // Check failure status
-                                .andExpect(jsonPath("$.content").value("400 BAD_REQUEST \"DNI update failed\"")); // Check
-                                                                                                                  // error
-                                                                                                                  // message
-                                                                                                                  // only
+                mockMvc.perform(multipart(endpoint)
+                                .file(frontDni)
+                                .file(backDni)
+                                .with(request -> {
+                                        request.setMethod("PATCH");
+                                        return request;
+                                }))
+                                .andExpect(status().isBadRequest())
+                                .andExpect(jsonPath("$.status").value("failure"))
+                                .andExpect(jsonPath("$.content").value(expectedErrorContent));
         }
 
+        /**
+         * Verifies that {@code PATCH /api/user/federate/updateDni} returns HTTP 200 OK and the updated federate state
+         * payload when front and back DNI files are processed successfully.
+         *
+         * @throws Exception if performing or asserting the multipart request fails
+         */
         @Test
         @WithMockUser(username = "user@example.com")
         void testUpdateDniSuccess() throws Exception {
@@ -596,39 +656,49 @@ class FederateControllerTest {
 
                 // Perform the PATCH request and expect a 200 OK status
                 mockMvc.perform(multipart("/api/user/federate/updateDni") // multipart() will automatically use POST, so
-                                                                          // we need
-                                                                          // to set PATCH
+                                // we need
+                                // to set PATCH
                                 .file(frontDni).file(backDni).with(request -> {
                                         request.setMethod("PATCH"); // Manually set method to PATCH
                                         return request;
                                 })).andExpect(status().isOk()) // Expect 200 OK
                                 .andExpect(jsonPath("$.state").value(FederateState.FEDERATE.name())) // Check state is
-                                                                                                     // FEDERATE
+                                // FEDERATE
                                 .andExpect(jsonPath("$.autoRenew").value(true)); // Check autoRenew is true
         }
 
+        /**
+         * Verifies that {@code PATCH /api/user/federate/updateDni} returns HTTP 400 Bad Request when updating the DNI
+         * throws a {@code UserServiceException}.
+         *
+         * @throws Exception if performing or asserting the multipart request fails
+         */
         @Test
         @WithMockUser(username = "user@example.com")
         void testUpdateDniUserServiceException() throws Exception {
-                // Create mock front and back DNI files
-                MockMultipartFile frontDni = new MockMultipartFile("frontDni", "front.jpg", MediaType.IMAGE_JPEG_VALUE,
-                                "front-content".getBytes());
-                MockMultipartFile backDni = new MockMultipartFile("backDni", "back.jpg", MediaType.IMAGE_JPEG_VALUE,
-                                "back-content".getBytes());
+                final String username = "user@example.com";
+                final String endpoint = "/api/user/federate/updateDni";
+                final String errorMessage = "User not found";
+                final String expectedContent = "400 BAD_REQUEST \"" + errorMessage + "\"";
 
-                // Mock the service to throw a UserServiceException
-                when(federateStateService.updateDni("user@example.com", frontDni, backDni))
-                                .thenThrow(new UserServiceException("User not found"));
+                final var frontDni = new MockMultipartFile(
+                                "frontDni", "front.jpg", MediaType.IMAGE_JPEG_VALUE, "front-content".getBytes());
+                final var backDni = new MockMultipartFile(
+                                "backDni", "back.jpg", MediaType.IMAGE_JPEG_VALUE, "back-content".getBytes());
 
-                // Perform the PATCH request and expect a 400 Bad Request status
-                mockMvc.perform(multipart("/api/user/federate/updateDni") // Use multipart() instead of patch()
-                                .file(frontDni).file(backDni).with(request -> {
-                                        request.setMethod("PATCH"); // Manually set method to PATCH
+                when(federateStateService.updateDni(username, frontDni, backDni))
+                                .thenThrow(new UserServiceException(errorMessage));
+
+                mockMvc.perform(multipart(endpoint)
+                                .file(frontDni)
+                                .file(backDni)
+                                .with(request -> {
+                                        request.setMethod("PATCH");
                                         return request;
-                                })).andExpect(status().isBadRequest()).andExpect(jsonPath("$.status").value("failure"))
-                                .andExpect(jsonPath("$.content").value("400 BAD_REQUEST \"User not found\"")); // Update
-                                                                                                               // the
-                                                                                                               // assertion
+                                }))
+                                .andExpect(status().isBadRequest())
+                                .andExpect(jsonPath("$.status").value("failure"))
+                                .andExpect(jsonPath("$.content").value(expectedContent));
         }
 
 }

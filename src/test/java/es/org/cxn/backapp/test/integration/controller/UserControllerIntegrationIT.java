@@ -38,6 +38,10 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 
+import jakarta.mail.Session;
+import jakarta.mail.internet.MimeMessage;
+import jakarta.transaction.Transactional;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -69,56 +73,55 @@ import es.org.cxn.backapp.service.impl.DefaultEmailService;
 import es.org.cxn.backapp.service.impl.DefaultUserService;
 import es.org.cxn.backapp.service.impl.storage.DefaultImageStorageService;
 import es.org.cxn.backapp.test.utils.UsersControllerFactory;
-import jakarta.mail.Session;
-import jakarta.mail.internet.MimeMessage;
-import jakarta.transaction.Transactional;
 
 /**
- * @author Santiago Paz. User controller integration tests.
+ * Integration tests for the user controller endpoints.
+ *
+ * @author Santiago Paz.
  */
 @SpringBootTest
 @AutoConfigureMockMvc()
 @ActiveProfiles("test")
 class UserControllerIntegrationIT {
         /**
-         * Gson instance used for converting Java objects to JSON and vice versa. This
-         * static instance is used for serializing and deserializing request and
-         * response payloads in the tests.
+         * Gson instance used for converting Java objects to JSON and vice versa. This static instance is used for
+         * serializing and deserializing request and response payloads in the tests.
          */
         private static Gson gson;
 
         /**
-         * URL endpoint for retrieving user data. This static final string represents
-         * the URL used to fetch data of a specific user.
+         * URL endpoint for retrieving user data. This static final string represents the URL used to fetch data of a
+         * specific user.
          */
         private static final String GET_USER_DATA_URL = "/api/user";
+
         /**
-         * URL endpoint for user sign-in. This static final string represents the URL
-         * used for user authentication and generating JWT tokens.
+         * URL endpoint for user sign-in. This static final string represents the URL used for user authentication and
+         * generating JWT tokens.
          */
         private static final String SIGN_IN_URL = "/api/auth/signinn";
 
         /**
-         * URL endpoint for changing a user's email address. This static final string
-         * represents the URL used to update a user's email address.
+         * URL endpoint for changing a user's email address. This static final string represents the URL used to update
+         * a user's email address.
          */
         private static final String CHANGE_MEMBER_EMAIL_URL = "/api/user/changeEmail";
 
         /**
-         * URL endpoint for changing a user's password. This static final string
-         * represents the URL used to update a user's password.
+         * URL endpoint for changing a user's password. This static final string represents the URL used to update a
+         * user's password.
          */
         private static final String CHANGE_MEMBER_PASSWORD_URL = "/api/user/changePassword";
 
         /**
-         * URL endpoint for user registration (sign-up). This static final string
-         * represents the URL used to create a new user account.
+         * URL endpoint for user registration (sign-up). This static final string represents the URL used to create a
+         * new user account.
          */
         private static final String SIGN_UP_URL = "/api/auth/signup";
 
         /**
-         * URL endpoint for changing the type of a user. This static final string
-         * represents the URL used to update a user's role or membership type.
+         * URL endpoint for changing the type of a user. This static final string represents the URL used to update a
+         * user's role or membership type.
          */
         private static final String CHANGE_KIND_MEMBER_URL = "/api/user/changeKindOfMember";
 
@@ -135,9 +138,8 @@ class UserControllerIntegrationIT {
         private DefaultEmailService defaultEmailService;
 
         /**
-         * Provides the ability to perform HTTP requests and receive responses for
-         * testing. Used for sending HTTP requests to the controllers and verifying the
-         * responses in integration tests.
+         * Provides the ability to perform HTTP requests and receive responses for testing. Used for sending HTTP
+         * requests to the controllers and verifying the responses in integration tests.
          */
         @Autowired
         private MockMvc mockMvc;
@@ -160,6 +162,12 @@ class UserControllerIntegrationIT {
                 super();
         }
 
+        /**
+         * Configures dynamic Spring mail properties pointing to a local test SMTP server before the application context
+         * starts.
+         *
+         * @param registry the dynamic property registry used to override mail properties
+         */
         @DynamicPropertySource
         static void setProperties(final DynamicPropertyRegistry registry) {
                 registry.add("spring.mail.host", () -> "localhost");
@@ -168,12 +176,24 @@ class UserControllerIntegrationIT {
                 registry.add("spring.mail.password", () -> "testpassword");
         }
 
+        /**
+         * Initializes the shared {@link Gson} serializer before running tests in the class.
+         */
         @BeforeAll
         static void setup() {
                 gson = UsersControllerFactory.GSON;
 
         }
 
+        /**
+         * Authenticates a user with the given credentials against the sign-in endpoint and returns the issued JWT
+         * access token.
+         *
+         * @param email    the user's email address
+         * @param password the user's raw password
+         * @return the JWT token from the authentication response
+         * @throws Exception if performing or asserting the sign-in request fails
+         */
         private String authenticateAndGetToken(final String email, final String password) throws Exception {
                 var authRequest = new AuthenticationRequest(email, password);
                 var authRequestJson = gson.toJson(authRequest);
@@ -199,8 +219,7 @@ class UserControllerIntegrationIT {
         }
 
         /**
-         * Test that check that change not existing user kind of member returns a http
-         * status 400 bad request.
+         * Test that check that change not existing user kind of member returns a http status 400 bad request.
          *
          * @throws Exception When fails.
          */
@@ -230,9 +249,8 @@ class UserControllerIntegrationIT {
         }
 
         /**
-         * Test change kind of existing member from "socio numero" to "socio aspirante"
-         * can be done only if age is under 18. TO-DO -NOT FAIL WHEN AGE IS UNDER 18
-         * (WRONG)
+         * Test change kind of existing member from "socio numero" to "socio aspirante" can be done only if age is under
+         * 18. TO-DO -NOT FAIL WHEN AGE IS UNDER 18 (WRONG)
          *
          * @throws Exception When fails.
          */
@@ -291,7 +309,7 @@ class UserControllerIntegrationIT {
         }
 
         /**
-         * Test change kind of existing member from "socio numero" to "socio aspirante"
+         * Test change kind of existing member from "socio numero" to "socio aspirante".
          *
          * @throws Exception When fails.
          */
@@ -321,6 +339,12 @@ class UserControllerIntegrationIT {
                                 .andExpect(status().isBadRequest());
         }
 
+        /**
+         * Verifies that an authenticated administrator can change a registered user's member type to
+         * {@link UserType#SOCIO_FAMILIAR} and receive the updated member type in the response.
+         *
+         * @throws Exception if performing or asserting the MockMvc requests fails
+         */
         @Test
         @Transactional
         void testChangeKindOfMemberSocioNumeroSocioFamiliar() throws Exception {
@@ -356,9 +380,10 @@ class UserControllerIntegrationIT {
         }
 
         /**
-         * Change member type from.
+         * Verifies that an authenticated administrator can change a registered user's member type to
+         * {@link UserType#SOCIO_HONORARIO} and receive the updated member type in the response.
          *
-         * @throws Exception When fails.
+         * @throws Exception if performing or asserting the MockMvc requests fails
          */
         @Test
         @Transactional
@@ -395,8 +420,7 @@ class UserControllerIntegrationIT {
         }
 
         /**
-         * Check that change email for existing member returns member data with new
-         * email.
+         * Check that change email for existing member returns member data with new email.
          *
          * @throws Exception Test fails.
          */
@@ -506,8 +530,7 @@ class UserControllerIntegrationIT {
         }
 
         /**
-         * Check that try changing password of not existing member return 400 bad
-         * request.
+         * Check that try changing password of not existing member return 400 bad request.
          *
          * @throws Exception Test fails.
          */
@@ -535,8 +558,7 @@ class UserControllerIntegrationIT {
         }
 
         /**
-         * Check that try changing password of not existing member return 400 bad
-         * request.
+         * Check that try changing password of not existing member return 400 bad request.
          *
          * @throws Exception Test fails.
          */
@@ -580,6 +602,12 @@ class UserControllerIntegrationIT {
                                 .andExpect(MockMvcResultMatchers.status().isOk());
         }
 
+        /**
+         * Verifies that permanently deleting a user as an administrator allows a subsequent registration with the same
+         * user data.
+         *
+         * @throws Exception if performing or asserting the MockMvc requests fails
+         */
         @Test
         @Transactional
         void testDeleteUserCreateUserWIthSameDataIsAllowed() throws Exception {
@@ -613,8 +641,10 @@ class UserControllerIntegrationIT {
         }
 
         /**
+         * Verifies that an authenticated user can register, sign in to obtain a JWT token, and request their user data
+         * from the user endpoint.
          *
-         * @throws Exception When fails.
+         * @throws Exception if performing or asserting the MockMvc requests fails
          */
         @Test
         @Transactional
@@ -644,6 +674,12 @@ class UserControllerIntegrationIT {
                                 "Bearer " + accessToken)).andReturn().getResponse().getContentAsString();
         }
 
+        /**
+         * Verifies that attempting to update the profile image URL for a non-existent user returns HTTP 400 Bad
+         * Request.
+         *
+         * @throws Exception if performing or asserting the MockMvc request fails
+         */
         @Transactional
         @Test
         void testUploadProfileImageNoExistingUserBadRequest() throws Exception {

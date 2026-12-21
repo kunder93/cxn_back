@@ -39,8 +39,7 @@ import es.org.cxn.backapp.service.exceptions.UserServiceException;
 /**
  * Service for the Role entity domain. {@link RoleEntity}
  * <p>
- * This is a domain service just to allow the endpoints querying the entities
- * they are asked for.
+ * This is a domain service just to allow the endpoints querying the entities they are asked for.
  *
  * @author Santiago Paz Perez.
  */
@@ -61,16 +60,15 @@ public interface RoleService {
      * @param email        user unique email acting as identifier.
      * @param roleNameList List with role names that user want to add.
      * @return UserEntity with role added.
-     * @throws UserServiceException When an role with given name no exists or When
-     *                              user with given email that no exist.
+     * @throws UserServiceException When an role with given name no exists or When user with given email that no exist.
      */
     UserEntity changeUserRoles(String email, List<UserRoleName> roleNameList) throws UserServiceException;
 
     /**
      * Returns a role with the given id.
      * <p>
-     * If no instance exists with that id then an entity with a negative id is
-     * expected to be returned. Avoid returning nulls.
+     * If no instance exists with that id then an entity with a negative id is expected to be returned. Avoid returning
+     * nulls.
      *
      * @param identifier identifier of the role entity to find.
      * @return the role entity for the given id.
@@ -97,8 +95,7 @@ public interface RoleService {
      * Removes a role entity from persistence.
      *
      * @param name name of the role entity to remove.
-     * @throws RoleNameNotFoundException when a Role entity with provided name not
-     *                                   found.
+     * @throws RoleNameNotFoundException when a Role entity with provided name not found.
      */
     void remove(UserRoleName name) throws RoleNameNotFoundException;
 

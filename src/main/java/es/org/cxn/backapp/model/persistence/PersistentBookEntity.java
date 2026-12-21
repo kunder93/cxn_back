@@ -32,7 +32,6 @@ import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
-import es.org.cxn.backapp.model.BookEntity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -43,6 +42,9 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
+
+import es.org.cxn.backapp.model.BookEntity;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -50,11 +52,8 @@ import lombok.Data;
 /**
  * Book Entity.
  * <p>
- * This class represents a book entity in the system, utilizing JPA annotations
- * for persistence. It includes fields for ISBN, title, gender, publish year,
- * language, and authors. The default constructor is provided by
- * Lombok's @NoArgsConstructor annotation and is required by JPA for entity
- * instantiation.
+ * This class represents a book entity in the system, utilizing JPA annotations for persistence. It includes fields for
+ * ISBN, title, gender, publish year, language, and authors. The default constructor is provided
  * </p>
  *
  * @author Santiago Paz Perez.
@@ -117,22 +116,18 @@ public class PersistentBookEntity implements BookEntity, Comparable<PersistentBo
     private String coverSrc;
 
     /**
-     * The authors who wrote this book. This is a many-to-many relationship with the
-     * PersistentAuthorEntity.
+     * The authors who wrote this book. This is a many-to-many relationship with the PersistentAuthorEntity.
      */
-    @ManyToMany(cascade = { CascadeType.ALL }, fetch = FetchType.LAZY)
-    @JoinTable(name = "bookauthor", joinColumns = @JoinColumn(name = "book_isbn"),
+    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "bookauthor",
+            joinColumns = @JoinColumn(name = "book_isbn"),
             inverseJoinColumns = @JoinColumn(name = "author_id"))
     @Builder.Default
     private Set<PersistentAuthorEntity> authors = new HashSet<>();
 
     /**
      * Default constructor for the PersistentBookEntity class.
-     * <p>
-     * This constructor initializes a new instance of the PersistentBookEntity
-     * class. It is required for frameworks like JPA that rely on reflection to
-     * create objects.
-     * </p>
      */
     public PersistentBookEntity() {
         authors = new HashSet<>();
@@ -143,8 +138,8 @@ public class PersistentBookEntity implements BookEntity, Comparable<PersistentBo
      * Compares this book to another book based on their titles.
      *
      * @param otherBook The other book to compare to.
-     * @return A negative integer, zero, or a positive integer as this book's title
-     *         is less than, equal to, or greater than the specified book's title.
+     * @return A negative integer, zero, or a positive integer as this book's title is less than, equal to, or greater
+     *         than the specified book's title.
      */
     @Override
     public int compareTo(final PersistentBookEntity otherBook) {

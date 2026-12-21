@@ -36,24 +36,41 @@ import es.org.cxn.backapp.model.TeamEntity;
  * @param name        The name of the team.
  * @param description The description of the team.
  * @param category    The category of the team.
- * @param users       A list of users associated with the team.
+ * @param users       An immutable list of users associated with the team.
  */
 public record TeamInfoDto(String name, String description, String category, List<UserTeamInfoDto> users) {
 
-    /**
-     * Constructs a new {@code TeamInfoDto} from a given {@code TeamEntity}.
-     *
-     * @param team The {@link TeamEntity} containing the team details.
-     * @throws NullPointerException if {@code team} is {@code null}.
-     */
-    public TeamInfoDto(final TeamEntity team) {
-        this(team.getName(), team.getDescription(), team.getCategory(),
-                team.getUsersAssigned().stream()
-                        .map(u -> new UserTeamInfoDto(u.getDni(), u.getEmail(), u.getProfile().getName(),
-                                u.getProfile().getFirstSurname(), u.getProfile().getSecondSurname(),
-                                u.getProfile().getGender(), u.getProfile().getBirthDate().toString(),
-                                u.getTeamAssigned() == null ? null : u.getTeamAssigned().getName(),
-                                u.getTeamPreferred() == null ? null : u.getTeamPreferred().getName()))
-                        .toList());
-    }
+        /**
+         * Constructs a new {@code TeamInfoDto} from a given {@code TeamEntity}.
+         *
+         * @param team The {@link TeamEntity} containing the team details.
+         * @throws NullPointerException if {@code team} is {@code null}.
+         */
+        public TeamInfoDto(final TeamEntity team) {
+                this(team.getName(), team.getDescription(), team.getCategory(),
+                                team.getUsersAssigned().stream()
+                                                .map(u -> new UserTeamInfoDto(u.getDni(), u.getEmail(),
+                                                                u.getProfile().getName(),
+                                                                u.getProfile().getFirstSurname(),
+                                                                u.getProfile().getSecondSurname(),
+                                                                u.getProfile().getGender(),
+                                                                u.getProfile().getBirthDate().toString(),
+                                                                u.getTeamAssigned() == null ? null
+                                                                                : u.getTeamAssigned().getName(),
+                                                                u.getTeamPreferred() == null ? null
+                                                                                : u.getTeamPreferred().getName()))
+                                                .toList());
+        }
+
+        /**
+         * Creates an immutable defensive copy of the users list.
+         *
+         * @param name        The name of the team.
+         * @param description The description of the team.
+         * @param category    The category of the team.
+         * @param users       The users associated with the team.
+         */
+        public TeamInfoDto {
+                users = List.copyOf(users);
+        }
 }

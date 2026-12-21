@@ -34,13 +34,15 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import es.org.cxn.backapp.model.CountryEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
+
+import es.org.cxn.backapp.model.CountryEntity;
+
 import lombok.Data;
 
 /**
@@ -108,9 +110,8 @@ public class PersistentCountryEntity implements CountryEntity {
     /**
      * Default constructor for the PersistentCountryEntity class.
      * <p>
-     * This constructor initializes a new instance of the PersistentCountryEntity
-     * class. It is required for frameworks like JPA that rely on reflection to
-     * create objects.
+     * This constructor initializes a new instance of the PersistentCountryEntity class. It is required for frameworks
+     * like JPA that rely on reflection to create objects.
      * </p>
      */
     public PersistentCountryEntity() {

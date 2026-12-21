@@ -62,25 +62,68 @@ import es.org.cxn.backapp.service.impl.DefaultUserProfileImageService;
 import es.org.cxn.backapp.service.impl.storage.DefaultImageStorageService;
 import es.org.cxn.backapp.service.impl.storage.FileLocation;
 
+/**
+ * Unit tests for {@link DefaultUserProfileImageService}.
+ *
+ * <p>
+ * Verifies retrieving user profile images, saving profile image URLs (including
+ * deleting previously stored files), uploading valid multipart image files, and
+ * rejecting empty, {@code null}, or unsupported file extensions.
+ * </p>
+ *
+ * @see DefaultUserProfileImageService
+ * @see PersistentProfileImageEntity
+ */
 class UserProfileImageServiceTest {
 
+    /**
+     * Mock repository for persisting and querying {@link PersistentUserEntity}
+     * records.
+     */
     @Mock
     private UserEntityRepository userRepository;
 
+    /**
+     * Mock repository for persisting and querying
+     * {@link PersistentProfileImageEntity} records.
+     */
     @Mock
     private ImageProfileEntityRepository imageProfileEntityRepository;
 
+    /**
+     * Mock user service used to look up users by DNI or email.
+     */
     @Mock
     private UserService userService;
 
+    /**
+     * Mock storage service responsible for saving image files on disk.
+     */
     @Mock
     private DefaultImageStorageService imageStorageService;
 
+    /**
+     * Service under test with mocked dependencies injected.
+     */
     @InjectMocks
     private DefaultUserProfileImageService userProfileImageService;
 
+    /**
+     * Default constructor for the test class.
+     */
+    UserProfileImageServiceTest() {
+        // Default constructor
+    }
+
+    /**
+     * Verifies that {@link DefaultUserProfileImageService#getProfileImage(String)}
+     * returns a {@link ProfileImageResponse} with a {@code null} URL when the user
+     * has no associated profile image.
+     *
+     * @throws Exception if retrieving the profile image fails unexpectedly
+     */
     @Test
-    void getProfileImage_shouldReturnEmptyResponse_whenNoImageExists() throws Exception {
+    void getProfileImageShouldReturnEmptyResponseWhenNoImageExists() throws Exception {
         String dni = "12345678A";
         PersistentUserEntity user = new PersistentUserEntity();
         user.setDni(dni);
@@ -93,9 +136,18 @@ class UserProfileImageServiceTest {
         assertNull(response.url());
     }
 
+    /**
+     * Verifies that {@link DefaultUserProfileImageService#getProfileImage(String)}
+     * returns a non-null image URL when a stored profile image file exists for the
+     * user.
+     *
+     * @throws Exception if creating the temporary test file or reading the profile
+     *                   image fails
+     */
     @Test
-    void getProfileImage_shouldReturnImageResponse_whenStoredImageExists() throws Exception {
+    void getProfileImageShouldReturnImageResponseWhenStoredImageExists() throws Exception {
         final String dni = "12345678A";
+        final byte[] sampleImageBytes = new byte[] { 1, 2, 3 };
 
         PersistentProfileImageEntity profileImage = new PersistentProfileImageEntity();
         profileImage.setStored(true);
@@ -111,7 +163,7 @@ class UserProfileImageServiceTest {
         // Crear archivo de prueba
         File testFile = new File("src/test/resources/sample.png");
         testFile.getParentFile().mkdirs();
-        Files.write(testFile.toPath(), new byte[] { 1, 2, 3 });
+        Files.write(testFile.toPath(), sampleImageBytes);
 
         ProfileImageResponse response = userProfileImageService.getProfileImage(dni);
 
@@ -121,8 +173,16 @@ class UserProfileImageServiceTest {
         testFile.delete();
     }
 
+    /**
+     * Verifies that
+     * {@link DefaultUserProfileImageService#saveProfileImage(String, String)}
+     * creates a new {@link PersistentProfileImageEntity} and saves the user when no
+     * prior image exists.
+     *
+     * @throws Exception if saving the profile image fails unexpectedly
+     */
     @Test
-    void saveProfileImage_shouldCreateNew_whenNoPreviousImageExists() throws Exception {
+    void saveProfileImageShouldCreateNewWhenNoPreviousImageExists() throws Exception {
         String email = "test@example.com";
         String dni = "12345678A";
         String imageUrl = "http://example.com/img.png";
@@ -141,8 +201,16 @@ class UserProfileImageServiceTest {
         verify(imageProfileEntityRepository).save(any());
     }
 
+    /**
+     * Verifies that
+     * {@link DefaultUserProfileImageService#saveProfileImage(String, String)}
+     * deletes the existing file on disk when replacing a previously stored image.
+     *
+     * @throws Exception if creating the temporary file or saving the profile image
+     *                   fails
+     */
     @Test
-    void saveProfileImage_shouldDeleteOld_whenStoredTrue() throws Exception {
+    void saveProfileImageShouldDeleteOldWhenStoredTrue() throws Exception {
         String email = "test@example.com";
         String dni = "12345678A";
         String imageUrl = "http://example.com/new.png";
@@ -169,19 +237,30 @@ class UserProfileImageServiceTest {
         assertFalse(oldImage.exists());
     }
 
+    /**
+     * Verifies that
+     * {@link DefaultUserProfileImageService#saveProfileImageFile(String, MultipartFile)}
+     * stores a valid uploaded image file via {@link DefaultImageStorageService} and
+     * persists the updated user.
+     *
+     * @throws Exception if storing the uploaded file or saving the user fails
+     */
     @Test
-    void saveProfileImageFile_shouldStoreImage_whenValidFileProvided() throws Exception {
-        String dni = "12345678A";
+    void saveProfileImageFileShouldStoreImageWhenValidFileProvided() throws Exception {
+        final String dni = "12345678A";
+        final byte[] fileContent = new byte[] { 1, 2, 3 };
+        final int firstArgumentIndex = 0;
+
         PersistentUserEntity user = new PersistentUserEntity();
         user.setDni(dni);
 
-        MockMultipartFile file = new MockMultipartFile("file", "photo.png", "image/png", new byte[] { 1, 2, 3 });
+        MockMultipartFile file = new MockMultipartFile("file", "photo.png", "image/png", fileContent);
 
         when(userService.findByDni(dni)).thenReturn(user);
         when(imageStorageService.saveImage(any(), eq(FileLocation.PROFILE_IMAGES), eq(dni)))
                 .thenReturn("/fake/path/photo.png");
-        when(imageProfileEntityRepository.save(any())).thenAnswer(i -> i.getArgument(0));
-        when(userRepository.save(any())).thenAnswer(i -> i.getArgument(0));
+        when(imageProfileEntityRepository.save(any())).thenAnswer(i -> i.getArgument(firstArgumentIndex));
+        when(userRepository.save(any())).thenAnswer(i -> i.getArgument(firstArgumentIndex));
 
         PersistentUserEntity result = userProfileImageService.saveProfileImageFile(dni, file);
 
@@ -189,8 +268,16 @@ class UserProfileImageServiceTest {
         verify(imageStorageService).saveImage(any(), eq(FileLocation.PROFILE_IMAGES), eq(dni));
     }
 
+    /**
+     * Verifies that
+     * {@link DefaultUserProfileImageService#saveProfileImageFile(String, MultipartFile)}
+     * throws {@link UserServiceException} when the uploaded file has an unsupported
+     * extension.
+     *
+     * @throws UserServiceException if user lookup fails before validation
+     */
     @Test
-    void saveProfileImageFile_shouldThrow_whenInvalidExtension() throws UserServiceException {
+    void saveProfileImageFileShouldThrowWhenInvalidExtension() throws UserServiceException {
         String dni = "12345678A";
         PersistentUserEntity user = new PersistentUserEntity();
         user.setDni(dni);
@@ -205,13 +292,23 @@ class UserProfileImageServiceTest {
         assertTrue(ex.getMessage().contains("Invalid image extension"));
     }
 
+    /**
+     * Initializes Mockito mocks before each test execution.
+     */
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
     }
 
+    /**
+     * Verifies that
+     * {@link DefaultUserProfileImageService#saveProfileImageFile(String, MultipartFile)}
+     * throws {@link UserServiceException} when the original filename is empty.
+     *
+     * @throws UserServiceException if user lookup fails before filename validation
+     */
     @Test
-    void testSaveProfileImageFile_shouldThrowException_whenOriginalFilenameIsEmpty() throws UserServiceException {
+    void testSaveProfileImageFileShouldThrowExceptionWhenOriginalFilenameIsEmpty() throws UserServiceException {
         // Arrange
         final String dni = "12345678A";
         final MultipartFile mockFile = mock(MultipartFile.class);
@@ -227,8 +324,16 @@ class UserProfileImageServiceTest {
         assertEquals("Invalid file name", ex.getMessage());
     }
 
+    /**
+     * Verifies that
+     * {@link DefaultUserProfileImageService#saveProfileImageFile(String, MultipartFile)}
+     * throws {@link UserServiceException} when the original filename is
+     * {@code null}.
+     *
+     * @throws UserServiceException if user lookup fails before filename validation
+     */
     @Test
-    void testSaveProfileImageFile_shouldThrowException_whenOriginalFilenameIsNull() throws UserServiceException {
+    void testSaveProfileImageFileShouldThrowExceptionWhenOriginalFilenameIsNull() throws UserServiceException {
         // Arrange
         final String dni = "12345678A";
         final MultipartFile mockFile = mock(MultipartFile.class);

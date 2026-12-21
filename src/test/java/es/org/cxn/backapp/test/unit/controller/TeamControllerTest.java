@@ -40,8 +40,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.Collections;
 import java.util.List;
 
-import com.google.gson.Gson;
-
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -50,6 +48,8 @@ import org.springframework.http.MediaType;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
+import com.google.gson.Gson;
 
 import es.org.cxn.backapp.controller.entity.TeamController;
 import es.org.cxn.backapp.model.form.requests.team.CreateTeamRequest;
@@ -91,6 +91,13 @@ class TeamControllerTest {
          */
         @MockitoBean
         private UserDetailsService userDetailsService;
+
+        /**
+         * Default constructor for the integration test class.
+         */
+        TeamControllerTest() {
+                // Default constructor
+        }
 
         /**
          * Test for successfully adding a user to a team. It tests the scenario where a

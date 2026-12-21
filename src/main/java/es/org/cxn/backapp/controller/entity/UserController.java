@@ -28,7 +28,8 @@ package es.org.cxn.backapp.controller.entity;
  */
 
 import java.util.Map;
-import java.util.Objects;
+
+import jakarta.validation.Valid;
 
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
@@ -75,9 +76,8 @@ import es.org.cxn.backapp.service.exceptions.UserServiceException;
  * </ul>
  *
  * <p>
- * Authorization is enforced for all endpoints. The user must be authenticated
- * to access most of the methods, and specific roles (ADMIN, PRESIDENTE,
- * TESORERO, SECRETARIO) are required to access user lists.
+ * Authorization is enforced for all endpoints. The user must be authenticated to access most of the methods, and
+ * specific roles (ADMIN, PRESIDENTE, TESORERO, SECRETARIO) are required to access user lists.
  *
  * @see UserService
  * @see UserUpdateRequestForm
@@ -109,36 +109,47 @@ public class UserController {
     /**
      * Constructs a new {@code UserController} instance with the specified services.
      *
-     * @param service             the {@link UserService} instance used for managing
-     *                            user-related operations. Must not be {@code null}.
-     * @param usrProfileImageServ the {@link UserProfileImageService} instance used
-     *                            for managing user profile image operations. Must
-     *                            not be {@code null}.
-     * @throws NullPointerException if {@code service} or
-     *                              {@code usrProfileImageServ} is {@code null}.
+     * @param service             the {@link UserService} instance used for managing user-related operations. Must not
+     *                            be {@code null}.
+     * @param usrProfileImageServ the {@link UserProfileImageService} instance used for managing user profile image
+     *                            operations. Must not be {@code null}.
+     * @throws NullPointerException if {@code service} or {@code usrProfileImageServ} is {@code null}.
      */
     public UserController(final UserService service, final UserProfileImageService usrProfileImageServ) {
         super();
-        userService = Objects.requireNonNull(service, "Received a null pointer as user service");
-        userProfileImageService = Objects.requireNonNull(usrProfileImageServ,
-                "Received a null pointer as user profile image service.");
+        userService = service;
+        userProfileImageService = usrProfileImageServ;
+    }
+
+    /**
+     * Retrieves the username of the authenticated user.
+     *
+     * @return the authenticated user's username
+     * @throws ResponseStatusException if the user is not authenticated
+     */
+    private String getAuthenticatedUsername() {
+        final var authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()
+                || authentication instanceof org.springframework.security.authentication.AnonymousAuthenticationToken) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User is not authenticated");
+        }
+
+        return authentication.getName();
     }
 
     /**
      * Accepts a user as a member based on their DNI.
      *
      * <p>
-     * This method allows administrators or the president to change the status of a
-     * user to a member. The user's DNI is passed as a path variable. If the
-     * operation succeeds, a 200 OK response is returned. If any exception occurs
+     * This method allows administrators or the president to change the status of a user to a member. The user's DNI is
+     * passed as a path variable. If the operation succeeds, a 200 OK response is returned. If any exception occurs
      * during the process, a 400 Bad Request response is returned.
      * </p>
      *
      * @param userDni the DNI of the user to be accepted as a member.
-     * @return a {@link ResponseEntity} with an HTTP status of 200 if the operation
-     *         is successful.
-     * @throws ResponseStatusException if a {@link UserServiceException} occurs,
-     *                                 with an HTTP status of 400.
+     * @return a {@link ResponseEntity} with an HTTP status of 200 if the operation is successful.
+     * @throws ResponseStatusException if a {@link UserServiceException} occurs, with an HTTP status of 400.
      */
     @PatchMapping("/acceptAsMember/{userDni}")
     @PreAuthorize("hasRole('ADMIN') or hasRole('PRESIDENTE')")
@@ -157,17 +168,17 @@ public class UserController {
      * <p>
      * The user must be authenticated to access this endpoint.
      *
-     * @param userChangeEmailRequest the request containing the current and new
-     *                               email.
+     * @param userChangeEmailRequest the request containing the current and new email.
      * @return a {@link UserDataResponse} with the updated email.
      * @throws ResponseStatusException if the update fails.
      */
+    @PreAuthorize("isAuthenticated()")
     @PatchMapping("/changeEmail")
     public ResponseEntity<UserDataResponse> changeUserEmail(
-            @RequestBody final UserChangeEmailRequest userChangeEmailRequest) {
+            @Valid @RequestBody final UserChangeEmailRequest userChangeEmailRequest) {
         final UserEntity result;
 
-        final var authName = SecurityContextHolder.getContext().getAuthentication().getName();
+        final var authName = getAuthenticatedUsername();
 
         try {
             final var user = userService.findByEmail(authName);
@@ -189,15 +200,14 @@ public class UserController {
      * <p>
      * The user must be authenticated to access this endpoint.
      *
-     * @param userChangeKindMemberReq the request containing the user's email and
-     *                                new kind of member.
+     * @param userChangeKindMemberReq the request containing the user's email and new kind of member.
      * @return a {@link UserDataResponse} with the updated membership information.
      * @throws ResponseStatusException if the update fails.
      */
     @PreAuthorize("hasRole('ADMIN') or hasRole('PRESIDENTE') or " + "hasRole('SECRETARIO')")
     @PatchMapping("/changeKindOfMember")
     public ResponseEntity<UserDataResponse> changeUserKindOfMember(
-            @RequestBody final UserChangeKindMemberRequest userChangeKindMemberReq) {
+            @Valid @RequestBody final UserChangeKindMemberRequest userChangeKindMemberReq) {
         final UserEntity result;
         try {
             result = userService.changeKindMember(userChangeKindMemberReq.email(),
@@ -214,17 +224,17 @@ public class UserController {
      * <p>
      * The user must be authenticated to access this endpoint.
      *
-     * @param userChangePasswordRequest the request containing the current and new
-     *                                  password.
+     * @param userChangePasswordRequest the request containing the current and new password.
      * @return a {@link UserDataResponse} with the updated password information.
      * @throws ResponseStatusException if the update fails.
      */
+    @PreAuthorize("isAuthenticated()")
     @PatchMapping("/changePassword")
     public ResponseEntity<UserDataResponse> changeUserPassword(
-            @RequestBody final UserChangePasswordRequest userChangePasswordRequest) {
+            @Valid @RequestBody final UserChangePasswordRequest userChangePasswordRequest) {
         final UserEntity result;
         try {
-            final var authName = SecurityContextHolder.getContext().getAuthentication().getName();
+            final var authName = getAuthenticatedUsername();
             result = userService.changeUserPassword(authName, userChangePasswordRequest.currentPassword(),
                     userChangePasswordRequest.newPassword());
         } catch (UserServiceException e) {
@@ -236,15 +246,13 @@ public class UserController {
     /**
      * Permanently deletes a user from the system based on their email.
      * <p>
-     * This endpoint is restricted to users with the roles "ADMIN" or "PRESIDENTE".
-     * If the specified user cannot be found, a 404 status is returned with an
-     * appropriate message.
+     * This endpoint is restricted to users with the roles "ADMIN" or "PRESIDENTE". If the specified user cannot be
+     * found, a 404 status is returned with an appropriate message.
      *
-     * @param userEmail the email of the user to be permanently deleted; this is
-     *                  extracted from the path variable in the request.
-     * @return a {@link ResponseEntity} containing: - a success message with HTTP
-     *         status 200 if the user is deleted successfully, - an error message
-     *         with HTTP status 404 if the user cannot be found, - or an appropriate
+     * @param userEmail the email of the user to be permanently deleted; this is extracted from the path variable in the
+     *                  request.
+     * @return a {@link ResponseEntity} containing: - a success message with HTTP status 200 if the user is deleted
+     *         successfully, - an error message with HTTP status 404 if the user cannot be found, - or an appropriate
      *         HTTP error status for unexpected errors.
      */
     @DeleteMapping("/{userEmail}")
@@ -262,8 +270,7 @@ public class UserController {
      * Retrieves the list of all users' data.
      *
      * <p>
-     * Requires the user to have one of the following roles: ADMIN, PRESIDENTE,
-     * TESORERO, SECRETARIO.
+     * Requires the user to have one of the following roles: ADMIN, PRESIDENTE, TESORERO, SECRETARIO.
      *
      * @return a {@link UserListDataResponse} containing a list of all users.
      */
@@ -271,7 +278,7 @@ public class UserController {
     @PreAuthorize("hasRole('ADMIN') or hasRole('PRESIDENTE') or hasRole('TESORERO') or " + "hasRole('SECRETARIO')")
     public ResponseEntity<UserListDataResponse> getAllUserData() {
         final var users = userService.getAll();
-        HttpHeaders headers = new HttpHeaders();
+        final HttpHeaders headers = new HttpHeaders();
         headers.setCacheControl(CacheControl.noCache().mustRevalidate());
         headers.setPragma("no-cache");
         headers.setExpires(0);
@@ -285,14 +292,13 @@ public class UserController {
      * <p>
      * The user must be authenticated to access this endpoint.
      *
-     * @return a {@link UserDataResponse} containing the authenticated user's
-     *         information.
+     * @return a {@link UserDataResponse} containing the authenticated user's information.
      * @throws ResponseStatusException if the user is not authenticated.
      */
     @GetMapping()
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<UserDataResponse> getUserData() {
-        final var authName = SecurityContextHolder.getContext().getAuthentication().getName();
+        final var authName = getAuthenticatedUsername();
         try {
             final var user = userService.findByEmail(authName);
             return new ResponseEntity<>(new UserDataResponse(user), HttpStatus.OK);
@@ -302,15 +308,13 @@ public class UserController {
     }
 
     /**
-     * Retrieves the profile of a user based on their DNI (Documento Nacional de
-     * Identidad).
+     * Retrieves the profile of a user based on their DNI (Documento Nacional de Identidad).
      *
      * @param userDni the DNI of the user whose profile is to be retrieved.
-     * @return a {@link ResponseEntity} containing a {@link UserDataResponse} object
-     *         with the user's profile information and an HTTP status of 200 (OK).
-     * @throws ResponseStatusException with HTTP status 400 (BAD REQUEST) if the
-     *                                 user cannot be found or if there is an error
-     *                                 in the {@link UserService}.
+     * @return a {@link ResponseEntity} containing a {@link UserDataResponse} object with the user's profile information
+     *         and an HTTP status of 200 (OK).
+     * @throws ResponseStatusException with HTTP status 400 (BAD REQUEST) if the user cannot be found or if there is an
+     *                                 error in the {@link UserService}.
      */
     @GetMapping("/{userDni}")
     @PreAuthorize("hasRole('ADMIN') or hasRole('PRESIDENTE') or hasRole('TESORERO') or " + "hasRole('SECRETARIO')")
@@ -327,21 +331,19 @@ public class UserController {
      * Retrieves the profile image of the authenticated user.
      *
      * <p>
-     * This endpoint allows authenticated users to obtain their profile image. It
-     * retrieves the user's information based on the authenticated email and returns
-     * the profile image as a response.
+     * This endpoint allows authenticated users to obtain their profile image. It retrieves the user's information based
+     * on the authenticated email and returns the profile image as a response.
      * </p>
      *
-     * @return a {@link ResponseEntity} containing a {@link ProfileImageResponse}
-     *         with the user's profile image data, along with an HTTP status of 200
-     *         OK if successful.
-     * @throws ResponseStatusException if the user is not authenticated or if there
-     *                                 is an error retrieving the profile image,
-     *                                 resulting in a 400 Bad Request response.
+     * @return a {@link ResponseEntity} containing a {@link ProfileImageResponse} with the user's profile image data,
+     *         along with an HTTP status of 200 OK if successful.
+     * @throws ResponseStatusException if the user is not authenticated or if there is an error retrieving the profile
+     *                                 image, resulting in a 400 Bad Request response.
      */
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/obtainProfileImage")
     public ResponseEntity<ProfileImageResponse> obtainProfileImage() {
-        final var userName = SecurityContextHolder.getContext().getAuthentication().getName();
+        final var userName = getAuthenticatedUsername();
         try {
             final var user = userService.findByEmail(userName);
             final var imageProfile = userProfileImageService.getProfileImage(user.getDni());
@@ -365,8 +367,8 @@ public class UserController {
     @PostMapping()
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<UserUpdateResponseForm> updateUserData(
-            @RequestBody final UserUpdateRequestForm userUpdateRequestForm) {
-        final var userName = SecurityContextHolder.getContext().getAuthentication().getName();
+            @Valid @RequestBody final UserUpdateRequestForm userUpdateRequestForm) {
+        final var userName = getAuthenticatedUsername();
         final var userServiceUpdateForm = new UserServiceUpdateDto(userUpdateRequestForm.name(),
                 userUpdateRequestForm.firstSurname(), userUpdateRequestForm.secondSurname(),
                 userUpdateRequestForm.birthDate(), userUpdateRequestForm.gender(),
@@ -387,9 +389,10 @@ public class UserController {
      * @param profileImage el archivo de imagen a subir.
      * @return una respuesta con los datos del usuario actualizado.
      */
+    @PreAuthorize("isAuthenticated()")
     @PatchMapping("/uploadProfileImageFile")
     public ResponseEntity<ProfileImageResponse> uploadProfileImage(@RequestParam final MultipartFile profileImage) {
-        final var userName = SecurityContextHolder.getContext().getAuthentication().getName();
+        final var userName = getAuthenticatedUsername();
 
         try {
             final var userEntity = userService.findByEmail(userName);
@@ -415,25 +418,22 @@ public class UserController {
      * Updates the profile image URL for the authenticated user.
      *
      * <p>
-     * This method handles PATCH requests to update the profile image URL. It
-     * retrieves the authenticated user's name from the security context and invokes
-     * the user service to update the profile image URL. If successful, it returns a
-     * response containing the updated profile image information.
+     * This method handles PATCH requests to update the profile image URL. It retrieves the authenticated user's name
+     * from the security context and invokes the user service to update the profile image URL. If successful, it returns
+     * a response containing the updated profile image information.
      * </p>
      *
-     * @param requestBody a map containing the new profile image URL to be set under
-     *                    the key "profileImageUrl".
-     * @return a {@link ResponseEntity} containing a {@link ProfileImageResponse}
-     *         with the updated profile image data, along with an HTTP status of 200
-     *         OK if successful.
-     * @throws ResponseStatusException if the update fails due to a
-     *                                 {@link UserServiceException}, resulting in a
-     *                                 400 Bad Request response.
+     * @param requestBody a map containing the new profile image URL to be set under the key "profileImageUrl".
+     * @return a {@link ResponseEntity} containing a {@link ProfileImageResponse} with the updated profile image data,
+     *         along with an HTTP status of 200 OK if successful.
+     * @throws ResponseStatusException if the update fails due to a {@link UserServiceException}, resulting in a 400 Bad
+     *                                 Request response.
      */
+    @PreAuthorize("isAuthenticated()")
     @PatchMapping("/uploadProfileImage")
     public ResponseEntity<ProfileImageResponse> uploadProfileImageUrl(
-            @RequestBody final Map<String, String> requestBody) {
-        final var userName = SecurityContextHolder.getContext().getAuthentication().getName();
+            @Valid @RequestBody final Map<String, String> requestBody) {
+        final var userName = getAuthenticatedUsername();
         try {
             final String profileImageUrl = requestBody.get("profileImageUrl"); // Extract the value from the map
             final var userUpdated = userProfileImageService.saveProfileImage(userName, profileImageUrl);
