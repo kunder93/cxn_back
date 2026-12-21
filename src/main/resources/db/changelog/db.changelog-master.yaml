@@ -41,6 +41,9 @@ databaseChangeLog:
   - include:
       file: structure/user_dependent_family_columns.yaml
       relativeToChangelogFile: true
+  - include:
+      file: structure/organization_settings.yaml
+      relativeToChangelogFile: true
   - changeSet:
       id: initial_data
       author: Santiago
