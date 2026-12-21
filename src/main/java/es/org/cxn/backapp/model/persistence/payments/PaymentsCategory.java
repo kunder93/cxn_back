@@ -78,35 +78,27 @@ public enum PaymentsCategory {
 
     /**
      * Compares two strings ignoring ASCII letter case.
-     * <p>
-     * Only the uppercase ASCII characters {@code A-Z} are considered equivalent to their lowercase counterparts
-     * {@code a-z}. Other characters, including Unicode characters, must match exactly.
-     * </p>
      *
      * @param first  the first string to compare.
      * @param second the second string to compare.
-     * @return {@code true} if both strings are equal ignoring ASCII letter case; {@code false} otherwise, including
-     *         when either argument is {@code null}.
+     * @return {@code true} if both strings are equal ignoring ASCII letter case; {@code false} otherwise.
      */
     private static boolean equalsIgnoreAsciiCase(final String first, final String second) {
-        if (first == null || second == null || first.length() != second.length()) {
-            return false;
-        }
+        boolean equals = first != null && second != null && first.length() == second.length();
 
-        for (int i = 0; i < first.length(); i++) {
+        for (int i = 0; equals && i < first.length(); i++) {
             final char firstChar = first.charAt(i);
             final char secondChar = second.charAt(i);
 
-            if (firstChar != secondChar
-                    && (firstChar < 'A' || firstChar > 'Z'
-                            || firstChar + ('a' - 'A') != secondChar)
-                    && (secondChar < 'A' || secondChar > 'Z'
-                            || secondChar + ('a' - 'A') != firstChar)) {
-                return false;
-            }
+            final boolean sameCharacter = firstChar == secondChar;
+            final boolean firstIsUppercase = firstChar >= 'A' && firstChar <= 'Z';
+            final boolean secondIsUppercase = secondChar >= 'A' && secondChar <= 'Z';
+
+            equals = sameCharacter || (firstIsUppercase && firstChar + ('a' - 'A') == secondChar)
+                    || (secondIsUppercase && secondChar + ('a' - 'A') == firstChar);
         }
 
-        return true;
+        return equals;
     }
 
     /**

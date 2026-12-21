@@ -222,7 +222,7 @@ class ChessQuestionsControllerTest {
                 when(chessQuestionsService.add(any(String.class), any(String.class), any(String.class),
                                 any(String.class)))
                                                 .thenThrow(new IllegalArgumentException(
-                                                                "Illegal argument exception can be thrown by repository.save"));
+                                                                "Illegal arg exception thrown by repository.save"));
 
                 // Act & Assert
                 mockMvc.perform(post("/api/chessQuestion").contentType(MediaType.APPLICATION_JSON)

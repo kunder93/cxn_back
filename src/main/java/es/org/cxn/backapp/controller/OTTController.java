@@ -103,7 +103,7 @@ public class OTTController {
      * @throws ResponseStatusException if an error occurs when sending the email.
      */
     @PostMapping()
-    public ResponseEntity<String> requestOTT(@RequestBody OTTRequest request) {
+    public ResponseEntity<String> requestOTT(final @RequestBody OTTRequest request) {
         try {
             recoverPasswordService.sendToken(request.email(), request.dni());
         } catch (RecoverPasswordServiceException e) {
@@ -119,20 +119,24 @@ public class OTTController {
      * @return Respuesta indicando el éxito o fallo de la operación.
      */
     @PostMapping("/password/reset")
-    public ResponseEntity<String> resetPassword(@RequestBody ResetPasswordRequest request) {
-        try {
-            OneTimeToken verifiedToken = oneTimeTokenService
-                    .consume(new OneTimeTokenAuthenticationToken(request.token()));
-            // Verify token not null.
-            if (verifiedToken == null) {
-                return ResponseEntity.badRequest().body("Token inválido o expirado.");
-            }
+    public ResponseEntity<String> resetPassword(final @RequestBody ResetPasswordRequest request) {
+        ResponseEntity<String> response;
 
-            userService.recoverPassword(verifiedToken.getUsername(), request.newPassword());
-            return ResponseEntity.ok("Tu contraseña ha sido actualizada correctamente.");
+        try {
+            final OneTimeToken verifiedToken = oneTimeTokenService
+                    .consume(new OneTimeTokenAuthenticationToken(request.token()));
+
+            if (verifiedToken == null) {
+                response = ResponseEntity.badRequest().body("Token inválido o expirado.");
+            } else {
+                userService.recoverPassword(verifiedToken.getUsername(), request.newPassword());
+                response = ResponseEntity.ok("Tu contraseña ha sido actualizada correctamente.");
+            }
         } catch (UserServiceException | IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body("Token inválido o expirado.");
+            response = ResponseEntity.badRequest().body("Token inválido o expirado.");
         }
+
+        return response;
     }
 
 }

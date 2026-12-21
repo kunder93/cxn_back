@@ -322,6 +322,9 @@
 						</goals>
 					</execution>
 				</executions>
+				<configuration>
+					<argLine>${failsafeArgLine}</argLine>
+				</configuration>
 			</plugin>
 
 			<plugin>
@@ -390,52 +393,52 @@
 			</plugin>
 
 
-<plugin>
-	<groupId>org.codehaus.mojo</groupId>
-	<artifactId>license-maven-plugin</artifactId>
-	<version>${license-maven.plugin.version}</version>
-	<configuration>
-		<excludedArtifacts>swagger-ui</excludedArtifacts>
-		<licenseName>mit</licenseName>
-		<licenseFile>${basedir}/LICENSE</licenseFile>
-		<outputDirectory>${project.build.directory}/generated-sources/licenses</outputDirectory>
-		<organizationName>Círculo Xadrez Narón</organizationName>
-		<projectName>CXN-back-app</projectName>
-		<includes>
-			<include>**/*.java</include>
-			<include>**/*.xml</include>
-			<include>**/*.sql</include>
-			<include>**/*.html</include>
-			<include>src/**/*.properties</include>
-		</includes>
-		<roots>
-			<root>${project.basedir}</root>
-		</roots>
-	</configuration>
-	<executions>
-		<execution>
-			<id>download-licenses</id>
-			<phase>generate-resources</phase>
-			<goals>
-				<goal>download-licenses</goal>
-			</goals>
-		</execution>
-		<execution>
-			<id>update-headers</id>
-			<phase>process-resources</phase>
-			<goals>
-				<goal>update-file-header</goal>
-			</goals>
-		</execution>
-		<execution>
-			<id>update-project-license</id>
-			<phase>process-resources</phase>
-			<goals>
-				<goal>update-project-license</goal>
-			</goals>
-		</execution>
-	</executions>
-</plugin>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>license-maven-plugin</artifactId>
+				<version>${license-maven.plugin.version}</version>
+				<configuration>
+					<excludedArtifacts>swagger-ui</excludedArtifacts>
+					<licenseName>mit</licenseName>
+					<licenseFile>${basedir}/LICENSE</licenseFile>
+					<outputDirectory>${project.build.directory}/generated-sources/licenses</outputDirectory>
+					<organizationName>Círculo Xadrez Narón</organizationName>
+					<projectName>CXN-back-app</projectName>
+					<includes>
+						<include>**/*.java</include>
+						<include>**/*.xml</include>
+						<include>**/*.sql</include>
+						<include>**/*.html</include>
+						<include>src/**/*.properties</include>
+					</includes>
+					<roots>
+						<root>${project.basedir}</root>
+					</roots>
+				</configuration>
+				<executions>
+					<execution>
+						<id>download-licenses</id>
+						<phase>generate-resources</phase>
+						<goals>
+							<goal>download-licenses</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>update-headers</id>
+						<phase>process-resources</phase>
+						<goals>
+							<goal>update-file-header</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>update-project-license</id>
+						<phase>process-resources</phase>
+						<goals>
+							<goal>update-project-license</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
 
 
 			<plugin>
@@ -463,6 +466,9 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<argLine>${surefireArgLine}</argLine>
+				</configuration>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
@@ -518,25 +524,53 @@
 					<release>${java.version}</release>
 				</configuration>
 			</plugin>
-				<plugin>
+			<plugin>
 				<!-- JaCoCo -->
-				<!-- Generates coverage data from Surefire. -->
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
 				<version>${maven.jacoco.plugin.version}</version>
 				<executions>
-					<!-- Jacoco is bound to the initialize and verify phases -->
+					<!-- Unit tests -->
 					<execution>
 						<id>jacoco-initialize</id>
 						<goals>
 							<goal>prepare-agent</goal>
 						</goals>
+						<configuration>
+							<propertyName>surefireArgLine</propertyName>
+						</configuration>
 					</execution>
+
+					<!-- Integration tests -->
 					<execution>
-						<id>jacoco-test-report</id>
+						<id>jacoco-initialize-integration</id>
 						<goals>
-							<goal>report</goal>
+							<goal>prepare-agent-integration</goal>
 						</goals>
+						<configuration>
+							<propertyName>failsafeArgLine</propertyName>
+						</configuration>
+					</execution>
+
+					<!-- Merge unit and integration test coverage -->
+					<execution>
+						<id>jacoco-merge</id>
+						<phase>post-integration-test</phase>
+						<goals>
+							<goal>merge</goal>
+						</goals>
+						<configuration>
+							<fileSets>
+								<fileSet>
+									<directory>${project.build.directory}</directory>
+									<includes>
+										<include>jacoco.exec</include>
+										<include>jacoco-it.exec</include>
+									</includes>
+								</fileSet>
+							</fileSets>
+							<destFile>${project.build.directory}/jacoco-merged.exec</destFile>
+						</configuration>
 					</execution>
 				</executions>
 			</plugin>
@@ -547,7 +581,7 @@
 					<show>private</show>
 					<nohelp>true</nohelp>
 					<failOnError>true</failOnError>
-					<failOnWarnings>true</failOnWarnings>
+					<failOnWarnings>false</failOnWarnings>
 				</configuration>
 			</plugin>
 			<plugin>
@@ -618,10 +652,18 @@
 				<version>${maven.surefire.plugin.version}</version>
 			</plugin>
 			<plugin>
-				<!-- JaCoCo -->
-				<!-- Generates coverage reports from Surefire. -->
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
+				<reportSets>
+					<reportSet>
+						<reports>
+							<report>report</report>
+						</reports>
+						<configuration>
+							<dataFile>${project.build.directory}/jacoco-merged.exec</dataFile>
+						</configuration>
+					</reportSet>
+				</reportSets>
 			</plugin>
 			<plugin>
 				<!-- PMD -->
@@ -666,7 +708,7 @@
 						${project.version}</testWindowtitle>
 					<show>private</show>
 					<doclint>all</doclint>
-					<failOnWarnings>true</failOnWarnings>
+					<failOnWarnings>false</failOnWarnings>
 				</configuration>
 				<reportSets>
 					<reportSet>

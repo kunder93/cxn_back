@@ -125,8 +125,8 @@ public class DefaultJwtUtils {
     /**
      * Extracts the expiration time from the token as an Instant.
      *
-     * @param token JWT token to inspect
-     * @return Instant representing token expiration time
+     * @param token JWT token to inspect.
+     * @return Instant representing token expiration time.
      */
     public Instant extractExpiration(final String token) {
         return extractClaim(token, claims -> claims.getExpiration()).toInstant();
@@ -166,7 +166,7 @@ public class DefaultJwtUtils {
      * @throws JwtException if the token cannot be parsed
      */
     public boolean isTokenExpired(final String token) {
-        boolean isExpired = false;
+        boolean isExpired;
 
         try {
             final Instant expiration = extractExpiration(token);
@@ -174,6 +174,7 @@ public class DefaultJwtUtils {
         } catch (ExpiredJwtException ex) {
             isExpired = true;
         }
+
         return isExpired;
     }
 
@@ -208,11 +209,15 @@ public class DefaultJwtUtils {
      *         </ul>
      */
     public boolean validateToken(final String token, final UserDetails userDetails) {
+        boolean isValid = false;
+
         try {
             final String username = extractUsername(token);
-            return username.equals(userDetails.getUsername()) && !isTokenExpired(token);
+            isValid = username.equals(userDetails.getUsername()) && !isTokenExpired(token);
         } catch (ExpiredJwtException ex) {
-            return false;
+            isValid = false;
         }
+
+        return isValid;
     }
 }

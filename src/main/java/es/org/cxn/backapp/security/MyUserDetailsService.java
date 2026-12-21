@@ -33,6 +33,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import es.org.cxn.backapp.repository.UserEntityRepository;
 
@@ -43,7 +44,7 @@ import es.org.cxn.backapp.repository.UserEntityRepository;
  *
  */
 @Service
-public final class MyUserDetailsService implements UserDetailsService {
+public class MyUserDetailsService implements UserDetailsService {
 
     /**
      * User repository field.
@@ -64,6 +65,7 @@ public final class MyUserDetailsService implements UserDetailsService {
      * Load User by user email as user identifier.
      */
     @Override
+    @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(final String email) {
         final String normalizedEmail = email.trim().toLowerCase(Locale.ROOT); // Normalize email
 

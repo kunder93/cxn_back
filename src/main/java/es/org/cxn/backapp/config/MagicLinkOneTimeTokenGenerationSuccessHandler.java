@@ -96,12 +96,12 @@ public class MagicLinkOneTimeTokenGenerationSuccessHandler implements OneTimeTok
     @Override
     public void handle(final HttpServletRequest request, final HttpServletResponse response,
             final OneTimeToken oneTimeToken) throws IOException, ServletException {
-        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(UrlUtils.buildFullRequestUrl(request))
+        final UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(UrlUtils.buildFullRequestUrl(request))
                 .replacePath(request.getContextPath()).replaceQuery(null).fragment(null).path("/login/ott")
                 .queryParam("token", oneTimeToken.getTokenValue());
 
-        String magicLink = builder.toUriString();
-        String email = oneTimeToken.getUsername();
+        final String magicLink = builder.toUriString();
+        final String email = oneTimeToken.getUsername();
 
         try {
             this.emailService.sendRecoverPasswordEmail(email, email, magicLink);

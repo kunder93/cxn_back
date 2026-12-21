@@ -93,8 +93,9 @@ public final class DefaultRecoverPasswordService implements RecoverPasswordServi
     }
 
     @Override
-    public void resetPassword(String token, String newPassword, String dni) throws RecoverPasswordServiceException {
-        OneTimeToken verifiedToken = oneTimeTokenService.consume(new OneTimeTokenAuthenticationToken(token));
+    public void resetPassword(final String token, final String newPassword, final String dni)
+            throws RecoverPasswordServiceException {
+        final OneTimeToken verifiedToken = oneTimeTokenService.consume(new OneTimeTokenAuthenticationToken(token));
         // Verify token not null.
         if (verifiedToken == null) {
             throw new RecoverPasswordServiceException("Token inválido o expirado");
@@ -106,13 +107,13 @@ public final class DefaultRecoverPasswordService implements RecoverPasswordServi
             }
             userService.recoverPassword(verifiedToken.getUsername(), newPassword);
         } catch (UserServiceException e) {
-            throw new RecoverPasswordServiceException("User not found.");
+            throw new RecoverPasswordServiceException("User not found.", e);
         }
 
     }
 
     @Override
-    public void sendToken(String email, String userDni) throws RecoverPasswordServiceException {
+    public void sendToken(final String email, final String userDni) throws RecoverPasswordServiceException {
         try {
             final var normEmail = normalizeEmail(email);
             final var userByEmail = userService.findByEmail(normEmail);
@@ -120,10 +121,10 @@ public final class DefaultRecoverPasswordService implements RecoverPasswordServi
             if (!userByEmail.equals(userByDni)) {
                 throw new RecoverPasswordServiceException("User dni and user email not equals.");
             }
-            OneTimeToken token = oneTimeTokenService.generate(new GenerateOneTimeTokenRequest(normEmail));
+            final OneTimeToken token = oneTimeTokenService.generate(new GenerateOneTimeTokenRequest(normEmail));
             emailService.sendRecoverPasswordEmail(normEmail, userDni, token.getTokenValue());
         } catch (MessagingException | IOException | UserServiceException e) {
-            throw new RecoverPasswordServiceException("Cannot send token.");
+            throw new RecoverPasswordServiceException("Cannot send token.", e);
         }
     }
 

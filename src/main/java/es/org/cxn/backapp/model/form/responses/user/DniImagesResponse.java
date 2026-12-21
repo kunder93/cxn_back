@@ -72,20 +72,21 @@ public record DniImagesResponse(byte[] frontImage, byte[] backImage) {
     /**
      * Checks whether two responses contain equal image data.
      *
-     * @param obj the object to compare
-     * @return true if both images are equal
+     * @param obj the object to compare.
+     * @return true if both images are equal.
      */
     @Override
     public boolean equals(final Object obj) {
-        if (this == obj) {
-            return true;
+        boolean equals = this == obj;
+
+        if (!equals && obj != null && getClass() == obj.getClass()) {
+            final DniImagesResponse that = (DniImagesResponse) obj;
+
+            equals = Arrays.equals(frontImage, that.frontImage)
+                    && Arrays.equals(backImage, that.backImage);
         }
-        if (obj == null || getClass() != obj.getClass()) {
-            return false;
-        }
-        DniImagesResponse that = (DniImagesResponse) obj;
-        return Arrays.equals(frontImage, that.frontImage)
-                && Arrays.equals(backImage, that.backImage);
+
+        return equals;
     }
 
     /**

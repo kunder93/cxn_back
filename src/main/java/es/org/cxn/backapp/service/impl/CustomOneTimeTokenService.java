@@ -131,14 +131,15 @@ public class CustomOneTimeTokenService implements OneTimeTokenService {
     @Override
     @Transactional
     public OneTimeToken generate(final GenerateOneTimeTokenRequest request) {
-        var user = userRepository.findByEmail(request.getUsername())
+        final var user = userRepository.findByEmail(request.getUsername())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-        String tokenValue = UUID.randomUUID().toString();
-        Instant expiresAt = Instant.now().plusSeconds(TOKEN_VALIDITY_SECONDS);
+        final String tokenValue = UUID.randomUUID().toString();
+        final Instant expiresAt = Instant.now().plusSeconds(TOKEN_VALIDITY_SECONDS);
 
-        PersistentOneTimeTokenEntity entity = PersistentOneTimeTokenEntity.builder().tokenValue(tokenValue).user(user)
-                .expiredAt(expiresAt).build();
+        final PersistentOneTimeTokenEntity entity
+                = PersistentOneTimeTokenEntity.builder().tokenValue(tokenValue).user(user)
+                        .expiredAt(expiresAt).build();
 
         tokenRepository.save(entity);
 

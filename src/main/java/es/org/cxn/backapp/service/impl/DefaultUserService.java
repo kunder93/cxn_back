@@ -121,6 +121,11 @@ public final class DefaultUserService implements UserService {
     private static final Logger LOGGER = LoggerFactory.getLogger(DefaultUserService.class);
 
     /**
+     * Placeholder date used when the federation DNI has never been updated.
+     */
+    private static final LocalDate NO_DNI_UPDATE_DATE = LocalDate.of(1900, 2, 2);
+
+    /**
      * Repository for the user entities handled by the service.
      */
     private final UserEntityRepository userRepository;
@@ -156,6 +161,160 @@ public final class DefaultUserService implements UserService {
     private final BCryptPasswordEncoder passwordEncoder;
 
     /**
+     * Resolves the sponsoring member's full name for dependent family registrations.
+     *
+     * @param userDetails registration details.
+     * @return trimmed sponsor name, or {@code null} if the registration is independent.
+     * @throws UserServiceException if the sponsor name is missing for a dependent.
+     */
+    private static String resolveSponsorFullName(final UserRegistrationDetailsDto userDetails)
+            throws UserServiceException {
+        if (!Boolean.TRUE.equals(userDetails.isDependentFamilyMember())) {
+            return null;
+        }
+
+        final String sponsorFullName = userDetails.dependentSponsorFullName();
+
+        if (sponsorFullName == null || sponsorFullName.isBlank()) {
+            throw new UserServiceException("Dependent family member requires sponsor full name.");
+        }
+
+        return sponsorFullName.trim();
+    }
+
+    /**
+     * Creates the user's persistent address.
+     *
+     * @param userDetails registration details containing address information.
+     * @param user        user entity associated with the address.
+     * @return initialized persistent address.
+     * @throws UserServiceException if the country or subdivision cannot be found.
+     */
+    private PersistentAddressEntity createAddress(
+            final UserRegistrationDetailsDto userDetails,
+            final PersistentUserEntity user) throws UserServiceException {
+        final var addressDetails = userDetails.addressDetails();
+
+        final PersistentAddressEntity address = new PersistentAddressEntity();
+        address.setApartmentNumber(addressDetails.apartmentNumber());
+        address.setBuilding(addressDetails.building());
+        address.setCity(addressDetails.city());
+        address.setPostalCode(addressDetails.postalCode());
+        address.setStreet(addressDetails.street());
+
+        final var countryOptional = countryRepository.findById(addressDetails.countryNumericCode());
+        if (countryOptional.isEmpty()) {
+            throw new UserServiceException(
+                    "Country with code: " + addressDetails.countryNumericCode() + " not found.");
+        }
+        address.setCountry(countryOptional.get());
+
+        final var subdivisionOptional = countrySubdivisionRepo.findByName(
+                addressDetails.countrySubdivisionName());
+        if (subdivisionOptional.isEmpty()) {
+            throw new UserServiceException(
+                    "Country subdivision with code: " + addressDetails.countrySubdivisionName() + " not found.");
+        }
+        address.setCountrySubdivision(subdivisionOptional.get());
+
+        address.setUser(user);
+
+        return address;
+    }
+
+    /**
+     * Creates the initial federation state for a newly registered user.
+     *
+     * @param dni user DNI.
+     * @return initialized federation state.
+     */
+    private static PersistentFederateStateEntity createFederateState(final String dni) {
+        final PersistentFederateStateEntity federateState = new PersistentFederateStateEntity();
+        federateState.setUserDni(dni);
+        federateState.setState(FederateState.NO_FEDERATE);
+        federateState.setDniBackImageUrl("");
+        federateState.setDniFrontImageUrl("");
+        federateState.setAutomaticRenewal(false);
+        federateState.setDniLastUpdate(NO_DNI_UPDATE_DATE);
+
+        return federateState;
+    }
+
+    /**
+     * Validates that the supplied password is not null or blank.
+     *
+     * @param password raw password.
+     * @throws UserServiceException if the password is invalid.
+     */
+    private static void validatePassword(final String password) throws UserServiceException {
+        if (password == null || password.isBlank()) {
+            throw new UserServiceException("Password must not be null or blank.");
+        }
+    }
+
+    /**
+     * Validates that no user with the supplied DNI already exists.
+     *
+     * @param dni user DNI.
+     * @throws UserServiceException if the DNI already exists.
+     */
+    private void validateUserDoesNotExist(final String dni) throws UserServiceException {
+        if (userRepository.findByDni(dni).isPresent()) {
+            throw new UserServiceException(USER_DNI_EXISTS_MESSAGE);
+        }
+    }
+
+    /**
+     * Validates that no user with the supplied email already exists.
+     *
+     * @param email normalized email address.
+     * @throws UserServiceException if the email already exists.
+     */
+    private void validateEmailDoesNotExist(final String email) throws UserServiceException {
+        if (userRepository.findByEmail(email).isPresent()) {
+            throw new UserServiceException(USER_EMAIL_EXISTS_MESSAGE);
+        }
+    }
+
+    /**
+     * Creates the user profile from the registration details.
+     *
+     * @param userDetails     registration details.
+     * @param sponsorFullName sponsoring member's full name, if applicable.
+     * @return initialized user profile.
+     */
+    private static UserProfile createUserProfile(
+            final UserRegistrationDetailsDto userDetails,
+            final String sponsorFullName) {
+        final UserProfile userProfile = new UserProfile();
+        userProfile.setName(userDetails.name());
+        userProfile.setFirstSurname(userDetails.firstSurname());
+        userProfile.setSecondSurname(userDetails.secondSurname());
+        userProfile.setGender(userDetails.gender());
+        userProfile.setBirthDate(userDetails.birthDate());
+        userProfile.setDependentSponsorFullName(sponsorFullName);
+
+        return userProfile;
+    }
+
+    /**
+     * Converts a {@link UserEntity} to a {@link PersistentUserEntity} if the provided entity is of the expected type.
+     *
+     * @param userEntity the {@link UserEntity} to be converted
+     * @return the {@link PersistentUserEntity} instance if the provided entity is of the expected type
+     * @throws UserServiceException if the provided entity is not an instance of {@link PersistentUserEntity}
+     */
+    private static PersistentUserEntity asPersistentUserEntity(final UserEntity userEntity)
+            throws UserServiceException {
+        if (userEntity instanceof PersistentUserEntity persistentUserEntity) {
+            return persistentUserEntity;
+        } else {
+            throw new UserServiceException("User entity is not of expected type.");
+        }
+
+    }
+
+    /**
      * Constructs a DefaultUserService with the specified repositories and image storage service.
      *
      * @param userRepo          The user repository {@link UserEntityRepository} used for user-related operations.
@@ -184,23 +343,6 @@ public final class DefaultUserService implements UserService {
         this.paymentsService = paymentsServ;
         this.roleService = roleServ;
         this.passwordEncoder = passwordEncoder;
-    }
-
-    /**
-     * Converts a {@link UserEntity} to a {@link PersistentUserEntity} if the provided entity is of the expected type.
-     *
-     * @param userEntity the {@link UserEntity} to be converted
-     * @return the {@link PersistentUserEntity} instance if the provided entity is of the expected type
-     * @throws UserServiceException if the provided entity is not an instance of {@link PersistentUserEntity}
-     */
-    private static PersistentUserEntity asPersistentUserEntity(final UserEntity userEntity)
-            throws UserServiceException {
-        if (userEntity instanceof PersistentUserEntity persistentUserEntity) {
-            return persistentUserEntity;
-        } else {
-            throw new UserServiceException("User entity is not of expected type.");
-        }
-
     }
 
     /**
@@ -274,6 +416,7 @@ public final class DefaultUserService implements UserService {
     }
 
     @Override
+    @Transactional
     public UserEntity acceptUserAsMember(final String userDni) throws UserServiceException {
         LOGGER.info("acceptUserAsMember: Inicio para userDni={}", sanitizeForLog(userDni));
 
@@ -305,97 +448,41 @@ public final class DefaultUserService implements UserService {
 
     @Override
     public UserEntity add(final UserRegistrationDetailsDto userDetails) throws UserServiceException {
-        final var dni = userDetails.dni();
-        final var noVeridicDniDate = LocalDate.of(1900, 2, 2);
+        final String dni = userDetails.dni();
         final String rawPassword = userDetails.password();
-        if (rawPassword == null || rawPassword.isBlank()) {
-            throw new UserServiceException("Password must not be null or blank.");
-        }
-        if (userRepository.findByDni(dni).isPresent()) {
-            throw new UserServiceException(USER_DNI_EXISTS_MESSAGE);
-        }
-        final var email = normalizeEmail(userDetails.email());
-        if (userRepository.findByEmail(email).isPresent()) {
-            throw new UserServiceException(USER_EMAIL_EXISTS_MESSAGE);
-        }
-        final boolean isDependent = Boolean.TRUE.equals(userDetails.isDependentFamilyMember());
-        final String rawSponsor = userDetails.dependentSponsorFullName();
-        final String sponsorFullName;
-        if (isDependent) {
-            if (rawSponsor == null || rawSponsor.isBlank()) {
-                throw new UserServiceException("Dependent family member requires sponsor full name.");
-            }
-            sponsorFullName = rawSponsor.trim();
-        } else {
-            sponsorFullName = null;
-        }
+
+        validatePassword(rawPassword);
+        validateUserDoesNotExist(dni);
+
+        final String email = normalizeEmail(userDetails.email());
+        validateEmailDoesNotExist(email);
+
+        final String sponsorFullName = resolveSponsorFullName(userDetails);
         final UserType resolvedKindMember = resolveKindMember(
                 userDetails.isDependentFamilyMember(),
                 sponsorFullName,
                 userDetails.birthDate());
 
-        final UserProfile userProfile = new UserProfile();
-        userProfile.setName(userDetails.name());
-        userProfile.setFirstSurname(userDetails.firstSurname());
-        userProfile.setSecondSurname(userDetails.secondSurname());
-        userProfile.setGender(userDetails.gender());
-        userProfile.setBirthDate(userDetails.birthDate());
-        userProfile.setDependentSponsorFullName(sponsorFullName);
-
+        final UserProfile userProfile = createUserProfile(userDetails, sponsorFullName);
         final String encodedPassword = Objects.requireNonNull(
                 passwordEncoder.encode(rawPassword),
                 "Password encoder returned null.");
 
-        final var saveBuidler = PersistentUserEntity.builder()
+        final PersistentUserEntity user = PersistentUserEntity.builder()
                 .dni(dni)
                 .enabled(true)
                 .password(encodedPassword)
                 .profile(userProfile)
                 .email(email)
-                .kindMember(resolvedKindMember);
+                .kindMember(resolvedKindMember)
+                .build();
 
-        final var save = saveBuidler.build();
-        final var addressDetails = userDetails.addressDetails();
-        final var apartmentNumber = addressDetails.apartmentNumber();
-        final var building = addressDetails.building();
-        final var city = addressDetails.city();
-        final var postalCode = addressDetails.postalCode();
-        final var street = addressDetails.street();
-        final var countryNumericCode = addressDetails.countryNumericCode();
+        final PersistentAddressEntity address = createAddress(userDetails, user);
+        user.setAddress(address);
 
-        final var address = new PersistentAddressEntity();
-        address.setApartmentNumber(apartmentNumber);
-        address.setBuilding(building);
-        address.setCity(city);
-        address.setPostalCode(postalCode);
-        address.setStreet(street);
+        user.setFederateState(createFederateState(dni));
 
-        final var countryOptional = countryRepository.findById(countryNumericCode);
-        if (countryOptional.isEmpty()) {
-            throw new UserServiceException("Country with code: " + countryNumericCode + " not found.");
-        }
-        address.setCountry(countryOptional.get());
-
-        final var countrySubdivisionName = addressDetails.countrySubdivisionName();
-        final var countryDivisionOptional = countrySubdivisionRepo.findByName(countrySubdivisionName);
-        if (countryDivisionOptional.isEmpty()) {
-            throw new UserServiceException(
-                    "Country subdivision with code: " + countrySubdivisionName + " not found.");
-        }
-        address.setCountrySubdivision(countryDivisionOptional.get());
-        address.setUser(save);
-        save.setAddress(address);
-
-        final PersistentFederateStateEntity federateState = new PersistentFederateStateEntity();
-        federateState.setUserDni(dni);
-        federateState.setState(FederateState.NO_FEDERATE);
-        federateState.setDniBackImageUrl("");
-        federateState.setDniFrontImageUrl("");
-        federateState.setAutomaticRenewal(false);
-        federateState.setDniLastUpdate(noVeridicDniDate);
-        save.setFederateState(federateState);
-
-        return userRepository.save(save);
+        return userRepository.save(user);
     }
 
     /**

@@ -33,7 +33,6 @@ import java.io.Serial;
  * Exception thrown by recover password service.
  *
  * @author Santiago Paz.
- *
  */
 public final class RecoverPasswordServiceException extends Exception {
 
@@ -52,4 +51,13 @@ public final class RecoverPasswordServiceException extends Exception {
         super(value);
     }
 
+    /**
+     * Constructor with the original cause.
+     *
+     * @param value exception message.
+     * @param cause original exception.
+     */
+    public RecoverPasswordServiceException(final String value, final Throwable cause) {
+        super(value, cause);
+    }
 }

@@ -295,7 +295,7 @@ public final class DefaultPaymentsService implements PaymentsService {
 
         final var listPaymentEntity = paymentsRepository.findByUserDni(userDni);
 
-        List<PaymentDetails> result = new ArrayList<>();
+        final List<PaymentDetails> result = new ArrayList<>();
 
         listPaymentEntity.forEach((PersistentPaymentsEntity entity) -> {
             result.add(new PaymentDetails(entity));
@@ -314,7 +314,7 @@ public final class DefaultPaymentsService implements PaymentsService {
         }
         final var userEntity = userOpt.get();
         final var listPaymentsEntity = paymentsRepository.findByUserDni(userEntity.getDni());
-        List<PaymentDetails> result = new ArrayList<>();
+        final List<PaymentDetails> result = new ArrayList<>();
 
         listPaymentsEntity.forEach((PersistentPaymentsEntity payment) -> {
             result.add(new PaymentDetails(payment));

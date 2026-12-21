@@ -47,12 +47,11 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 /**
- * Book Entity.
+ * Book author entity.
+ *
  * <p>
- * This makes use of JPA annotations for the persistence configuration.
- * <p>
- * The default constructor is provided by Lombok's @NoArgsConstructor annotation. This default constructor is required
- * by JPA for entity instantiation.
+ * This entity uses JPA annotations for persistence configuration.
+ * </p>
  *
  * @author Santiago Paz Perez.
  */

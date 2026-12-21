@@ -129,20 +129,22 @@ public class PersistentTeamEntity implements TeamEntity {
     /**
      * Redefines equality based on {@code name}, {@code category}, and {@code description}.
      *
-     * @param o the object to compare with.
+     * @param obj the object to compare with.
      * @return true if the given object is equal to this team, false otherwise.
      */
     @Override
-    public boolean equals(final Object o) {
-        if (this == o) {
-            return true;
+    public boolean equals(final Object obj) {
+        boolean equals = this == obj;
+
+        if (!equals && obj instanceof PersistentTeamEntity) {
+            final PersistentTeamEntity that = (PersistentTeamEntity) obj;
+
+            equals = Objects.equals(name, that.name)
+                    && Objects.equals(category, that.category)
+                    && Objects.equals(description, that.description);
         }
-        if (!(o instanceof PersistentTeamEntity)) {
-            return false;
-        }
-        PersistentTeamEntity that = (PersistentTeamEntity) o;
-        return Objects.equals(name, that.name) && Objects.equals(category, that.category)
-                && Objects.equals(description, that.description);
+
+        return equals;
     }
 
     /**

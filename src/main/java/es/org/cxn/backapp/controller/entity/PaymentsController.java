@@ -165,11 +165,11 @@ public class PaymentsController {
     @GetMapping()
     public ResponseEntity<Set<PaymentDetails>> getOwnPayments() {
         final var userEmail = getAuthenticatedUserEmail();
-        List<PaymentDetails> userPayments;
+        final List<PaymentDetails> userPayments;
         try {
             userPayments = paymentsService.getUserPaymentsByEmail(userEmail);
 
-            Set<PaymentDetails> response = new HashSet<>();
+            final Set<PaymentDetails> response = new HashSet<>();
 
             userPayments.forEach((PaymentDetails payment) -> response
                     .add(new PaymentDetails(payment.id(), payment.title(), payment.description(), payment.amount(),

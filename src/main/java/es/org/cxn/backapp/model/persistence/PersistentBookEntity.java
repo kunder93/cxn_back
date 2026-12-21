@@ -53,8 +53,7 @@ import lombok.Data;
  * Book Entity.
  * <p>
  * This class represents a book entity in the system, utilizing JPA annotations for persistence. It includes fields for
- * ISBN, title, gender, publish year, language, and authors. The default constructor is provided by
- * Lombok's @NoArgsConstructor annotation and is required by JPA for entity instantiation.
+ * ISBN, title, gender, publish year, language, and authors. The default constructor is provided
  * </p>
  *
  * @author Santiago Paz Perez.
@@ -119,18 +118,16 @@ public class PersistentBookEntity implements BookEntity, Comparable<PersistentBo
     /**
      * The authors who wrote this book. This is a many-to-many relationship with the PersistentAuthorEntity.
      */
-    @ManyToMany(cascade = { CascadeType.ALL }, fetch = FetchType.LAZY)
-    @JoinTable(name = "bookauthor", joinColumns = @JoinColumn(name = "book_isbn"),
+    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE }, fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "bookauthor",
+            joinColumns = @JoinColumn(name = "book_isbn"),
             inverseJoinColumns = @JoinColumn(name = "author_id"))
     @Builder.Default
     private Set<PersistentAuthorEntity> authors = new HashSet<>();
 
     /**
      * Default constructor for the PersistentBookEntity class.
-     * <p>
-     * This constructor initializes a new instance of the PersistentBookEntity class. It is required for frameworks like
-     * JPA that rely on reflection to create objects.
-     * </p>
      */
     public PersistentBookEntity() {
         authors = new HashSet<>();

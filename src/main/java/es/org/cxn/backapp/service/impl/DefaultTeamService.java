@@ -37,6 +37,7 @@ import org.springframework.stereotype.Service;
 import es.org.cxn.backapp.model.FederateState;
 import es.org.cxn.backapp.model.UserEntity;
 import es.org.cxn.backapp.model.persistence.team.PersistentTeamEntity;
+import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
 import es.org.cxn.backapp.repository.TeamEntityRepository;
 import es.org.cxn.backapp.repository.UserEntityRepository;
 import es.org.cxn.backapp.service.TeamService;
@@ -68,6 +69,48 @@ public final class DefaultTeamService implements TeamService {
     private final UserEntityRepository userRepository;
 
     /**
+     * Updates the preferred team of a user, adding or removing the corresponding relationship.
+     *
+     * @param userEntity the user whose preference must be updated.
+     * @param teamEntity the team selected as preference.
+     */
+    private void updateTeamPreference(final UserEntity userEntity, final PersistentTeamEntity teamEntity) {
+        final PersistentUserEntity persistentUser = (PersistentUserEntity) userEntity;
+        final var currentPreferredTeam = userEntity.getTeamPreferred();
+
+        if (currentPreferredTeam != null && currentPreferredTeam.getName().equals(teamEntity.getName())) {
+            teamEntity.getUsersPreferred().remove(persistentUser);
+            userEntity.setTeamPreferred(null);
+        } else {
+            if (currentPreferredTeam != null) {
+                currentPreferredTeam.getUsersPreferred().remove(persistentUser);
+            }
+
+            userEntity.setTeamPreferred(teamEntity);
+            teamEntity.getUsersPreferred().add(persistentUser);
+        }
+    }
+
+    /**
+     * Creates the user team information DTO.
+     *
+     * @param userEntity the user whose team information is required.
+     * @return the user team information.
+     */
+    private UserTeamInfoDto createUserTeamInfo(final UserEntity userEntity) {
+        return new UserTeamInfoDto(
+                userEntity.getDni(),
+                userEntity.getEmail(),
+                userEntity.getProfile().getName(),
+                userEntity.getProfile().getFirstSurname(),
+                userEntity.getProfile().getSecondSurname(),
+                userEntity.getProfile().getGender(),
+                userEntity.getProfile().getBirthDate().toString(),
+                userEntity.getTeamAssigned() == null ? null : userEntity.getTeamAssigned().getName(),
+                userEntity.getTeamPreferred() == null ? null : userEntity.getTeamPreferred().getName());
+    }
+
+    /**
      * Constructs a new {@code DefaultTeamService} with the given team repository.
      *
      * @param teamRepo the team repository; must not be null.
@@ -92,15 +135,15 @@ public final class DefaultTeamService implements TeamService {
         if (userOptional.isEmpty()) {
             throw new TeamServiceException(userNotFoundMessage(userEmail));
         }
-        var userEntity = userOptional.get();
-        var teamEntity = teamOptional.get();
+        final var userEntity = userOptional.get();
+        final var teamEntity = teamOptional.get();
 
         if (userEntity.getTeamAssigned() != null) {
             throw new TeamServiceException("User with email: " + userEmail + " have assigned team.");
         }
 
         userEntity.setTeamAssigned(teamEntity);
-        var teamUsers = teamEntity.getUsersAssigned();
+        final var teamUsers = teamEntity.getUsersAssigned();
         teamUsers.add(userEntity);
         teamEntity.setUsersAssigned(teamUsers);
         final var savedTeamEntity = teamRepository.save(teamEntity);
@@ -113,10 +156,13 @@ public final class DefaultTeamService implements TeamService {
     public UserTeamInfoDto addOrRemoveTeamPreference(final String userEmail, final String teamName)
             throws TeamServiceException {
         final var teamOptional = teamRepository.findById(teamName);
+
         if (teamOptional.isEmpty()) {
             throw new TeamServiceException(teamNotFoundMessage(teamName));
         }
+
         final var userOptional = userRepository.findByEmail(userEmail);
+
         if (userOptional.isEmpty()) {
             throw new TeamServiceException(userNotFoundMessage(userEmail));
         }
@@ -124,40 +170,16 @@ public final class DefaultTeamService implements TeamService {
         final var userEntity = userOptional.get();
         final var teamEntity = teamOptional.get();
 
-        if (!userEntity.getFederateState().getState().equals(FederateState.FEDERATE)) {
+        if (userEntity.getFederateState().getState() != FederateState.FEDERATE) {
             throw new TeamServiceException("Member with email: " + userEmail + " is not federated.");
         }
 
-        if (userEntity.getTeamPreferred() != null) {
-            if (userEntity.getTeamPreferred().getName().equals(teamName)) {
-                var userPreferredTeamList = teamEntity.getUsersPreferred();
-                userPreferredTeamList.remove(userEntity);
-                teamEntity.setUsersPreferred(userPreferredTeamList);
-                userEntity.setTeamPreferred(null);
-            } else {
-                userEntity.setTeamPreferred(teamEntity);
-                var userPreferredTeamList = teamEntity.getUsersPreferred();
-                userPreferredTeamList.add(userEntity);
-                teamEntity.setUsersPreferred(userPreferredTeamList);
-            }
-        } else {
-            userEntity.setTeamPreferred(teamEntity);
-            var userPreferredTeamList = teamEntity.getUsersPreferred();
-            userPreferredTeamList.add(userEntity);
-            teamEntity.setUsersPreferred(userPreferredTeamList);
-        }
+        updateTeamPreference(userEntity, teamEntity);
 
-        final var userWithNoPreference = userRepository.save(userEntity);
+        final var savedUser = userRepository.save(userEntity);
         teamRepository.save(teamEntity);
 
-        return new UserTeamInfoDto(userWithNoPreference.getDni(), userWithNoPreference.getEmail(),
-                userWithNoPreference.getProfile().getName(), userWithNoPreference.getProfile().getFirstSurname(),
-                userWithNoPreference.getProfile().getSecondSurname(), userWithNoPreference.getProfile().getGender(),
-                userWithNoPreference.getProfile().getBirthDate().toString(),
-                userWithNoPreference.getTeamAssigned() == null ? null
-                        : userWithNoPreference.getTeamAssigned().getName(),
-                userWithNoPreference.getTeamPreferred() == null ? null
-                        : userWithNoPreference.getTeamPreferred().getName());
+        return createUserTeamInfo(savedUser);
     }
 
     @Override
@@ -167,7 +189,7 @@ public final class DefaultTeamService implements TeamService {
             throw new TeamServiceException("Team with name: " + name + "exits.");
         } else {
 
-            PersistentTeamEntity team = new PersistentTeamEntity(name, category, description);
+            final PersistentTeamEntity team = new PersistentTeamEntity(name, category, description);
             final var savedEntity = teamRepository.save(team);
             return new TeamInfoDto(savedEntity);
         }
@@ -176,7 +198,7 @@ public final class DefaultTeamService implements TeamService {
     @Override
     public List<TeamInfoDto> getAllTeams() {
         final var teams = teamRepository.findAll();
-        ArrayList<TeamInfoDto> responseTeams = new ArrayList<>();
+        final ArrayList<TeamInfoDto> responseTeams = new ArrayList<>();
         teams.forEach((PersistentTeamEntity team) -> responseTeams.add(new TeamInfoDto(team)));
         return responseTeams;
     }
@@ -202,8 +224,8 @@ public final class DefaultTeamService implements TeamService {
         if (userOptional.isEmpty()) {
             throw new TeamServiceException(userNotFoundMessage(userEmail));
         }
-        var userEntity = userOptional.get();
-        var teamEntity = teamOptional.get();
+        final var userEntity = userOptional.get();
+        final var teamEntity = teamOptional.get();
         if (userEntity.getTeamAssigned() == null) {
             throw new TeamServiceException("User with email: " + userEmail + " no have assigned team.");
         }
@@ -229,10 +251,9 @@ public final class DefaultTeamService implements TeamService {
         if (teamOptional.isEmpty()) {
             throw new TeamServiceException(teamNotFoundMessage(teamName));
         }
-        var teamEntity = teamOptional.get();
-        var teamUsers = new ArrayList<>(teamEntity.getUsersAssigned()); // Copia para evitar errores de modificación
-
-        for (UserEntity user : teamUsers) {
+        final var teamEntity = teamOptional.get();
+        final List<UserEntity> teamUsers = new ArrayList<>(teamEntity.getUsersAssigned());
+        for (final UserEntity user : teamUsers) {
             removeAssignedMember(teamName, user.getEmail());
         }
         teamRepository.delete(teamEntity);

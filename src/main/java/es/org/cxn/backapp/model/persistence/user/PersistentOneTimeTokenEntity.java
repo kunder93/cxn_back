@@ -104,7 +104,6 @@ public class PersistentOneTimeTokenEntity {
      * Default constructor required by JPA.
      */
     public PersistentOneTimeTokenEntity() {
-        this.createdAt = Instant.now();
         this.used = false;
     }
 }

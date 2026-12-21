@@ -92,6 +92,7 @@ public enum ImageExtension {
 
     /**
      * Compares two strings ignoring ASCII letter case.
+     *
      * <p>
      * Only the uppercase ASCII characters {@code A-Z} are considered equivalent to their lowercase counterparts
      * {@code a-z}. Other characters, including Unicode characters, must match exactly.
@@ -99,28 +100,28 @@ public enum ImageExtension {
      *
      * @param first  the first string to compare.
      * @param second the second string to compare.
-     * @return {@code true} if both strings are equal ignoring ASCII letter case; {@code false} otherwise, including
-     *         when either argument is {@code null}.
+     * @return {@code true} if both strings are equal ignoring ASCII letter case; {@code false} otherwise.
      */
     private static boolean equalsIgnoreAsciiCase(final String first, final String second) {
-        if (first == null || second == null || first.length() != second.length()) {
-            return false;
-        }
+        boolean equals = false;
 
-        for (int i = 0; i < first.length(); i++) {
-            final char firstChar = first.charAt(i);
-            final char secondChar = second.charAt(i);
+        if (first != null && second != null && first.length() == second.length()) {
+            equals = true;
 
-            if (firstChar != secondChar
-                    && (firstChar < 'A' || firstChar > 'Z'
-                            || firstChar + ('a' - 'A') != secondChar)
-                    && (secondChar < 'A' || secondChar > 'Z'
-                            || secondChar + ('a' - 'A') != firstChar)) {
-                return false;
+            for (int i = 0; equals && i < first.length(); i++) {
+                final char firstChar = first.charAt(i);
+                final char secondChar = second.charAt(i);
+
+                final boolean sameCharacter = firstChar == secondChar;
+                final boolean firstIsUppercase = firstChar >= 'A' && firstChar <= 'Z';
+                final boolean secondIsUppercase = secondChar >= 'A' && secondChar <= 'Z';
+
+                equals = sameCharacter || firstIsUppercase && firstChar + 'a' - 'A' == secondChar
+                        || secondIsUppercase && secondChar + 'a' - 'A' == firstChar;
             }
         }
 
-        return true;
+        return equals;
     }
 
     /**
@@ -130,13 +131,16 @@ public enum ImageExtension {
      * @return the corresponding ImageExtension, or null if invalid.
      */
     public static ImageExtension fromString(final String extension) {
+        ImageExtension result = null;
+
         for (final ImageExtension imgExt : values()) {
             if (equalsIgnoreAsciiCase(imgExt.getExtension(), extension)) {
-                return imgExt;
+                result = imgExt;
+                break;
             }
         }
 
-        return null;
+        return result;
     }
 
     /**
@@ -146,13 +150,7 @@ public enum ImageExtension {
      * @return true if the extension is valid, false otherwise.
      */
     public static boolean isValidExtension(final String extension) {
-        for (final ImageExtension imgExt : values()) {
-            if (equalsIgnoreAsciiCase(imgExt.getExtension(), extension)) {
-                return true;
-            }
-        }
-
-        return false;
+        return fromString(extension) != null;
     }
 
     /**

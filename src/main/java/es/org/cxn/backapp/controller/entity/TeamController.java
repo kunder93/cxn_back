@@ -130,7 +130,7 @@ public class TeamController {
     public ResponseEntity<List<TeamInfoResponse>> getAllTeams() {
         final var teams = teamService.getAllTeams();
 
-        List<TeamInfoResponse> response = new ArrayList<>();
+        final List<TeamInfoResponse> response = new ArrayList<>();
         teams.forEach((TeamInfoDto team) -> response.add(new TeamInfoResponse(team)));
         return ResponseEntity.ok(response);
 

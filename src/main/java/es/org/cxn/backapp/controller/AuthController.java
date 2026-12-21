@@ -268,7 +268,7 @@ public class AuthController {
      * @return ResponseEntity indicating the result of the operation.
      */
     @PatchMapping("/unsubscribe")
-    public ResponseEntity<String> unsubscribe(@RequestBody final UnsubscribeRequest unsubscribeRequest) {
+    public ResponseEntity<String> unsubscribe(@Valid @RequestBody final UnsubscribeRequest unsubscribeRequest) {
         final var authName = getAuthenticatedUsername();
         final String validationPassword = unsubscribeRequest.password();
 

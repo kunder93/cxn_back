@@ -419,8 +419,7 @@ class PaymentsControllerIntegrationIT {
                                 .andExpect(status().isCreated());
 
                 // Verificar que el tesorero puede obtener todos los pagos
-                final int amountOfDni = 4; // 4 usuarios con pagos (2 usuarios de prueba + 2 inicializados en la base de
-                                           // datos)
+                final int amountOfDni = 5;
 
                 mockMvc.perform(get("/api/payments/getAll")
                                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))

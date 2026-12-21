@@ -45,8 +45,13 @@ public record UserDniImagesDto(byte[] frontImage, byte[] backImage) {
      * @param backImage  the back image
      */
     public UserDniImagesDto {
-        frontImage = frontImage != null ? frontImage.clone() : null;
-        backImage = backImage != null ? backImage.clone() : null;
+        if (frontImage != null) {
+            frontImage = frontImage.clone();
+        }
+
+        if (backImage != null) {
+            backImage = backImage.clone();
+        }
     }
 
     /**
@@ -56,7 +61,13 @@ public record UserDniImagesDto(byte[] frontImage, byte[] backImage) {
      */
     @Override
     public byte[] frontImage() {
-        return frontImage != null ? frontImage.clone() : null;
+        byte[] image = frontImage;
+
+        if (image != null) {
+            image = image.clone();
+        }
+
+        return image;
     }
 
     /**
@@ -66,7 +77,13 @@ public record UserDniImagesDto(byte[] frontImage, byte[] backImage) {
      */
     @Override
     public byte[] backImage() {
-        return backImage != null ? backImage.clone() : null;
+        byte[] image = backImage;
+
+        if (image != null) {
+            image = image.clone();
+        }
+
+        return image;
     }
 
     /**
@@ -77,15 +94,16 @@ public record UserDniImagesDto(byte[] frontImage, byte[] backImage) {
      */
     @Override
     public boolean equals(final Object obj) {
-        if (this == obj) {
-            return true;
+        boolean equals = this == obj;
+
+        if (!equals && obj != null && getClass() == obj.getClass()) {
+            final UserDniImagesDto that = (UserDniImagesDto) obj;
+
+            equals = Arrays.equals(frontImage, that.frontImage)
+                    && Arrays.equals(backImage, that.backImage);
         }
-        if (obj == null || getClass() != obj.getClass()) {
-            return false;
-        }
-        final UserDniImagesDto that = (UserDniImagesDto) obj;
-        return Arrays.equals(frontImage, that.frontImage)
-                && Arrays.equals(backImage, that.backImage);
+
+        return equals;
     }
 
     /**

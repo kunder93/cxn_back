@@ -57,6 +57,33 @@ public final class DefaultImageStorageService implements ImageStorageService {
     private String baseDirectory;
 
     /**
+     * Verifies that a path belongs to the configured base directory.
+     *
+     * @param path     the path to validate.
+     * @param basePath the normalized base directory.
+     * @throws IOException if the path is outside the base directory.
+     */
+    private static void validatePathStartsWithBase(final Path path, final Path basePath) throws IOException {
+        if (!path.startsWith(basePath)) {
+            throw new IOException("Image path is outside the storage directory");
+        }
+    }
+
+    /**
+     * Validates the real path of an image if the image already exists.
+     *
+     * @param imagePath    the normalized image path.
+     * @param realBasePath the real storage directory.
+     * @throws IOException if the image resolves outside the storage directory.
+     */
+    private static void validateExistingImagePath(final Path imagePath, final Path realBasePath) throws IOException {
+        if (Files.exists(imagePath)) {
+            final Path realImagePath = imagePath.toRealPath();
+            validatePathStartsWithBase(realImagePath, realBasePath);
+        }
+    }
+
+    /**
      * Constructor for DefaultImageStorageService class. This constructor is needed for Spring Framework's dependency
      * injection.
      * <p>
@@ -79,9 +106,7 @@ public final class DefaultImageStorageService implements ImageStorageService {
         final Path basePath = Path.of(baseDirectory).toAbsolutePath().normalize();
         final Path imagePathResolved = Path.of(imagePath).toAbsolutePath().normalize();
 
-        if (!imagePathResolved.startsWith(basePath)) {
-            throw new IOException("Image path is outside the storage directory");
-        }
+        validatePathStartsWithBase(imagePathResolved, basePath);
 
         final Path realBasePath = basePath.toRealPath();
         final Path parentPath = imagePathResolved.getParent();
@@ -91,21 +116,9 @@ public final class DefaultImageStorageService implements ImageStorageService {
         }
 
         final Path realParentPath = parentPath.toRealPath();
+        validatePathStartsWithBase(realParentPath, realBasePath);
 
-        if (!realParentPath.startsWith(realBasePath)) {
-            throw new IOException("Image path is outside the storage directory");
-        }
-        if (!realParentPath.startsWith(realBasePath)) {
-            throw new IOException("Image path is outside the storage directory");
-        }
-
-        if (Files.exists(imagePathResolved)) {
-            final Path realImagePath = imagePathResolved.toRealPath();
-
-            if (!realImagePath.startsWith(realBasePath)) {
-                throw new IOException("Image path is outside the storage directory");
-            }
-        }
+        validateExistingImagePath(imagePathResolved, realBasePath);
 
         return imagePathResolved;
     }

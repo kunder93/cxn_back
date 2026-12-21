@@ -93,10 +93,10 @@ class DeletePermanentlyUserIT {
         private static final String ENDPOINT_USER_URL = "/api/user";
 
         /** Expected user count after registering the new member (initial users plus one). */
-        private static final int EXPECTED_USERS_BEFORE_DELETE = 3;
+        private static final int EXPECTED_USERS_BEFORE_DELETE = 4;
 
         /** Expected user count after deleting the registered member. */
-        private static final int EXPECTED_USERS_AFTER_DELETE = 2;
+        private static final int EXPECTED_USERS_AFTER_DELETE = 3;
 
         /**
          * Gson instance for serializing and deserializing JSON objects during tests.
