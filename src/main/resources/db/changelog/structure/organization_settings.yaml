@@ -1,0 +1,50 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_organization_settings_table
+      author: Santiago
+      changes:
+        - createTable:
+            tableName: organizationsettings
+            columns:
+              - column:
+                  name: id
+                  type: SMALLINT
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_organization_settings
+                    nullable: false
+              - column:
+                  name: membership_fee
+                  type: DECIMAL(10,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: candidate_membership_fee
+                  type: DECIMAL(10,2)
+                  constraints:
+                    nullable: false    
+              - column:
+                  name: federate_fee
+                  type: DECIMAL(10,2)
+                  constraints:
+                    nullable: false   
+        - sql:
+            sql: >
+              ALTER TABLE organizationsettings
+              ADD CONSTRAINT chk_organization_settings_singleton
+              CHECK (id = 1)
+        - insert:
+            tableName: organizationsettings
+            columns:
+              - column:
+                  name: id
+                  valueNumeric: 1
+              - column:
+                  name: membership_fee
+                  valueNumeric: 40.00
+              - column:
+                  name: candidate_membership_fee
+                  valueNumeric: 15.00
+              - column:
+                  name: federate_fee
+                  valueNumeric: 15.00

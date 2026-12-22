@@ -33,8 +33,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-import jakarta.transaction.Transactional;
-
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -58,12 +56,15 @@ import es.org.cxn.backapp.service.exceptions.PaymentsServiceException;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
 import es.org.cxn.backapp.service.impl.DefaultEmailService;
 import es.org.cxn.backapp.service.impl.storage.DefaultImageStorageService;
+import jakarta.transaction.Transactional;
 
 /**
  * Unit tests for {@link PaymentsService}.
  * <p>
- * This class contains tests to verify the functionality of the {@link PaymentsService} service. It ensures that various
- * methods of the service behave as expected and handle different scenarios correctly. The
+ * This class contains tests to verify the functionality of the
+ * {@link PaymentsService} service. It ensures that various
+ * methods of the service behave as expected and handle different scenarios
+ * correctly. The
  * </p>
  *
  * @author Santiago Paz
@@ -73,25 +74,29 @@ import es.org.cxn.backapp.service.impl.storage.DefaultImageStorageService;
 final class PaymentsServiceIT {
 
         /**
-         * The service for managing payments. Used to test the functionality of {@link PaymentsService}.
+         * The service for managing payments. Used to test the functionality of
+         * {@link PaymentsService}.
          */
         @Autowired
         private PaymentsService paymentsService;
 
         /**
-         * The service for managing users. Used to perform operations related to user management and registration.
+         * The service for managing users. Used to perform operations related to user
+         * management and registration.
          */
         @Autowired
         private UserService userService;
 
         /**
-         * Mocked mail sender to avoid sending actual emails during tests. Simulates email sending functionality.
+         * Mocked mail sender to avoid sending actual emails during tests. Simulates
+         * email sending functionality.
          */
         @MockitoBean
         private JavaMailSender mailSender;
 
         /**
-         * Mocked email service to test email-related functionality without triggering real email-sending operations.
+         * Mocked email service to test email-related functionality without triggering
+         * real email-sending operations.
          */
         @MockitoBean
         private DefaultEmailService emailService;
@@ -130,10 +135,11 @@ final class PaymentsServiceIT {
         /**
          * Registers a default test user with address details before each test.
          *
-         * @throws UserServiceException if registering the test user fails
+         * @throws UserServiceException     if registering the test user fails
+         * @throws PaymentsServiceException if user's generated payment fails.
          */
         @BeforeEach
-        void setUp() throws UserServiceException {
+        void setUp() throws UserServiceException, PaymentsServiceException {
                 // Define variables for address details
                 final String apartmentNumber = "12B";
                 final String building = "Building A";
@@ -168,10 +174,13 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the behavior of the cancelPayment method when attempting to cancel a payment that has already been
-         * cancelled. Verifies that a PaymentsServiceException is thrown with the expected error message.
+         * Tests the behavior of the cancelPayment method when attempting to cancel a
+         * payment that has already been
+         * cancelled. Verifies that a PaymentsServiceException is thrown with the
+         * expected error message.
          *
-         * @throws PaymentsServiceException if there is an error during the initial cancellation of the payment.
+         * @throws PaymentsServiceException if there is an error during the initial
+         *                                  cancellation of the payment.
          */
         @Test
         @Transactional
@@ -201,7 +210,8 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the behavior of the cancelPayment method when attempting to cancel a non-existing payment. Verifies
+         * Tests the behavior of the cancelPayment method when attempting to cancel a
+         * non-existing payment. Verifies
          * that a PaymentsServiceException is thrown with the expected error message.
          */
         @Test
@@ -224,7 +234,8 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Verifies that cancelling an existing payment transitions its state to {@link PaymentsState#CANCELLED}.
+         * Verifies that cancelling an existing payment transitions its state to
+         * {@link PaymentsState#CANCELLED}.
          *
          * @throws PaymentsServiceException if creating or cancelling the payment fails
          */
@@ -249,22 +260,29 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)} method
+         * Tests the
+         * {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)}
+         * method
          * for creating a payment with valid details.
          *
          * <p>
-         * This test case verifies that the {@link PaymentsService#createPayment} method successfully creates a payment
-         * with the provided details (amount, category, title, description, and user DNI). It also checks that the
-         * created payment has the correct attributes such as amount, category, title, description, state, and
+         * This test case verifies that the {@link PaymentsService#createPayment} method
+         * successfully creates a payment
+         * with the provided details (amount, category, title, description, and user
+         * DNI). It also checks that the
+         * created payment has the correct attributes such as amount, category, title,
+         * description, state, and
          * associated user DNI.
          * </p>
          *
          * <p>
-         * Additionally, the test confirms that the payment is initially marked as {@link PaymentsState#UNPAID} and that
+         * Additionally, the test confirms that the payment is initially marked as
+         * {@link PaymentsState#UNPAID} and that
          * the payment ID is generated correctly.
          * </p>
          *
-         * @throws PaymentsServiceException if there is an error during payment creation.
+         * @throws PaymentsServiceException if there is an error during payment
+         *                                  creation.
          *
          * @see PaymentsService
          * @see PaymentsCategory
@@ -303,12 +321,16 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)} method
+         * Tests the
+         * {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)}
+         * method
          * when the payment amount is null.
          *
          * <p>
-         * This test case verifies that the {@link PaymentsService#createPayment} method throws a
-         * {@link NullPointerException} when the payment amount is null. It ensures that the system enforces the rule
+         * This test case verifies that the {@link PaymentsService#createPayment} method
+         * throws a
+         * {@link NullPointerException} when the payment amount is null. It ensures that
+         * the system enforces the rule
          * that the payment amount cannot be null.
          * </p>
          *
@@ -340,12 +362,16 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)} method
+         * Tests the
+         * {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)}
+         * method
          * when the payment amount is zero.
          *
          * <p>
-         * This test case verifies that the {@link PaymentsService#createPayment} method throws a
-         * {@link PaymentsServiceException} when the payment amount is zero. It ensures that the system enforces the
+         * This test case verifies that the {@link PaymentsService#createPayment} method
+         * throws a
+         * {@link PaymentsServiceException} when the payment amount is zero. It ensures
+         * that the system enforces the
          * rule that payments cannot have an amount of zero.
          * </p>
          *
@@ -375,12 +401,16 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)} method
+         * Tests the
+         * {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)}
+         * method
          * when the payment description is null.
          *
          * <p>
-         * This test case verifies that the {@link PaymentsService#createPayment} method throws a
-         * {@link NullPointerException} when the payment description is null. It ensures that the system enforces the
+         * This test case verifies that the {@link PaymentsService#createPayment} method
+         * throws a
+         * {@link NullPointerException} when the payment description is null. It ensures
+         * that the system enforces the
          * requirement for a non-null description when creating a payment.
          * </p>
          *
@@ -412,12 +442,16 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)} method
+         * Tests the
+         * {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)}
+         * method
          * when the payment amount exceeds the maximum allowed value.
          *
          * <p>
-         * This test case verifies that the {@link PaymentsService#createPayment} method throws a
-         * {@link PaymentsServiceException} when the payment amount exceeds 100. It ensures that the system enforces a
+         * This test case verifies that the {@link PaymentsService#createPayment} method
+         * throws a
+         * {@link PaymentsServiceException} when the payment amount exceeds 100. It
+         * ensures that the system enforces a
          * maximum payment amount restriction.
          * </p>
          *
@@ -448,12 +482,16 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)} method
+         * Tests the
+         * {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)}
+         * method
          * when the payment category is null.
          *
          * <p>
-         * This test case verifies that the {@link PaymentsService#createPayment} method throws a
-         * {@link NullPointerException} when the payment category is null. It ensures that the system enforces a
+         * This test case verifies that the {@link PaymentsService#createPayment} method
+         * throws a
+         * {@link NullPointerException} when the payment category is null. It ensures
+         * that the system enforces a
          * non-null payment category for creating payments.
          * </p>
          *
@@ -485,12 +523,16 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)} method
+         * Tests the
+         * {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)}
+         * method
          * when the payment title is null.
          *
          * <p>
-         * This test case verifies that the {@link PaymentsService#createPayment} method throws a
-         * {@link NullPointerException} when the payment title is null. It ensures that the system enforces a non-null
+         * This test case verifies that the {@link PaymentsService#createPayment} method
+         * throws a
+         * {@link NullPointerException} when the payment title is null. It ensures that
+         * the system enforces a non-null
          * payment title for creating payments.
          * </p>
          *
@@ -522,12 +564,16 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)} method
+         * Tests the
+         * {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)}
+         * method
          * when the user DNI is null.
          *
          * <p>
-         * This test case verifies that the {@link PaymentsService#createPayment} method throws a
-         * {@link NullPointerException} when the user DNI is null. It ensures that the system enforces a non-null user
+         * This test case verifies that the {@link PaymentsService#createPayment} method
+         * throws a
+         * {@link NullPointerException} when the user DNI is null. It ensures that the
+         * system enforces a non-null user
          * DNI for creating payments.
          * </p>
          *
@@ -561,12 +607,16 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)} method
+         * Tests the
+         * {@link PaymentsService#createPayment(BigDecimal, PaymentsCategory, String, String, String)}
+         * method
          * when the user DNI is empty (null).
          *
          * <p>
-         * This test case verifies that the {@link PaymentsService#createPayment} method throws a
-         * {@link NullPointerException} when the user DNI is null. It ensures that the system enforces a non-null user
+         * This test case verifies that the {@link PaymentsService#createPayment} method
+         * throws a
+         * {@link NullPointerException} when the user DNI is null. It ensures that the
+         * system enforces a non-null user
          * DNI for creating payments.
          * </p>
          *
@@ -600,11 +650,14 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the {@link PaymentsService#getUserPayments(String)} method when the user DNI is null.
+         * Tests the {@link PaymentsService#getUserPayments(String)} method when the
+         * user DNI is null.
          *
          * <p>
-         * This test case verifies that the {@link PaymentsService#getUserPayments(String)} method throws a
-         * {@link NullPointerException} when the user DNI is null. It ensures that the system enforces a non-null user
+         * This test case verifies that the
+         * {@link PaymentsService#getUserPayments(String)} method throws a
+         * {@link NullPointerException} when the user DNI is null. It ensures that the
+         * system enforces a non-null user
          * DNI for retrieving user payments.
          * </p>
          *
@@ -628,11 +681,14 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the {@link PaymentsService#getUserPayments(String)} method when the user does not exist.
+         * Tests the {@link PaymentsService#getUserPayments(String)} method when the
+         * user does not exist.
          *
          * <p>
-         * This test case verifies that the {@link PaymentsService#getUserPayments(String)} method returns an empty list
-         * when attempting to retrieve payments for a user who does not exist in the system.
+         * This test case verifies that the
+         * {@link PaymentsService#getUserPayments(String)} method returns an empty list
+         * when attempting to retrieve payments for a user who does not exist in the
+         * system.
          * </p>
          *
          * @see PaymentsService
@@ -648,111 +704,107 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the {@link PaymentsService#getUserPayments(String)} method when the user has multiple payments.
+         * Tests the {@link PaymentsService#getUserPayments(String)} method when the
+         * user has multiple payments.
          *
          * <p>
-         * This test case verifies that the {@link PaymentsService#getUserPayments(String)} method correctly retrieves a
-         * list of payments associated with the specified user. The test checks that the list is not empty, the size of
-         * the list matches the number of payments created, and the details of the payments in the list match the
+         * This test case verifies that the
+         * {@link PaymentsService#getUserPayments(String)} method correctly retrieves a
+         * list of payments associated with the specified user. The test checks that the
+         * list is not empty, the size of
+         * the list matches the number of payments created, and the details of the
+         * payments in the list match the
          * expected values.
          * </p>
          *
-         * @throws PaymentsServiceException if an error occurs while creating or retrieving payments.
+         * @throws PaymentsServiceException if an error occurs while creating or
+         *                                  retrieving payments.
          *
          * @see PaymentsService
          */
         @Test
         @Transactional
         void testGetUserPaymentsWhenUserHasPayments() throws PaymentsServiceException {
-                final int expectedPaymentsSize = 3;
-                // Arrange: Define payment details
+                // Arrange: Define payment details.
                 final BigDecimal paymentAmount = BigDecimal.TEN;
                 final PaymentsCategory paymentCategory = PaymentsCategory.FEDERATE_PAYMENT;
                 final String paymentTitle = "paymentTitle";
                 final String paymentDescription = "payment description";
 
-                final BigDecimal secondPaymentAmount = BigDecimal.TEN;
-                final PaymentsCategory secondPaymentCategory = PaymentsCategory.FEDERATE_PAYMENT;
-                final String secondPaymentTitle = "paymentTitle";
-                final String secondPaymentDescription = "payment description";
-
-                final BigDecimal thirdPaymentAmount = BigDecimal.TEN;
-                final PaymentsCategory thirdPaymentCategory = PaymentsCategory.FEDERATE_PAYMENT;
-                final String thirdPaymentTitle = "paymentTitle";
-                final String thirdPaymentDescription = "payment description";
-
-                final var firstPayment = paymentsService.createPayment(paymentAmount, paymentCategory,
+                final var firstPayment = paymentsService.createPayment(
+                                paymentAmount,
+                                paymentCategory,
                                 paymentDescription,
-                                paymentTitle, userDni);
-                final var secondPayment = paymentsService.createPayment(secondPaymentAmount, secondPaymentCategory,
-                                secondPaymentDescription, secondPaymentTitle, userDni);
-                final var thirdPayment = paymentsService.createPayment(thirdPaymentAmount, thirdPaymentCategory,
-                                thirdPaymentDescription, thirdPaymentTitle, userDni);
+                                paymentTitle,
+                                userDni);
+
+                final var secondPayment = paymentsService.createPayment(
+                                paymentAmount,
+                                paymentCategory,
+                                paymentDescription,
+                                paymentTitle,
+                                userDni);
+
+                final var thirdPayment = paymentsService.createPayment(
+                                paymentAmount,
+                                paymentCategory,
+                                paymentDescription,
+                                paymentTitle,
+                                userDni);
 
                 // Act: Retrieve payments list from user.
-                List<PaymentDetails> paymentsList = paymentsService.getUserPayments(userDni);
+                final List<PaymentDetails> paymentsList = paymentsService.getUserPayments(userDni);
 
-                // Assert: Verify that the list is not empty
-                Assertions.assertFalse(paymentsList.isEmpty(), "Payments list should not be empty for the user.");
+                // Assert: Verify that the list contains the three payments created.
+                Assertions.assertFalse(
+                                paymentsList.isEmpty(),
+                                "Payments list should not be empty for the user.");
 
-                // Assert: Verify the list size matches the number of payments created
-                Assertions.assertEquals(expectedPaymentsSize, paymentsList.size(),
-                                "The number of payments retrieved does not match the expected.");
+                final var retrievedPayments = paymentsList.stream()
+                                .filter(payment -> payment.id().equals(firstPayment.getId())
+                                                || payment.id().equals(secondPayment.getId())
+                                                || payment.id().equals(thirdPayment.getId()))
+                                .toList();
 
-                // Assert: Verify that the payments in the list match the created payments
-                PaymentDetails retrievedFirstPayment = paymentsList.getFirst();
-                PaymentDetails retrievedSecondPayment = paymentsList.get(1);
-                PaymentDetails retrievedThirdPayment = paymentsList.get(2);
+                Assertions.assertEquals(
+                                3,
+                                retrievedPayments.size(),
+                                "The three payments created by the test should be retrieved.");
 
-                Assertions.assertEquals(firstPayment.getId(), retrievedFirstPayment.id(),
-                                "The first payment in the list does not match the expected first payment.");
-                Assertions.assertEquals(secondPayment.getId(), retrievedSecondPayment.id(),
-                                "The second payment in the list does not match the expected second payment.");
-                Assertions.assertEquals(thirdPayment.getId(), retrievedThirdPayment.id(),
-                                "The third payment in the list does not match the expected third payment.");
+                // Verify each payment independently.
+                for (final var retrievedPayment : retrievedPayments) {
+                        Assertions.assertEquals(paymentAmount, retrievedPayment.amount());
+                        Assertions.assertEquals(paymentCategory, retrievedPayment.category());
+                        Assertions.assertEquals(paymentTitle, retrievedPayment.title());
+                        Assertions.assertEquals(paymentDescription, retrievedPayment.description());
+                }
 
-                // Assert: Verify the payment details match the expected values (amount,
-                // category, title, description)
-                Assertions.assertEquals(paymentAmount, retrievedFirstPayment.amount(),
-                                "The amount for the first payment is incorrect.");
-                Assertions.assertEquals(secondPaymentAmount, retrievedSecondPayment.amount(),
-                                "The amount for the second payment is incorrect.");
-                Assertions.assertEquals(thirdPaymentAmount, retrievedThirdPayment.amount(),
-                                "The amount for the third payment is incorrect.");
-
-                Assertions.assertEquals(paymentCategory, retrievedFirstPayment.category(),
-                                "The category for the first payment is incorrect.");
-                Assertions.assertEquals(secondPaymentCategory, retrievedSecondPayment.category(),
-                                "The category for the second payment is incorrect.");
-                Assertions.assertEquals(thirdPaymentCategory, retrievedThirdPayment.category(),
-                                "The category for the third payment is incorrect.");
-
-                Assertions.assertEquals(paymentTitle, retrievedFirstPayment.title(),
-                                "The title for the first payment is incorrect.");
-                Assertions.assertEquals(secondPaymentTitle, retrievedSecondPayment.title(),
-                                "The title for the second payment is incorrect.");
-                Assertions.assertEquals(thirdPaymentTitle, retrievedThirdPayment.title(),
-                                "The title for the third payment is incorrect.");
-
-                Assertions.assertEquals(paymentDescription, retrievedFirstPayment.description(),
-                                "The description for the first payment is incorrect.");
-                Assertions.assertEquals(secondPaymentDescription, retrievedSecondPayment.description(),
-                                "The description for the second payment is incorrect.");
-                Assertions.assertEquals(thirdPaymentDescription, retrievedThirdPayment.description(),
-                                "The description for the third payment is incorrect.");
+                Assertions.assertTrue(
+                                retrievedPayments.stream()
+                                                .anyMatch(payment -> payment.id().equals(firstPayment.getId())));
+                Assertions.assertTrue(
+                                retrievedPayments.stream()
+                                                .anyMatch(payment -> payment.id().equals(secondPayment.getId())));
+                Assertions.assertTrue(
+                                retrievedPayments.stream()
+                                                .anyMatch(payment -> payment.id().equals(thirdPayment.getId())));
         }
 
         /**
-         * Tests the {@link PaymentsService#makePayment(UUID, LocalDateTime)} method when attempting to mark an already
+         * Tests the {@link PaymentsService#makePayment(UUID, LocalDateTime)} method
+         * when attempting to mark an already
          * paid payment as paid again.
          *
          * <p>
-         * This test case verifies that a {@link PaymentsServiceException} is thrown when attempting to mark a payment
-         * as paid after it has already been marked as paid. The exception message should indicate that the payment is
+         * This test case verifies that a {@link PaymentsServiceException} is thrown
+         * when attempting to mark a payment
+         * as paid after it has already been marked as paid. The exception message
+         * should indicate that the payment is
          * not in the "UNPAID" state.
          * </p>
          *
-         * @throws PaymentsServiceException if an error occurs while creating or processing the payment.
+         * @throws PaymentsServiceException if an error occurs while creating or
+         *                                  processing the payment.
          *
          * @see PaymentsService
          */
@@ -789,15 +841,20 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the {@link PaymentsService#makePayment(UUID, LocalDateTime)} method when the payment date is null.
+         * Tests the {@link PaymentsService#makePayment(UUID, LocalDateTime)} method
+         * when the payment date is null.
          *
          * <p>
-         * This test case verifies that a {@link NullPointerException} is thrown when attempting to make a payment with
-         * a null payment date. The exception message should indicate that the payment date must not be null.
+         * This test case verifies that a {@link NullPointerException} is thrown when
+         * attempting to make a payment with
+         * a null payment date. The exception message should indicate that the payment
+         * date must not be null.
          * </p>
          *
-         * @throws PaymentsServiceException if an exception occurs during the payment creation process (e.g., from the
-         *                                  {@link PaymentsService#createPayment} method).
+         * @throws PaymentsServiceException if an exception occurs during the payment
+         *                                  creation process (e.g., from the
+         *                                  {@link PaymentsService#createPayment}
+         *                                  method).
          *
          * @see PaymentsService
          */
@@ -829,12 +886,15 @@ final class PaymentsServiceIT {
         }
 
         /**
-         * Tests the {@link PaymentsService#makePayment(UUID, LocalDateTime)} method when attempting to make a payment
+         * Tests the {@link PaymentsService#makePayment(UUID, LocalDateTime)} method
+         * when attempting to make a payment
          * with a non-existing payment ID.
          *
          * <p>
-         * This test case verifies that a {@link PaymentsServiceException} is thrown when attempting to make a payment
-         * with an ID that does not exist in the system. The exception message should indicate that no payment with the
+         * This test case verifies that a {@link PaymentsServiceException} is thrown
+         * when attempting to make a payment
+         * with an ID that does not exist in the system. The exception message should
+         * indicate that no payment with the
          * provided ID was found.
          * </p>
          *

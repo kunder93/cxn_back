@@ -34,25 +34,30 @@ import es.org.cxn.backapp.model.UserRoleName;
 import es.org.cxn.backapp.model.persistence.user.UserType;
 import es.org.cxn.backapp.service.dto.UserRegistrationDetailsDto;
 import es.org.cxn.backapp.service.dto.UserServiceUpdateDto;
+import es.org.cxn.backapp.service.exceptions.PaymentsServiceException;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
 
 /**
  * Service for the User entity domain.
  * <p>
- * This is a domain service just to allow the endpoints querying the entities they are asked for.
+ * This is a domain service just to allow the endpoints querying the entities
+ * they are asked for.
  *
  * @author Santiago Paz Perez.
  */
 public interface UserService {
 
     /**
-     * Changes the user roles for the specified user by promoting them from {@link UserRoleName#ROLE_CANDIDATO_SOCIO} to
+     * Changes the user roles for the specified user by promoting them from
+     * {@link UserRoleName#ROLE_CANDIDATO_SOCIO} to
      * {@link UserRoleName#ROLE_SOCIO}.
      *
      * @param userDni the dni of the user to be promoted.
-     * @return the updated user entity containing only the {@link UserRoleName#ROLE_SOCIO} role.
+     * @return the updated user entity containing only the
+     *         {@link UserRoleName#ROLE_SOCIO} role.
      * @throws UserServiceException if the user is not found, has roles other than
-     *                              {@link UserRoleName#ROLE_CANDIDATO_SOCIO}, or if the roles cannot be changed.
+     *                              {@link UserRoleName#ROLE_CANDIDATO_SOCIO}, or if
+     *                              the roles cannot be changed.
      */
     UserEntity acceptUserAsMember(String userDni) throws UserServiceException;
 
@@ -61,9 +66,10 @@ public interface UserService {
      *
      * @param userDetails The dto with user and address data.
      * @return The user entity created.
-     * @throws UserServiceException If fails.
+     * @throws UserServiceException     If fails.
+     * @throws PaymentsServiceException if payment fails.
      */
-    UserEntity add(UserRegistrationDetailsDto userDetails) throws UserServiceException;
+    UserEntity add(UserRegistrationDetailsDto userDetails) throws UserServiceException, PaymentsServiceException;
 
     /**
      * Change the user kind member.
@@ -92,18 +98,22 @@ public interface UserService {
      * @param newPassword     The user new password.
      * @param currentPassword The user current password.
      * @return The user entity with new password and user data.
-     * @throws UserServiceException When user with email not found or password dont match.
+     * @throws UserServiceException When user with email not found or password dont
+     *                              match.
      */
     UserEntity changeUserPassword(String email, String currentPassword, String newPassword)
             throws UserServiceException;
 
     /**
-     * Permanently deletes all data associated with a user identified by their email. This operation is irreversible and
+     * Permanently deletes all data associated with a user identified by their
+     * email. This operation is irreversible and
      * ensures that the user's data is fully removed from the system.
      *
-     * @param userEmail the email address of the user whose data is to be deleted (must not be null or empty)
+     * @param userEmail the email address of the user whose data is to be deleted
+     *                  (must not be null or empty)
      * @throws IllegalArgumentException if the provided email is invalid or null
-     * @throws UserServiceException     if no user exists with the given email address
+     * @throws UserServiceException     if no user exists with the given email
+     *                                  address
      */
     void delete(String userEmail) throws UserServiceException;
 
@@ -115,7 +125,8 @@ public interface UserService {
      *
      * @param value The user identifier aka dni.
      * @return the user entity for the given dni.
-     * @throws UserServiceException when user with provided identifier not found {@link UserServiceException}.
+     * @throws UserServiceException when user with provided identifier not found
+     *                              {@link UserServiceException}.
      */
     UserEntity findByDni(String value) throws UserServiceException;
 
@@ -131,21 +142,25 @@ public interface UserService {
     /**
      * Retrieves a list of all users in the system.
      *
-     * @return A list containing all {@link UserEntity} objects representing the users.
+     * @return A list containing all {@link UserEntity} objects representing the
+     *         users.
      */
     List<UserEntity> getAll();
 
     /**
-     * Updates the user's password without requiring confirmation of the existing password.
+     * Updates the user's password without requiring confirmation of the existing
+     * password.
      *
      * <p>
-     * This method is typically used in password recovery scenarios where the user has verified their identity through a
+     * This method is typically used in password recovery scenarios where the user
+     * has verified their identity through a
      * one-time token or similar mechanism.
      * </p>
      *
      * @param userEmail   The email of the user whose password is being reset.
      * @param newPassword The new password to set for the user.
-     * @throws UserServiceException If the user does not exist or the password update fails.
+     * @throws UserServiceException If the user does not exist or the password
+     *                              update fails.
      */
     void recoverPassword(String userEmail, String newPassword) throws UserServiceException;
 

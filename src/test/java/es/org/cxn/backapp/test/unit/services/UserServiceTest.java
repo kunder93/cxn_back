@@ -42,13 +42,12 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-
-import jakarta.mail.MessagingException;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -67,6 +66,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import es.org.cxn.backapp.model.persistence.PersistentCountryEntity;
 import es.org.cxn.backapp.model.persistence.PersistentCountrySubdivisionEntity;
 import es.org.cxn.backapp.model.persistence.PersistentProfileImageEntity;
+import es.org.cxn.backapp.model.persistence.payments.PaymentsCategory;
 import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
 import es.org.cxn.backapp.model.persistence.user.UserProfile;
 import es.org.cxn.backapp.model.persistence.user.UserType;
@@ -76,27 +76,33 @@ import es.org.cxn.backapp.repository.ImageProfileEntityRepository;
 import es.org.cxn.backapp.repository.RoleEntityRepository;
 import es.org.cxn.backapp.repository.UserEntityRepository;
 import es.org.cxn.backapp.service.EmailService;
+import es.org.cxn.backapp.service.OrganizationSettingsService;
 import es.org.cxn.backapp.service.PaymentsService;
 import es.org.cxn.backapp.service.RoleService;
 import es.org.cxn.backapp.service.dto.AddressRegistrationDetailsDto;
 import es.org.cxn.backapp.service.dto.UserRegistrationDetailsDto;
 import es.org.cxn.backapp.service.dto.UserServiceUpdateDto;
+import es.org.cxn.backapp.service.exceptions.PaymentsServiceException;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
 import es.org.cxn.backapp.service.impl.DefaultUserService;
 import es.org.cxn.backapp.service.impl.storage.DefaultImageStorageService;
+import jakarta.mail.MessagingException;
 
 /**
  * Unit test class for {@link DefaultUserService}.
  *
- * This class contains tests to validate the behavior of the {@link DefaultUserService} service. It ensures that
- * user-related operations are performed correctly, including handling roles, countries, and user management
+ * This class contains tests to validate the behavior of the
+ * {@link DefaultUserService} service. It ensures that
+ * user-related operations are performed correctly, including handling roles,
+ * countries, and user management
  * functionalities.
  *
  * <p>
  * Tests include:
  * </p>
  * <ul>
- * <li>Interactions with user, role, country, and country subdivision repositories.</li>
+ * <li>Interactions with user, role, country, and country subdivision
+ * repositories.</li>
  * <li>Functionality related to user creation, updating, and validation.</li>
  * </ul>
  *
@@ -130,8 +136,7 @@ class UserServiceTest {
         private static final int TEST_COUNTRY_CODE = 724;
 
         /** Expected exception message when a dependent user lacks a sponsor. */
-        private static final String EXPECTED_MISSING_SPONSOR_MESSAGE
-                        = "Dependent family member requires sponsor full name.";
+        private static final String EXPECTED_MISSING_SPONSOR_MESSAGE = "Dependent family member requires sponsor full name.";
 
         /** Sample apartment number used in test addresses. */
         private static final String TEST_APARTMENT_NUMBER = "1";
@@ -172,7 +177,8 @@ class UserServiceTest {
         /**
          * Mock for {@link UserEntityRepository}.
          *
-         * This mock simulates interactions with the user repository, allowing tests to control and verify how the
+         * This mock simulates interactions with the user repository, allowing tests to
+         * control and verify how the
          * service interacts with user data.
          */
         @Mock
@@ -181,7 +187,8 @@ class UserServiceTest {
         /**
          * Mock for {@link RoleEntityRepository}.
          *
-         * This mock simulates interactions with the role repository, allowing tests to manage and verify role-related
+         * This mock simulates interactions with the role repository, allowing tests to
+         * manage and verify role-related
          * operations without accessing a real database.
          */
         @Mock
@@ -190,7 +197,8 @@ class UserServiceTest {
         /**
          * Mock for {@link CountrySubdivisionEntityRepository}.
          *
-         * This mock simulates interactions with the country subdivision repository, allowing tests to verify how the
+         * This mock simulates interactions with the country subdivision repository,
+         * allowing tests to verify how the
          * service handles subdivisions without interacting with a real database.
          */
         @Mock
@@ -203,13 +211,20 @@ class UserServiceTest {
         private ImageProfileEntityRepository imageProfileRepository;
 
         /**
+         * Service for retrieving organization settings and membership fees.
+         */
+        @Mock
+        private OrganizationSettingsService organizationSettingsService;
+
+        /**
          * Repository for managing CRUD operations for country subdivisions.
          */
         @Mock
         private CountrySubdivisionEntityRepository countrySubdivisionRepository;
 
         /**
-         * Service for handling image storage operations, such as saving, loading, and deleting images.
+         * Service for handling image storage operations, such as saving, loading, and
+         * deleting images.
          */
         @Mock
         private DefaultImageStorageService imageStorageService;
@@ -241,7 +256,8 @@ class UserServiceTest {
         /**
          * Service instance being tested.
          *
-         * This instance is created with the mocked repositories and contains the business logic for user management
+         * This instance is created with the mocked repositories and contains the
+         * business logic for user management
          * that is subject to testing.
          */
         @InjectMocks
@@ -250,7 +266,8 @@ class UserServiceTest {
         /**
          * A persistent user entity used in tests.
          *
-         * This entity is initialized with test data to simulate a real user for testing user-related operations.
+         * This entity is initialized with test data to simulate a real user for testing
+         * user-related operations.
          */
         private PersistentUserEntity persistentUserEntity;
 
@@ -269,7 +286,8 @@ class UserServiceTest {
         /**
          * Initializes the test environment before each test is run.
          *
-         * This method sets up the mocks and initializes the user entity with test data to ensure each test starts with
+         * This method sets up the mocks and initializes the user entity with test data
+         * to ensure each test starts with
          * a clean and consistent state.
          */
         @BeforeEach
@@ -302,7 +320,8 @@ class UserServiceTest {
         }
 
         /**
-         * Resets all Mockito mocks after each test execution to prevent state leakage between test cases.
+         * Resets all Mockito mocks after each test execution to prevent state leakage
+         * between test cases.
          */
         @AfterEach
         void tearDown() {
@@ -310,12 +329,16 @@ class UserServiceTest {
         }
 
         /**
-         * Tests the behavior of the {@link DefaultUserService#add(UserRegistrationDetailsDto)} method when the country
+         * Tests the behavior of the
+         * {@link DefaultUserService#add(UserRegistrationDetailsDto)} method when the
+         * country
          * associated with the provided numeric code does not exist in the repository.
          *
          * <p>
-         * This test verifies that when a user tries to register with a country code that is not found, the service
-         * correctly throws a {@link UserServiceException} with the appropriate error message. It also ensures that no
+         * This test verifies that when a user tries to register with a country code
+         * that is not found, the service
+         * correctly throws a {@link UserServiceException} with the appropriate error
+         * message. It also ensures that no
          * user is added to the repository in this scenario.
          * </p>
          *
@@ -323,10 +346,13 @@ class UserServiceTest {
          * Specifically, the test:
          * </p>
          * <ul>
-         * <li>Sets up the {@link UserRegistrationDetailsDto} with test data including a non-existent country code.</li>
-         * <li>Configures the mock repository to simulate the absence of the country in the
+         * <li>Sets up the {@link UserRegistrationDetailsDto} with test data including a
+         * non-existent country code.</li>
+         * <li>Configures the mock repository to simulate the absence of the country in
+         * the
          * {@link CountryEntityRepository}.</li>
-         * <li>Asserts that the {@link UserServiceException} is thrown with the expected message.</li>
+         * <li>Asserts that the {@link UserServiceException} is thrown with the expected
+         * message.</li>
          * <li>Verifies that no interaction with the user repository occurs.</li>
          * </ul>
          *
@@ -374,12 +400,17 @@ class UserServiceTest {
         }
 
         /**
-         * Tests the behavior of the {@link DefaultUserService#add(UserRegistrationDetailsDto)} method when the country
-         * subdivision associated with the provided name does not exist in the repository.
+         * Tests the behavior of the
+         * {@link DefaultUserService#add(UserRegistrationDetailsDto)} method when the
+         * country
+         * subdivision associated with the provided name does not exist in the
+         * repository.
          *
          * <p>
-         * This test verifies that when a user tries to register with a country subdivision name that does not exist,
-         * the service correctly throws a {@link UserServiceException} with the appropriate error message. It also
+         * This test verifies that when a user tries to register with a country
+         * subdivision name that does not exist,
+         * the service correctly throws a {@link UserServiceException} with the
+         * appropriate error message. It also
          * ensures that no user is added to the repository in this scenario.
          * </p>
          *
@@ -387,13 +418,17 @@ class UserServiceTest {
          * Specifically, the test:
          * </p>
          * <ul>
-         * <li>Sets up the {@link UserRegistrationDetailsDto} with test data, including a non-existent country
+         * <li>Sets up the {@link UserRegistrationDetailsDto} with test data, including
+         * a non-existent country
          * subdivision name.</li>
-         * <li>Configures the mock repository to simulate the existence of the country but the absence of the country
+         * <li>Configures the mock repository to simulate the existence of the country
+         * but the absence of the country
          * subdivision in the {@link CountrySubdivisionEntityRepository}.</li>
-         * <li>Asserts that a {@link UserServiceException} is thrown with the expected message when the country
+         * <li>Asserts that a {@link UserServiceException} is thrown with the expected
+         * message when the country
          * subdivision is not found.</li>
-         * <li>Optionally, verifies that the exception message matches the expected message for country subdivision not
+         * <li>Optionally, verifies that the exception message matches the expected
+         * message for country subdivision not
          * found.</li>
          * </ul>
          *
@@ -444,12 +479,16 @@ class UserServiceTest {
         }
 
         /**
-         * Tests the {@link es.org.cxn.backapp.service.UserService#add(UserRegistrationDetailsDto)} method to ensure
-         * that a {@link UserServiceException} is thrown when attempting to add a user with a DNI that already exists in
+         * Tests the
+         * {@link es.org.cxn.backapp.service.UserService#add(UserRegistrationDetailsDto)}
+         * method to ensure
+         * that a {@link UserServiceException} is thrown when attempting to add a user
+         * with a DNI that already exists in
          * the database.
          *
          * <p>
-         * This test simulates a user registration where the DNI already exists in the repository. It verifies that the
+         * This test simulates a user registration where the DNI already exists in the
+         * repository. It verifies that the
          * appropriate exception is thrown with a relevant error message.
          * </p>
          *
@@ -457,9 +496,11 @@ class UserServiceTest {
          * Steps:
          * </p>
          * <ul>
-         * <li>Arrange: Set up user details and mock the repository behavior to return an existing user when searched by
+         * <li>Arrange: Set up user details and mock the repository behavior to return
+         * an existing user when searched by
          * DNI.</li>
-         * <li>Act &amp; Assert: Call {@code userService.add(userDetails)} and assert that {@link UserServiceException}
+         * <li>Act &amp; Assert: Call {@code userService.add(userDetails)} and assert
+         * that {@link UserServiceException}
          * is thrown with the expected message.</li>
          * </ul>
          */
@@ -508,32 +549,41 @@ class UserServiceTest {
         }
 
         /**
-         * Tests the {@link es.org.cxn.backapp.service.UserService#add(UserRegistrationDetailsDto)} method to ensure
-         * that a new user is successfully added to the system when the provided DNI and email do not already exist in
+         * Tests the
+         * {@link es.org.cxn.backapp.service.UserService#add(UserRegistrationDetailsDto)}
+         * method to ensure
+         * that a new user is successfully added to the system when the provided DNI and
+         * email do not already exist in
          * the database.
          *
          * <p>
-         * This test case verifies the successful addition of a user by simulating the creation of a
-         * {@link UserRegistrationDetailsDto} with complete user details, including address and personal information. It
-         * mocks dependencies to ensure that neither the DNI nor the email are already present in the repository.
+         * This test case verifies the successful addition of a user by simulating the
+         * creation of a
+         * {@link UserRegistrationDetailsDto} with complete user details, including
+         * address and personal information. It
+         * mocks dependencies to ensure that neither the DNI nor the email are already
+         * present in the repository.
          * </p>
          *
          * <p>
          * Steps:
          * </p>
          * <ul>
-         * <li>Arrange: Set up constants for user details, create DTO objects for user registration, and mock repository
+         * <li>Arrange: Set up constants for user details, create DTO objects for user
+         * registration, and mock repository
          * responses.</li>
          * <li>Act: Call {@code userService.add(userDetails)} with valid data.</li>
          * <li>Assert: Verify that the user is saved successfully and that
-         * {@link es.org.cxn.backapp.service.UserService#add(UserRegistrationDetailsDto)} returns the persisted user
+         * {@link es.org.cxn.backapp.service.UserService#add(UserRegistrationDetailsDto)}
+         * returns the persisted user
          * entity.</li>
          * </ul>
          *
-         * @throws UserServiceException if there is an issue adding the user
+         * @throws UserServiceException     if there is an issue adding the user
+         * @throws PaymentsServiceException if users generated payment fails.
          */
         @Test
-        void testAddUserSuccess() throws UserServiceException {
+        void testAddUserSuccess() throws UserServiceException, PaymentsServiceException {
                 // Declare constants
                 final var dni = "123456789";
                 final var email = "test@example.com";
@@ -565,6 +615,8 @@ class UserServiceTest {
                 var persistentCountryEntity = new PersistentCountryEntity();
                 var persistentCountrySubdivisionEntity = new PersistentCountrySubdivisionEntity();
 
+                when(organizationSettingsService.getMembershipFee())
+                                .thenReturn(BigDecimal.valueOf(50));
                 when(userRepository.findByDni(dni)).thenReturn(Optional.empty());
                 when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
                 when(countryRepository.findById(countryNumericCode)).thenReturn(Optional.of(persistentCountryEntity));
@@ -579,15 +631,25 @@ class UserServiceTest {
                 assertThat(result).as("The result of adding a user should be the persisted user")
                                 .isEqualTo(persistentUserEntity);
                 verify(userRepository, times(1)).save(any(PersistentUserEntity.class));
+                verify(paymentsService, times(1)).createPayment(
+                                BigDecimal.valueOf(50),
+                                PaymentsCategory.MEMBERSHIP_PAYMENT,
+                                "Tasa cuota de socio.",
+                                "Pago cuota socio",
+                                dni);
+
         }
 
         /**
-         * Tests the behavior of the {@link DefaultUserService#changeKindMember(String, UserType)} method when
+         * Tests the behavior of the
+         * {@link DefaultUserService#changeKindMember(String, UserType)} method when
          * successfully changing the user type for an existing user.
          *
          * <p>
-         * This test verifies that when a valid request is made to change the user type for an existing user, the user's
-         * type is updated correctly in the repository. It also checks that the updated user entity is saved properly
+         * This test verifies that when a valid request is made to change the user type
+         * for an existing user, the user's
+         * type is updated correctly in the repository. It also checks that the updated
+         * user entity is saved properly
          * with the new user type.
          * </p>
          *
@@ -595,12 +657,16 @@ class UserServiceTest {
          * Specifically, the test:
          * </p>
          * <ul>
-         * <li>Sets up a {@link LocalDate} for a valid birth date ensuring the user is over 18 years old.</li>
-         * <li>Mocks the repository to return the existing user when searching by email.</li>
+         * <li>Sets up a {@link LocalDate} for a valid birth date ensuring the user is
+         * over 18 years old.</li>
+         * <li>Mocks the repository to return the existing user when searching by
+         * email.</li>
          * <li>Mocks the repository to return the updated user entity after saving.</li>
-         * <li>Calls the {@link DefaultUserService#changeKindMember(String, UserType)} method to change the user
+         * <li>Calls the {@link DefaultUserService#changeKindMember(String, UserType)}
+         * method to change the user
          * type.</li>
-         * <li>Verifies that the user type is correctly updated to {@link UserType#SOCIO_HONORARIO}.</li>
+         * <li>Verifies that the user type is correctly updated to
+         * {@link UserType#SOCIO_HONORARIO}.</li>
          * </ul>
          *
          * @throws UserServiceException if changing the member type fails in the service
@@ -627,23 +693,30 @@ class UserServiceTest {
         }
 
         /**
-         * Tests the behavior of the {@link DefaultUserService#changeKindMember (String, PersistentUserEntity.UserType)}
+         * Tests the behavior of the
+         * {@link DefaultUserService#changeKindMember (String, PersistentUserEntity.UserType)}
          * method when the user specified by email is not found in the repository.
          *
          * <p>
-         * This test ensures that when a request is made to change the user type for a non-existent user, the method
-         * throws a {@link UserServiceException} with the appropriate message indicating that the user was not found.
+         * This test ensures that when a request is made to change the user type for a
+         * non-existent user, the method
+         * throws a {@link UserServiceException} with the appropriate message indicating
+         * that the user was not found.
          * </p>
          *
          * <p>
          * Specifically, the test:
          * </p>
          * <ul>
-         * <li>Mocks the repository to simulate that no user is found when searching by email.</li>
-         * <li>Calls the {@link DefaultUserService#changeKindMember (String, PersistentUserEntity.UserType)} method with
+         * <li>Mocks the repository to simulate that no user is found when searching by
+         * email.</li>
+         * <li>Calls the
+         * {@link DefaultUserService#changeKindMember (String, PersistentUserEntity.UserType)}
+         * method with
          * a non-existent user email and a user type to change to.</li>
          * <li>Verifies that a {@link UserServiceException} is thrown.</li>
-         * <li>Checks that the exception message accurately reflects that the user was not found.</li>
+         * <li>Checks that the exception message accurately reflects that the user was
+         * not found.</li>
          * </ul>
          *
          */
@@ -663,7 +736,8 @@ class UserServiceTest {
         }
 
         /**
-         * Verifies that changing a user's email throws {@link UserServiceException} when saving the updated
+         * Verifies that changing a user's email throws {@link UserServiceException}
+         * when saving the updated
          * {@link PersistentUserEntity} fails with a {@link DataAccessException}.
          */
         @Test
@@ -708,7 +782,8 @@ class UserServiceTest {
         }
 
         /**
-         * Verifies that changing a user's email throws {@link UserServiceException} when sending the notification email
+         * Verifies that changing a user's email throws {@link UserServiceException}
+         * when sending the notification email
          * fails with an {@link IOException}.
          *
          * @throws MessagingException if configuring the mocked email service fails
@@ -755,7 +830,8 @@ class UserServiceTest {
         }
 
         /**
-         * Verifies that changing a user's email throws {@link UserServiceException} when sending the notification email
+         * Verifies that changing a user's email throws {@link UserServiceException}
+         * when sending the notification email
          * fails with a {@link MessagingException}.
          *
          * @throws MessagingException if configuring the mocked email service fails
@@ -800,12 +876,17 @@ class UserServiceTest {
         }
 
         /**
-         * Tests the {@link es.org.cxn.backapp.service.UserService#changeUserEmail(String, String)} method to ensure
-         * that a user's email is successfully updated when a valid email change request is made.
+         * Tests the
+         * {@link es.org.cxn.backapp.service.UserService#changeUserEmail(String, String)}
+         * method to ensure
+         * that a user's email is successfully updated when a valid email change request
+         * is made.
          *
          * <p>
-         * This test case verifies the successful update of the user's email by simulating a valid existing user in the
-         * repository and a new email address. It mocks the {@code userRepository} to provide a user by the existing
+         * This test case verifies the successful update of the user's email by
+         * simulating a valid existing user in the
+         * repository and a new email address. It mocks the {@code userRepository} to
+         * provide a user by the existing
          * email and to save the updated entity.
          * </p>
          *
@@ -813,13 +894,16 @@ class UserServiceTest {
          * Steps:
          * </p>
          * <ul>
-         * <li>Arrange: Configure the {@code userRepository} mock to return an existing {@code PersistentUserEntity} for
+         * <li>Arrange: Configure the {@code userRepository} mock to return an existing
+         * {@code PersistentUserEntity} for
          * the current email.</li>
-         * <li>Act: Call {@code userService.changeUserEmail} with the current email and a new email.</li>
+         * <li>Act: Call {@code userService.changeUserEmail} with the current email and
+         * a new email.</li>
          * <li>Assert: Verify that the returned user has the updated email address.</li>
          * </ul>
          *
-         * @throws UserServiceException if there is an issue with updating the user's email
+         * @throws UserServiceException if there is an issue with updating the user's
+         *                              email
          */
         @Test
         void testChangeUserEmailSuccess() throws UserServiceException {
@@ -838,7 +922,8 @@ class UserServiceTest {
         }
 
         /**
-         * Verifies that attempting to change a user's email throws {@link UserServiceException} and does not send any
+         * Verifies that attempting to change a user's email throws
+         * {@link UserServiceException} and does not send any
          * email when another user already uses the target email address.
          */
         @Test
@@ -868,21 +953,28 @@ class UserServiceTest {
         }
 
         /**
-         * Tests the {@link es.org.cxn.backapp.service.UserService#changeUserEmail(String, String)} method to ensure
-         * that an exception is thrown when attempting to change the email for a non-existent user.
+         * Tests the
+         * {@link es.org.cxn.backapp.service.UserService#changeUserEmail(String, String)}
+         * method to ensure
+         * that an exception is thrown when attempting to change the email for a
+         * non-existent user.
          *
          * <p>
-         * This test case simulates a scenario where the specified user is not found in the {@code userRepository}. It
-         * verifies that a {@link UserServiceException} is thrown with an appropriate error message.
+         * This test case simulates a scenario where the specified user is not found in
+         * the {@code userRepository}. It
+         * verifies that a {@link UserServiceException} is thrown with an appropriate
+         * error message.
          * </p>
          *
          * <p>
          * Steps:
          * </p>
          * <ul>
-         * <li>Arrange: Configure the {@code userRepository} mock to return {@code Optional.empty()} when searching by
+         * <li>Arrange: Configure the {@code userRepository} mock to return
+         * {@code Optional.empty()} when searching by
          * the user's current email.</li>
-         * <li>Act and Assert: Call {@code userService.changeUserEmail} with a non-existent email and expect a
+         * <li>Act and Assert: Call {@code userService.changeUserEmail} with a
+         * non-existent email and expect a
          * {@code UserServiceException} to be thrown.</li>
          * <li>Optionally: Verify that the exception message is "User not found."</li>
          * </ul>
@@ -890,7 +982,8 @@ class UserServiceTest {
          * <p>
          * Expected Result:
          * </p>
-         * The test should throw a {@code UserServiceException} with the message "User not found."
+         * The test should throw a {@code UserServiceException} with the message "User
+         * not found."
          */
         @Test
         void testChangeUserEmailUserNotFound() {
@@ -910,8 +1003,10 @@ class UserServiceTest {
         }
 
         /**
-         * Verifies that registering a user with a blank password rejects the operation with
-         * {@link UserServiceException} and neither encodes the password nor persists the user.
+         * Verifies that registering a user with a blank password rejects the operation
+         * with
+         * {@link UserServiceException} and neither encodes the password nor persists
+         * the user.
          */
         @Test
         void testAddUserNullOrBlankPasswordThrowsException() {
@@ -951,12 +1046,17 @@ class UserServiceTest {
         }
 
         /**
-         * Tests the {@link es.org.cxn.backapp.service.UserService#changeUserPassword(String, String, String)} method to
-         * ensure that a user's password is successfully updated and stored in encrypted form.
+         * Tests the
+         * {@link es.org.cxn.backapp.service.UserService#changeUserPassword(String, String, String)}
+         * method to
+         * ensure that a user's password is successfully updated and stored in encrypted
+         * form.
          *
          * <p>
-         * This test simulates a scenario where a user changes their password. It verifies that the current password is
-         * correctly matched, the new password is encrypted and saved, and that the new password does not match the old
+         * This test simulates a scenario where a user changes their password. It
+         * verifies that the current password is
+         * correctly matched, the new password is encrypted and saved, and that the new
+         * password does not match the old
          * password.
          * </p>
          *
@@ -964,18 +1064,22 @@ class UserServiceTest {
          * Steps:
          * </p>
          * <ul>
-         * <li>Arrange: Configure the {@code userRepository} mock to return the user entity with an encoded current
+         * <li>Arrange: Configure the {@code userRepository} mock to return the user
+         * entity with an encoded current
          * password, and mock saving the updated entity.</li>
-         * <li>Act: Call {@code userService.changeUserPassword} with the correct current password and a new
+         * <li>Act: Call {@code userService.changeUserPassword} with the correct current
+         * password and a new
          * password.</li>
-         * <li>Assert: Verify that the new password is correctly encrypted, and that it does not match the previous
+         * <li>Assert: Verify that the new password is correctly encrypted, and that it
+         * does not match the previous
          * password.</li>
          * </ul>
          *
          * <p>
          * Expected Result:
          * </p>
-         * The test should pass, confirming that the new password is saved in encrypted form and is different from the
+         * The test should pass, confirming that the new password is saved in encrypted
+         * form and is different from the
          * old password.
          *
          * @throws UserServiceException if the service fails to update the password
@@ -1008,13 +1112,18 @@ class UserServiceTest {
         }
 
         /**
-         * Tests the {@link es.org.cxn.backapp.service.UserService#changeUserPassword(String, String, String)} method to
-         * verify that an exception is thrown when the provided current password does not match the user's stored
+         * Tests the
+         * {@link es.org.cxn.backapp.service.UserService#changeUserPassword(String, String, String)}
+         * method to
+         * verify that an exception is thrown when the provided current password does
+         * not match the user's stored
          * password.
          *
          * <p>
-         * This test simulates the scenario where a user attempts to change their password but provides an incorrect
-         * current password. The test verifies that a {@link UserServiceException} is thrown and that the exception
+         * This test simulates the scenario where a user attempts to change their
+         * password but provides an incorrect
+         * current password. The test verifies that a {@link UserServiceException} is
+         * thrown and that the exception
          * message is correct.
          * </p>
          *
@@ -1022,18 +1131,22 @@ class UserServiceTest {
          * Steps:
          * </p>
          * <ul>
-         * <li>Arrange: Configure the {@code userRepository} mock to return a {@code PersistentUserEntity} object,
+         * <li>Arrange: Configure the {@code userRepository} mock to return a
+         * {@code PersistentUserEntity} object,
          * simulating an existing user.</li>
-         * <li>Act: Call {@code userService.changeUserPassword} with an incorrect current password and a new
+         * <li>Act: Call {@code userService.changeUserPassword} with an incorrect
+         * current password and a new
          * password.</li>
-         * <li>Assert: Verify that a {@link UserServiceException} is thrown and that the exception message matches the
+         * <li>Assert: Verify that a {@link UserServiceException} is thrown and that the
+         * exception message matches the
          * expected message.</li>
          * </ul>
          *
          * <p>
          * Expected Result:
          * </p>
-         * The test should pass, confirming that the service throws an exception when the current password does not
+         * The test should pass, confirming that the service throws an exception when
+         * the current password does not
          * match, and that the exception message provides clear feedback.
          */
         @Test
@@ -1056,29 +1169,36 @@ class UserServiceTest {
         }
 
         /**
-         * Tests the {@link es.org.cxn.backapp.service.UserService#findByDni(String)} method to ensure that it throws an
+         * Tests the {@link es.org.cxn.backapp.service.UserService#findByDni(String)}
+         * method to ensure that it throws an
          * exception when the user is not found by their DNI.
          *
          * <p>
-         * This test verifies that the {@code findByDni} method in {@link es.org.cxn.backapp.service.UserService} throws
-         * a {@link UserServiceException} when the given DNI does not correspond to any existing user in the repository.
+         * This test verifies that the {@code findByDni} method in
+         * {@link es.org.cxn.backapp.service.UserService} throws
+         * a {@link UserServiceException} when the given DNI does not correspond to any
+         * existing user in the repository.
          * </p>
          *
          * <p>
          * Steps:
          * </p>
          * <ul>
-         * <li>Arrange: Set up the mock repository to return {@code Optional.empty()} when the given DNI is searched,
+         * <li>Arrange: Set up the mock repository to return {@code Optional.empty()}
+         * when the given DNI is searched,
          * simulating a scenario where no user is found.</li>
-         * <li>Act: Call the {@code userService.findByDni(dni)} method with a DNI that does not exist in the
+         * <li>Act: Call the {@code userService.findByDni(dni)} method with a DNI that
+         * does not exist in the
          * repository.</li>
-         * <li>Assert: Verify that a {@link UserServiceException} is thrown with the expected message.</li>
+         * <li>Assert: Verify that a {@link UserServiceException} is thrown with the
+         * expected message.</li>
          * </ul>
          *
          * <p>
          * Expected Result:
          * </p>
-         * The test should pass if the method throws a {@link UserServiceException} with the correct message when the
+         * The test should pass if the method throws a {@link UserServiceException} with
+         * the correct message when the
          * user is not found.
          */
         @Test
@@ -1098,29 +1218,36 @@ class UserServiceTest {
         }
 
         /**
-         * Tests the {@link es.org.cxn.backapp.service.UserService#findByDni(String)} method to ensure that it retrieves
+         * Tests the {@link es.org.cxn.backapp.service.UserService#findByDni(String)}
+         * method to ensure that it retrieves
          * a user by their DNI.
          *
          * <p>
-         * This test verifies that the {@code findByDni} method in {@link es.org.cxn.backapp.service.UserService}
-         * correctly returns a user when a valid DNI is provided. It mocks the user repository to return a predefined
-         * user entity when the specified DNI is searched, and asserts that the result is the expected user.
+         * This test verifies that the {@code findByDni} method in
+         * {@link es.org.cxn.backapp.service.UserService}
+         * correctly returns a user when a valid DNI is provided. It mocks the user
+         * repository to return a predefined
+         * user entity when the specified DNI is searched, and asserts that the result
+         * is the expected user.
          * </p>
          *
          * <p>
          * Steps:
          * </p>
          * <ul>
-         * <li>Arrange: Set up the mock repository to return a predefined user entity when the given DNI is
+         * <li>Arrange: Set up the mock repository to return a predefined user entity
+         * when the given DNI is
          * searched.</li>
-         * <li>Act: Call the {@code userService.findByDni(dni)} method to fetch the user by DNI.</li>
+         * <li>Act: Call the {@code userService.findByDni(dni)} method to fetch the user
+         * by DNI.</li>
          * <li>Assert: Verify that the result is equal to the expected user entity.</li>
          * </ul>
          *
          * <p>
          * Expected Result:
          * </p>
-         * The test should pass if the user entity is found by the specified DNI and the result matches the expected
+         * The test should pass if the user entity is found by the specified DNI and the
+         * result matches the expected
          * entity.
          *
          * @throws UserServiceException if looking up the user by DNI fails
@@ -1141,29 +1268,37 @@ class UserServiceTest {
         }
 
         /**
-         * Tests the {@link es.org.cxn.backapp.service.UserService#findByEmail(String)} method to ensure that it
+         * Tests the {@link es.org.cxn.backapp.service.UserService#findByEmail(String)}
+         * method to ensure that it
          * retrieves a user by their email.
          *
          * <p>
-         * This test verifies that the {@code findByEmail} method in {@link es.org.cxn.backapp.service.UserService}
-         * returns the correct user when a valid email is provided. It mocks the user repository to return a predefined
-         * user and ensures that the email of the retrieved user matches the expected value.
+         * This test verifies that the {@code findByEmail} method in
+         * {@link es.org.cxn.backapp.service.UserService}
+         * returns the correct user when a valid email is provided. It mocks the user
+         * repository to return a predefined
+         * user and ensures that the email of the retrieved user matches the expected
+         * value.
          * </p>
          *
          * <p>
          * Steps:
          * </p>
          * <ul>
-         * <li>Arrange: Set up the mock repository to return a predefined user when the given email is searched.</li>
-         * <li>Act: Call the {@code userService.findByEmail(email)} method to fetch the user by email.</li>
-         * <li>Assert: Verify that the result is not {@code null} and that the email of the retrieved user matches the
+         * <li>Arrange: Set up the mock repository to return a predefined user when the
+         * given email is searched.</li>
+         * <li>Act: Call the {@code userService.findByEmail(email)} method to fetch the
+         * user by email.</li>
+         * <li>Assert: Verify that the result is not {@code null} and that the email of
+         * the retrieved user matches the
          * expected email.</li>
          * </ul>
          *
          * <p>
          * Expected Result:
          * </p>
-         * The test should pass if the user is found, the result is not null, and the email of the returned user matches
+         * The test should pass if the user is found, the result is not null, and the
+         * email of the returned user matches
          * the email provided in the input.
          *
          * @throws UserServiceException if looking up the user by email fails
@@ -1191,12 +1326,15 @@ class UserServiceTest {
         }
 
         /**
-         * Tests the {@link es.org.cxn.backapp.service.UserService#getAll()} method to ensure that it retrieves all
+         * Tests the {@link es.org.cxn.backapp.service.UserService#getAll()} method to
+         * ensure that it retrieves all
          * users from the repository.
          *
          * <p>
-         * This test verifies that the {@code getAll} method in {@link es.org.cxn.backapp.service.UserService} correctly
-         * fetches the list of users from the repository. It mocks the repository to return a list of users and ensures
+         * This test verifies that the {@code getAll} method in
+         * {@link es.org.cxn.backapp.service.UserService} correctly
+         * fetches the list of users from the repository. It mocks the repository to
+         * return a list of users and ensures
          * that the method returns the expected result.
          * </p>
          *
@@ -1204,17 +1342,21 @@ class UserServiceTest {
          * Steps:
          * </p>
          * <ul>
-         * <li>Arrange: Mock the {@code userRepository} to return a predefined list of users (in this case, the list
+         * <li>Arrange: Mock the {@code userRepository} to return a predefined list of
+         * users (in this case, the list
          * contains a single {@code PersistentUserEntity} object).</li>
-         * <li>Act: Call the {@code userService.getAll()} method to fetch the list of users.</li>
-         * <li>Assert: Verify that the result returned from {@code userService.getAll()} contains exactly the mocked
+         * <li>Act: Call the {@code userService.getAll()} method to fetch the list of
+         * users.</li>
+         * <li>Assert: Verify that the result returned from {@code userService.getAll()}
+         * contains exactly the mocked
          * user entity.</li>
          * </ul>
          *
          * <p>
          * Expected Result:
          * </p>
-         * The test should pass if the list returned by the service contains exactly the expected user entity (in this
+         * The test should pass if the list returned by the service contains exactly the
+         * expected user entity (in this
          * case, {@code persistentUserEntity}).
          */
         @Test
@@ -1232,7 +1374,8 @@ class UserServiceTest {
         }
 
         /**
-         * Verifies that unsubscribing an existing user disables their {@link PersistentUserEntity} account and saves
+         * Verifies that unsubscribing an existing user disables their
+         * {@link PersistentUserEntity} account and saves
          * the updated entity.
          *
          * @throws UserServiceException if unsubscribing the user fails unexpectedly
@@ -1265,7 +1408,8 @@ class UserServiceTest {
         }
 
         /**
-         * Verifies that attempting to unsubscribe a non-existent user throws {@link UserServiceException} with the
+         * Verifies that attempting to unsubscribe a non-existent user throws
+         * {@link UserServiceException} with the
          * expected error message.
          */
         @Test
@@ -1286,23 +1430,30 @@ class UserServiceTest {
         }
 
         /**
-         * Tests the behavior of the {@link DefaultUserService#update(UserServiceUpdateDto, String)} method when the
+         * Tests the behavior of the
+         * {@link DefaultUserService#update(UserServiceUpdateDto, String)} method when
+         * the
          * user specified by email is not found in the repository.
          *
          * <p>
-         * This test ensures that when an update request is made for a user who does not exist, the method throws a
-         * {@link UserServiceException} with a clear message indicating that the user was not found.
+         * This test ensures that when an update request is made for a user who does not
+         * exist, the method throws a
+         * {@link UserServiceException} with a clear message indicating that the user
+         * was not found.
          * </p>
          *
          * <p>
          * Specifically, the test:
          * </p>
          * <ul>
-         * <li>Mocks the repository to simulate that no user is found when searching by email.</li>
-         * <li>Calls the {@link DefaultUserService#update(UserServiceUpdateDto, String)} method with a non-existent user
+         * <li>Mocks the repository to simulate that no user is found when searching by
+         * email.</li>
+         * <li>Calls the {@link DefaultUserService#update(UserServiceUpdateDto, String)}
+         * method with a non-existent user
          * email and a user update form.</li>
          * <li>Verifies that a {@link UserServiceException} is thrown.</li>
-         * <li>Checks that the exception message accurately reflects that the user was not found.</li>
+         * <li>Checks that the exception message accurately reflects that the user was
+         * not found.</li>
          * </ul>
          *
          */
@@ -1331,12 +1482,15 @@ class UserServiceTest {
         }
 
         /**
-         * Tests the behavior of the {@link DefaultUserService#update(UserServiceUpdateDto, String)} method when
+         * Tests the behavior of the
+         * {@link DefaultUserService#update(UserServiceUpdateDto, String)} method when
          * successfully updating an existing user's information.
          *
          * <p>
-         * This test verifies that when a valid update request is made for an existing user, the user's information is
-         * updated correctly in the repository. It also checks that the updated user is saved properly and that the
+         * This test verifies that when a valid update request is made for an existing
+         * user, the user's information is
+         * updated correctly in the repository. It also checks that the updated user is
+         * saved properly and that the
          * expected fields are modified as intended.
          * </p>
          *
@@ -1345,12 +1499,16 @@ class UserServiceTest {
          * </p>
          * <ul>
          * <li>Sets up a {@link UserServiceUpdateDto} with new user details.</li>
-         * <li>Mocks the repository to return a {@link PersistentUserEntity} when searching by email.</li>
+         * <li>Mocks the repository to return a {@link PersistentUserEntity} when
+         * searching by email.</li>
          * <li>Mocks the repository to return the updated user entity after saving.</li>
-         * <li>Executes the update method and verifies that the fields of the returned user match the updated
+         * <li>Executes the update method and verifies that the fields of the returned
+         * user match the updated
          * values.</li>
-         * <li>Includes additional assertions to ensure all properties are correctly updated.</li>
-         * <li>Verifies that {@link UserEntityRepository} saves the updated user entity once.</li>
+         * <li>Includes additional assertions to ensure all properties are correctly
+         * updated.</li>
+         * <li>Verifies that {@link UserEntityRepository} saves the updated user entity
+         * once.</li>
          * </ul>
          *
          * @throws UserServiceException if any error occurs during the update process.
@@ -1415,11 +1573,14 @@ class UserServiceTest {
         }
 
         /**
-         * Verifies that registering a dependent family member without a sponsor full name (null, empty, or blank)
-         * rejects the operation with {@link UserServiceException} and neither encodes the password nor persists the
+         * Verifies that registering a dependent family member without a sponsor full
+         * name (null, empty, or blank)
+         * rejects the operation with {@link UserServiceException} and neither encodes
+         * the password nor persists the
          * user.
          *
-         * @param blankOrNullSponsor sponsor value under test (null, empty, or whitespace)
+         * @param blankOrNullSponsor sponsor value under test (null, empty, or
+         *                           whitespace)
          */
         @ParameterizedTest
         @NullAndEmptySource

@@ -32,8 +32,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.LocalDate;
 
-import jakarta.transaction.Transactional;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,14 +49,17 @@ import es.org.cxn.backapp.security.MyUserDetailsService;
 import es.org.cxn.backapp.service.UserService;
 import es.org.cxn.backapp.service.dto.AddressRegistrationDetailsDto;
 import es.org.cxn.backapp.service.dto.UserRegistrationDetailsDto;
+import es.org.cxn.backapp.service.exceptions.PaymentsServiceException;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
 import es.org.cxn.backapp.service.impl.DefaultEmailService;
 import es.org.cxn.backapp.service.impl.storage.DefaultImageStorageService;
+import jakarta.transaction.Transactional;
 
 /**
  * Integration tests for {@link MyUserDetailsService}.
  * <p>
- * These tests ensure that user details can be correctly loaded and handle scenarios where the user does not exist.
+ * These tests ensure that user details can be correctly loaded and handle
+ * scenarios where the user does not exist.
  * </p>
  */
 @SpringBootTest
@@ -118,16 +119,18 @@ class UserDetailsServiceIT {
     /**
      * Tests loading user details by username.
      * <p>
-     * This test verifies that a user can be successfully loaded from the database and that the user details are
+     * This test verifies that a user can be successfully loaded from the database
+     * and that the user details are
      * correctly populated.
      * </p>
      *
-     * @throws UserServiceException if there is an error adding the user
+     * @throws UserServiceException     if there is an error adding the user
+     * @throws PaymentsServiceException if user generated payment fails.
      */
     @Test
     @Transactional
     @DisplayName("Should load user details by username")
-    void testLoadUserDetailsByUsername() throws UserServiceException {
+    void testLoadUserDetailsByUsername() throws UserServiceException, PaymentsServiceException {
         final int year = 1990;
         final int month = 1;
         final int day = 1;
@@ -172,7 +175,8 @@ class UserDetailsServiceIT {
     /**
      * Tests loading user details for a non-existent user.
      * <p>
-     * This test verifies that an exception is thrown when attempting to load details for a user that does not exist in
+     * This test verifies that an exception is thrown when attempting to load
+     * details for a user that does not exist in
      * the system.
      * </p>
      */

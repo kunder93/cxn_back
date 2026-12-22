@@ -40,8 +40,6 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 
-import jakarta.mail.MessagingException;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
@@ -63,6 +61,7 @@ import es.org.cxn.backapp.repository.CountryEntityRepository;
 import es.org.cxn.backapp.repository.CountrySubdivisionEntityRepository;
 import es.org.cxn.backapp.repository.UserEntityRepository;
 import es.org.cxn.backapp.service.EmailService;
+import es.org.cxn.backapp.service.OrganizationSettingsService;
 import es.org.cxn.backapp.service.PaymentsService;
 import es.org.cxn.backapp.service.RoleService;
 import es.org.cxn.backapp.service.UserService;
@@ -70,6 +69,7 @@ import es.org.cxn.backapp.service.dto.UserRegistrationDetailsDto;
 import es.org.cxn.backapp.service.dto.UserServiceUpdateDto;
 import es.org.cxn.backapp.service.exceptions.PaymentsServiceException;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
+import jakarta.mail.MessagingException;
 
 /**
  * Default implementation of the {@link UserService}.
@@ -116,7 +116,8 @@ public final class DefaultUserService implements UserService {
     public static final String USER_PASSWORD_NOT_MATCH = "User current password dont match.";
 
     /**
-     * Logger for recording diagnostic and operational messages in {@link DefaultUserService}.
+     * Logger for recording diagnostic and operational messages in
+     * {@link DefaultUserService}.
      */
     private static final Logger LOGGER = LoggerFactory.getLogger(DefaultUserService.class);
 
@@ -156,15 +157,22 @@ public final class DefaultUserService implements UserService {
     private final RoleService roleService;
 
     /**
+     * The organization settings service for get organization info like member fees.
+     */
+    private final OrganizationSettingsService organizationSettingsService;
+
+    /**
      * The password encoder.
      */
     private final BCryptPasswordEncoder passwordEncoder;
 
     /**
-     * Resolves the sponsoring member's full name for dependent family registrations.
+     * Resolves the sponsoring member's full name for dependent family
+     * registrations.
      *
      * @param userDetails registration details.
-     * @return trimmed sponsor name, or {@code null} if the registration is independent.
+     * @return trimmed sponsor name, or {@code null} if the registration is
+     *         independent.
      * @throws UserServiceException if the sponsor name is missing for a dependent.
      */
     private static String resolveSponsorFullName(final UserRegistrationDetailsDto userDetails)
@@ -298,11 +306,14 @@ public final class DefaultUserService implements UserService {
     }
 
     /**
-     * Converts a {@link UserEntity} to a {@link PersistentUserEntity} if the provided entity is of the expected type.
+     * Converts a {@link UserEntity} to a {@link PersistentUserEntity} if the
+     * provided entity is of the expected type.
      *
      * @param userEntity the {@link UserEntity} to be converted
-     * @return the {@link PersistentUserEntity} instance if the provided entity is of the expected type
-     * @throws UserServiceException if the provided entity is not an instance of {@link PersistentUserEntity}
+     * @return the {@link PersistentUserEntity} instance if the provided entity is
+     *         of the expected type
+     * @throws UserServiceException if the provided entity is not an instance of
+     *                              {@link PersistentUserEntity}
      */
     private static PersistentUserEntity asPersistentUserEntity(final UserEntity userEntity)
             throws UserServiceException {
@@ -315,13 +326,19 @@ public final class DefaultUserService implements UserService {
     }
 
     /**
-     * Constructs a DefaultUserService with the specified repositories and image storage service.
+     * Constructs a DefaultUserService with the specified repositories and image
+     * storage service.
      *
-     * @param userRepo          The user repository {@link UserEntityRepository} used for user-related operations.
-     * @param roleServ          The role service {@link RoleService} used for role-related operations.
-     * @param countryRepo       The country repository {@link CountryEntityRepository} used for country-related
+     * @param userRepo          The user repository {@link UserEntityRepository}
+     *                          used for user-related operations.
+     * @param roleServ          The role service {@link RoleService} used for
+     *                          role-related operations.
+     * @param countryRepo       The country repository
+     *                          {@link CountryEntityRepository} used for
+     *                          country-related
      *                          operations.
-     * @param countrySubdivRepo The country subdivisions repository {@link CountrySubdivisionEntityRepository} used for
+     * @param countrySubdivRepo The country subdivisions repository
+     *                          {@link CountrySubdivisionEntityRepository} used for
      *                          country subdivision-related operations.
      * @param paymentsServ      The payments service.
      *
@@ -329,12 +346,15 @@ public final class DefaultUserService implements UserService {
      *
      * @param passwordEncoder   The password enconder.
      *
-     * @throws NullPointerException if any of the provided repositories or services are null.
+     * @param orgSetServ        The organization settings service.
+     * 
+     * @throws NullPointerException if any of the provided repositories or services
+     *                              are null.
      */
     public DefaultUserService(final UserEntityRepository userRepo, final CountryEntityRepository countryRepo,
             final CountrySubdivisionEntityRepository countrySubdivRepo, final EmailService emailServ,
             final PaymentsService paymentsServ, final RoleService roleServ,
-            final BCryptPasswordEncoder passwordEncoder) {
+            final BCryptPasswordEncoder passwordEncoder, OrganizationSettingsService orgSetServ) {
         super();
         this.userRepository = userRepo;
         this.countryRepository = countryRepo;
@@ -343,13 +363,17 @@ public final class DefaultUserService implements UserService {
         this.paymentsService = paymentsServ;
         this.roleService = roleServ;
         this.passwordEncoder = passwordEncoder;
+        this.organizationSettingsService = orgSetServ;
     }
 
     /**
-     * Checks whether the person born on the given date is currently under 18 years old.
+     * Checks whether the person born on the given date is currently under 18 years
+     * old.
      *
-     * @param birthDate birth date to evaluate against the current date, or {@code null}
-     * @return {@code true} if {@code birthDate} is non-null and the calculated age is strictly less than
+     * @param birthDate birth date to evaluate against the current date, or
+     *                  {@code null}
+     * @return {@code true} if {@code birthDate} is non-null and the calculated age
+     *         is strictly less than
      *         {@code AGE_LIMIT}, {@code false} otherwise
      */
     private static boolean checkAgeUnder18(final LocalDate birthDate) {
@@ -374,14 +398,20 @@ public final class DefaultUserService implements UserService {
     }
 
     /**
-     * Resolves the {@link UserType} for a member based on dependent family status, sponsor details, and birth date.
+     * Resolves the {@link UserType} for a member based on dependent family status,
+     * sponsor details, and birth date.
      *
-     * @param isDependentFamilyMember  whether the member is registered as a dependent family member
-     * @param dependentSponsorFullName full name of the sponsoring member when registering as a dependent family member
-     * @param birthDate                birth date used to validate family eligibility or determine minor status
-     * @return {@link UserType#SOCIO_FAMILIAR} for valid dependent family members, {@link UserType#SOCIO_ASPIRANTE} if
+     * @param isDependentFamilyMember  whether the member is registered as a
+     *                                 dependent family member
+     * @param dependentSponsorFullName full name of the sponsoring member when
+     *                                 registering as a dependent family member
+     * @param birthDate                birth date used to validate family
+     *                                 eligibility or determine minor status
+     * @return {@link UserType#SOCIO_FAMILIAR} for valid dependent family members,
+     *         {@link UserType#SOCIO_ASPIRANTE} if
      *         under 18, or {@link UserType#SOCIO_NUMERO} otherwise
-     * @throws UserServiceException if a dependent family member lacks a sponsor name or fails family eligibility checks
+     * @throws UserServiceException if a dependent family member lacks a sponsor
+     *                              name or fails family eligibility checks
      */
     private static UserType resolveKindMember(
             final Boolean isDependentFamilyMember,
@@ -408,10 +438,10 @@ public final class DefaultUserService implements UserService {
     private static boolean validateKindMemberChange(final UserType userType, final UserEntity user) {
         final LocalDate birthDate = user.getProfile().getBirthDate();
         return switch (userType) {
-        case SOCIO_NUMERO -> true;
-        case SOCIO_ASPIRANTE -> checkAgeUnder18(birthDate);
-        case SOCIO_HONORARIO -> true;
-        case SOCIO_FAMILIAR -> true;
+            case SOCIO_NUMERO -> true;
+            case SOCIO_ASPIRANTE -> checkAgeUnder18(birthDate);
+            case SOCIO_HONORARIO -> true;
+            case SOCIO_FAMILIAR -> true;
         };
     }
 
@@ -447,7 +477,9 @@ public final class DefaultUserService implements UserService {
     }
 
     @Override
-    public UserEntity add(final UserRegistrationDetailsDto userDetails) throws UserServiceException {
+    @Transactional
+    public UserEntity add(final UserRegistrationDetailsDto userDetails)
+            throws UserServiceException, PaymentsServiceException {
         final String dni = userDetails.dni();
         final String rawPassword = userDetails.password();
 
@@ -481,8 +513,23 @@ public final class DefaultUserService implements UserService {
         user.setAddress(address);
 
         user.setFederateState(createFederateState(dni));
+        final BigDecimal amount = switch (resolvedKindMember) {
+            case SOCIO_ASPIRANTE -> organizationSettingsService.getCandidateMembershipFee();
+            case SOCIO_NUMERO -> organizationSettingsService.getMembershipFee();
+            default -> BigDecimal.ZERO;
+        };
 
-        return userRepository.save(user);
+        final var savedUser = userRepository.save(user);
+
+        if (amount.compareTo(BigDecimal.ZERO) > 0)
+            paymentsService.createPayment(
+                    amount,
+                    PaymentsCategory.MEMBERSHIP_PAYMENT,
+                    "Tasa cuota de socio.",
+                    "Pago cuota socio",
+                    dni);
+
+        return savedUser;
     }
 
     /**
@@ -558,11 +605,14 @@ public final class DefaultUserService implements UserService {
     }
 
     /**
-     * Updates the user's assigned role to {@link UserRoleName#ROLE_SOCIO} using their email address.
+     * Updates the user's assigned role to {@link UserRoleName#ROLE_SOCIO} using
+     * their email address.
      *
      * @param userEntity user entity whose email identifies the account to update
-     * @return the updated {@link UserEntity} with {@link UserRoleName#ROLE_SOCIO} assigned
-     * @throws UserServiceException if changing the role in {@link RoleService} fails
+     * @return the updated {@link UserEntity} with {@link UserRoleName#ROLE_SOCIO}
+     *         assigned
+     * @throws UserServiceException if changing the role in {@link RoleService}
+     *                              fails
      */
     private UserEntity changeUserRoleToSocio(final UserEntity userEntity) throws UserServiceException {
         return roleService.changeUserRoles(userEntity.getEmail(), List.of(UserRoleName.ROLE_SOCIO));
@@ -606,11 +656,14 @@ public final class DefaultUserService implements UserService {
     }
 
     /**
-     * Generates an annual membership payment for an accepted user according to their {@link UserType}, skipping payment
+     * Generates an annual membership payment for an accepted user according to
+     * their {@link UserType}, skipping payment
      * creation when no fee applies.
      *
-     * @param userEntity accepted user entity whose membership type and DNI determine payment creation
-     * @throws PaymentsServiceException if creating the membership payment in {@link PaymentsService} fails
+     * @param userEntity accepted user entity whose membership type and DNI
+     *                   determine payment creation
+     * @throws PaymentsServiceException if creating the membership payment in
+     *                                  {@link PaymentsService} fails
      */
     private void generatePaymentForAcceptedUser(final UserEntity userEntity) throws PaymentsServiceException {
 
@@ -618,17 +671,17 @@ public final class DefaultUserService implements UserService {
         BigDecimal amountOfPayment = null;
 
         switch (kindMember) {
-        case SOCIO_ASPIRANTE:
-            amountOfPayment = BigDecimal.valueOf(SOCIO_ASPIRANTE_PAYMENT_AMOUNT);
-            break;
-        case SOCIO_NUMERO:
-            amountOfPayment = BigDecimal.valueOf(SOCIO_NUMERARIO_PAYMENT_AMOUNT);
-            break;
-        case SOCIO_FAMILIAR:
-            break;
-        case SOCIO_HONORARIO:
-            // No payments required for these types
-            return;
+            case SOCIO_ASPIRANTE:
+                amountOfPayment = BigDecimal.valueOf(SOCIO_ASPIRANTE_PAYMENT_AMOUNT);
+                break;
+            case SOCIO_NUMERO:
+                amountOfPayment = BigDecimal.valueOf(SOCIO_NUMERARIO_PAYMENT_AMOUNT);
+                break;
+            case SOCIO_FAMILIAR:
+                break;
+            case SOCIO_HONORARIO:
+                // No payments required for these types
+                return;
         }
 
         if (amountOfPayment != null) {
@@ -645,10 +698,12 @@ public final class DefaultUserService implements UserService {
     }
 
     /**
-     * Normalizes an email address by trimming surrounding whitespace and converting it to lowercase.
+     * Normalizes an email address by trimming surrounding whitespace and converting
+     * it to lowercase.
      *
      * @param email raw email address to normalize, or {@code null}
-     * @return trimmed lowercase email string, or {@code null} if {@code email} is {@code null}
+     * @return trimmed lowercase email string, or {@code null} if {@code email} is
+     *         {@code null}
      */
     private String normalizeEmail(final String email) {
         return email != null ? email.trim().toLowerCase(Locale.ROOT) : null;
@@ -657,16 +712,19 @@ public final class DefaultUserService implements UserService {
     /**
      * Asynchronously processes post-acceptance actions for a user.
      * <p>
-     * This method is executed asynchronously using Spring's {@code @Async} support. It performs two main tasks after a
+     * This method is executed asynchronously using Spring's {@code @Async} support.
+     * It performs two main tasks after a
      * user is accepted:
      * <ul>
      * <li>Sends a welcome email to the user's email address.</li>
      * <li>Generates a payment record for the accepted user.</li>
      * </ul>
-     * All operations are wrapped in a try-catch block to handle and log any exceptions without interrupting the
+     * All operations are wrapped in a try-catch block to handle and log any
+     * exceptions without interrupting the
      * execution flow.
      *
-     * @param user The {@link UserEntity} instance representing the accepted user. Must not be {@code null}.
+     * @param user The {@link UserEntity} instance representing the accepted user.
+     *             Must not be {@code null}.
      */
     @Async
     public void processPostAcceptAsync(final UserEntity user) {
@@ -756,11 +814,14 @@ public final class DefaultUserService implements UserService {
     }
 
     /**
-     * Validates that the user has {@link UserRoleName#ROLE_CANDIDATO_SOCIO} as their single assigned role.
+     * Validates that the user has {@link UserRoleName#ROLE_CANDIDATO_SOCIO} as
+     * their single assigned role.
      *
      * @param userEntity user entity whose assigned roles are verified
-     * @param userDni    DNI identifier included in the error message if validation fails
-     * @throws UserServiceException if the user does not have exclusively {@link UserRoleName#ROLE_CANDIDATO_SOCIO}
+     * @param userDni    DNI identifier included in the error message if validation
+     *                   fails
+     * @throws UserServiceException if the user does not have exclusively
+     *                              {@link UserRoleName#ROLE_CANDIDATO_SOCIO}
      */
     private void validateCandidateRole(final UserEntity userEntity, final String userDni) throws UserServiceException {
         final var roles = userEntity.getRoles();
