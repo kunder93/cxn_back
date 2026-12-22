@@ -29,6 +29,8 @@ package es.org.cxn.backapp.service;
 
 import java.math.BigDecimal;
 
+import es.org.cxn.backapp.model.OrganizationSettingsEntity;
+
 /**
  * Service interface for managing organization settings operations.
  *
@@ -73,4 +75,11 @@ public interface OrganizationSettingsService {
                         BigDecimal membershipFee,
                         BigDecimal candidateMembershipFee,
                         BigDecimal federationFee);
+
+        /**
+         * Gets the organization settings.
+         *
+         * @return the organization settings.
+         */
+        OrganizationSettingsEntity getSettings();
 }

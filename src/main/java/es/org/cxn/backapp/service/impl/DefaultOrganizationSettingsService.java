@@ -45,8 +45,14 @@ import es.org.cxn.backapp.service.OrganizationSettingsService;
 @Service
 public final class DefaultOrganizationSettingsService implements OrganizationSettingsService {
 
+    /**
+     * Organization settings id. Row where are stored all organziation settings
+     */
     private static final Short ORGANIZATION_SETTINGS_ID = 1;
 
+    /**
+     * Organization settings repository.
+     */
     private final OrganizationSettingsEntityRepository organizationSettingsRepo;
 
     /**
@@ -64,7 +70,7 @@ public final class DefaultOrganizationSettingsService implements OrganizationSet
      * @return the organization settings.
      * @throws IllegalStateException if the settings have not been initialized.
      */
-    private PersistentOrganizationSettingsEntity getSettings() {
+    public PersistentOrganizationSettingsEntity getSettings() {
         return organizationSettingsRepo.findById(ORGANIZATION_SETTINGS_ID)
                 .orElseThrow(() -> new IllegalStateException(
                         "Organization settings have not been initialized."));
@@ -112,4 +118,5 @@ public final class DefaultOrganizationSettingsService implements OrganizationSet
 
         organizationSettingsRepo.save(settings);
     }
+
 }

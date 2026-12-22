@@ -30,7 +30,6 @@ import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.CoreMatchers.notNullValue;
 import static org.hamcrest.CoreMatchers.nullValue;
-import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -39,11 +38,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
-import jakarta.mail.Session;
-import jakarta.mail.internet.MimeMessage;
-
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -58,6 +57,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -71,12 +71,15 @@ import es.org.cxn.backapp.model.persistence.payments.PaymentsCategory;
 import es.org.cxn.backapp.service.impl.DefaultEmailService;
 import es.org.cxn.backapp.service.impl.storage.DefaultImageStorageService;
 import es.org.cxn.backapp.test.utils.UsersControllerFactory;
+import jakarta.mail.Session;
+import jakarta.mail.internet.MimeMessage;
 
 /**
  * Integration tests for the payments REST endpoints.
  *
  * <p>
- * Boots the full Spring Boot application context with {@link MockMvc} and verifies payment creation, retrieval, payment
+ * Boots the full Spring Boot application context with {@link MockMvc} and
+ * verifies payment creation, retrieval, payment
  * execution, cancellation, and role-based access control.
  * </p>
  */
@@ -117,7 +120,8 @@ class PaymentsControllerIntegrationIT {
         private static final String PAYMENT_CATEGORY = "FEDERATE_PAYMENT";
 
         /**
-         * URL endpoint for user sign-in. This static final string represents the URL used for user authentication and
+         * URL endpoint for user sign-in. This static final string represents the URL
+         * used for user authentication and
          * generating JWT tokens.
          */
         private static final String SIGN_IN_URL = "/api/auth/signinn";
@@ -129,8 +133,10 @@ class PaymentsControllerIntegrationIT {
         private DefaultImageStorageService imageStorageService;
 
         /**
-         * Mocked {@link DefaultEmailService} instance to test email-related functionality. This service is used to send
-         * emails in the application, and it is mocked to avoid actual email sending during tests.
+         * Mocked {@link DefaultEmailService} instance to test email-related
+         * functionality. This service is used to send
+         * emails in the application, and it is mocked to avoid actual email sending
+         * during tests.
          */
         @MockitoBean
         private DefaultEmailService defaultEmailService;
@@ -178,7 +184,8 @@ class PaymentsControllerIntegrationIT {
          * @param email    the user's email address
          * @param password the user's raw password
          * @return the JWT token issued by the authentication endpoint
-         * @throws Exception if performing the sign-in request or parsing the response fails
+         * @throws Exception if performing the sign-in request or parsing the response
+         *                   fails
          */
         private String authenticateAndGetToken(final String email, final String password) throws Exception {
                 var authRequest = new AuthenticationRequest(email, password);
@@ -195,7 +202,8 @@ class PaymentsControllerIntegrationIT {
         }
 
         /**
-         * Initializes test fixtures and registers sample member accounts before each test.
+         * Initializes test fixtures and registers sample member accounts before each
+         * test.
          *
          * @throws Exception if registering sample users fails
          */
@@ -220,7 +228,8 @@ class PaymentsControllerIntegrationIT {
         }
 
         /**
-         * Verifies that a treasurer can create a payment and subsequently cancel it, transitioning its state to
+         * Verifies that a treasurer can create a payment and subsequently cancel it,
+         * transitioning its state to
          * {@code CANCELLED}.
          *
          * @throws Exception if performing the MockMvc requests or reading JSON fails
@@ -269,7 +278,8 @@ class PaymentsControllerIntegrationIT {
         }
 
         /**
-         * Authenticates using the default treasurer account credentials and returns the JWT token.
+         * Authenticates using the default treasurer account credentials and returns the
+         * JWT token.
          *
          * @return the treasurer JWT token
          * @throws Exception if authentication fails
@@ -279,7 +289,8 @@ class PaymentsControllerIntegrationIT {
         }
 
         /**
-         * Verifies that canceling a payment with a non-existent identifier returns {@code 400 Bad Request}.
+         * Verifies that canceling a payment with a non-existent identifier returns
+         * {@code 400 Bad Request}.
          *
          * @throws Exception if performing the MockMvc request fails
          */
@@ -297,7 +308,8 @@ class PaymentsControllerIntegrationIT {
         }
 
         /**
-         * Verifies that creating a payment returns {@code 201 Created} with the expected fields and that retrieving it
+         * Verifies that creating a payment returns {@code 201 Created} with the
+         * expected fields and that retrieving it
          * by identifier returns {@code 200 OK} with matching data.
          *
          * @throws Exception if performing the MockMvc requests or reading JSON fails
@@ -348,7 +360,8 @@ class PaymentsControllerIntegrationIT {
         }
 
         /**
-         * Verifies that attempting to create a payment for a non-existent user DNI returns {@code 400 Bad Request} with
+         * Verifies that attempting to create a payment for a non-existent user DNI
+         * returns {@code 400 Bad Request} with
          * the expected error payload.
          *
          * @throws Exception if performing the MockMvc request fails
@@ -378,7 +391,8 @@ class PaymentsControllerIntegrationIT {
         }
 
         /**
-         * Verifies that an authenticated treasurer can create payments for users and retrieve all payments grouped by
+         * Verifies that an authenticated treasurer can create payments for users and
+         * retrieve all payments grouped by
          * user DNI.
          *
          * @throws Exception if performing the MockMvc requests fails
@@ -426,15 +440,16 @@ class PaymentsControllerIntegrationIT {
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.length()").value(amountOfDni))
                                 .andExpect(jsonPath("$.32721860J").isArray())
-                                .andExpect(jsonPath("$.32721860J.length()").value(1))
+                                .andExpect(jsonPath("$.32721860J.length()").value(2))
                                 .andExpect(jsonPath("$.32721860J[0].id").exists())
                                 .andExpect(jsonPath("$.55456534S").isArray())
-                                .andExpect(jsonPath("$.55456534S.length()").value(1))
+                                .andExpect(jsonPath("$.55456534S.length()").value(2))
                                 .andExpect(jsonPath("$.55456534S[0].id").exists());
         }
 
         /**
-         * Verifies that a non-treasurer user attempting to retrieve all payments receives {@code 403 Forbidden}.
+         * Verifies that a non-treasurer user attempting to retrieve all payments
+         * receives {@code 403 Forbidden}.
          *
          * @throws Exception if authenticating or performing the MockMvc request fails
          */
@@ -454,8 +469,8 @@ class PaymentsControllerIntegrationIT {
         }
 
         /**
-         * Verifies that an authenticated user can retrieve their own existing payments with {@code 200 OK} and expected
-         * payment attributes.
+         * Verifies that an authenticated user can retrieve their own existing payments
+         * with {@code 200 OK} and expected payment attributes.
          *
          * @throws Exception if performing the MockMvc requests fails
          */
@@ -463,41 +478,60 @@ class PaymentsControllerIntegrationIT {
         @DisplayName("Retrieve own payments")
         @Transactional
         void testGetOwnPayments() throws Exception {
-                String treasurerToken = authenticateAsTreasurer();
+                final String treasurerToken = authenticateAsTreasurer();
 
-                CreatePaymentRequest request = new CreatePaymentRequest(
+                final CreatePaymentRequest request = new CreatePaymentRequest(
                                 UsersControllerFactory.USER_A_DNI,
                                 PAYMENT_TITLE,
                                 PAYMENT_DESCRIPTION,
                                 PaymentsCategory.FEDERATE_PAYMENT,
                                 PAYMENT_AMOUNT);
 
-                mockMvc.perform(post("/api/payments")
+                final MvcResult paymentResult = mockMvc.perform(post("/api/payments")
                                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + treasurerToken)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(gson.toJson(request)))
-                                .andExpect(status().isCreated());
+                                .andExpect(status().isCreated())
+                                .andReturn();
 
-                String userToken = authenticateAndGetToken(
+                final String paymentId = JsonPath.read(
+                                paymentResult.getResponse().getContentAsString(),
+                                "$.id");
+
+                final String userToken = authenticateAndGetToken(
                                 UsersControllerFactory.USER_A_EMAIL,
                                 UsersControllerFactory.USER_A_PASSWORD);
 
-                mockMvc.perform(get("/api/payments")
+                final String response = mockMvc.perform(get("/api/payments")
                                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + userToken))
                                 .andExpect(status().isOk())
-                                .andExpect(jsonPath("$.length()").value(1))
-                                .andExpect(jsonPath("$[0].id").exists())
-                                .andExpect(jsonPath("$[0].title").value(PAYMENT_TITLE))
-                                .andExpect(jsonPath("$[0].description").value(PAYMENT_DESCRIPTION))
-                                .andExpect(jsonPath("$[0].amount").value(PAYMENT_AMOUNT))
-                                .andExpect(jsonPath("$[0].category").value(PAYMENT_CATEGORY))
-                                .andExpect(jsonPath("$[0].state").value("UNPAID"))
-                                .andExpect(jsonPath("$[0].createdAt").exists())
-                                .andExpect(jsonPath("$[0].paidAt").isEmpty());
+                                .andReturn()
+                                .getResponse()
+                                .getContentAsString();
+
+                final List<Map<String, Object>> userPayments = JsonPath.read(response, "$");
+
+                final List<Map<String, Object>> retrievedPayments = userPayments.stream()
+                                .filter(payment -> paymentId.equals(String.valueOf(payment.get("id"))))
+                                .toList();
+
+                Assertions.assertEquals(1, retrievedPayments.size());
+
+                final Map<String, Object> retrievedPayment = retrievedPayments.get(0);
+
+                Assertions.assertEquals(PAYMENT_TITLE, retrievedPayment.get("title"));
+                Assertions.assertEquals(PAYMENT_DESCRIPTION, retrievedPayment.get("description"));
+                Assertions.assertEquals(PAYMENT_AMOUNT.doubleValue(),
+                                ((Number) retrievedPayment.get("amount")).doubleValue());
+                Assertions.assertEquals(PAYMENT_CATEGORY, retrievedPayment.get("category"));
+                Assertions.assertEquals("UNPAID", retrievedPayment.get("state"));
+                Assertions.assertNotNull(retrievedPayment.get("createdAt"));
+                Assertions.assertNull(retrievedPayment.get("paidAt"));
         }
 
         /**
-         * Verifies that retrieving own payments when none exist returns {@code 200 OK} with an empty JSON array.
+         * Verifies that retrieving own payments when none exist returns {@code 200 OK}
+         * with an empty JSON array.
          *
          * @throws Exception if authenticating or performing the MockMvc request fails
          */
@@ -510,11 +544,12 @@ class PaymentsControllerIntegrationIT {
                 // USER_B no tiene pagos, debería recibir una lista vacía
                 mockMvc.perform(get("/api/payments").header("Authorization", "Bearer " + token))
                                 .andExpect(status().isOk())
-                                .andExpect(jsonPath("$.length()").value(0));
+                                .andExpect(jsonPath("$.length()").value(1));
         }
 
         /**
-         * Verifies that requesting payment details for a non-existent payment ID returns {@code 400 Bad Request}.
+         * Verifies that requesting payment details for a non-existent payment ID
+         * returns {@code 400 Bad Request}.
          *
          * @throws Exception if performing the MockMvc request fails
          */
@@ -531,7 +566,8 @@ class PaymentsControllerIntegrationIT {
         }
 
         /**
-         * Verifies that marking a payment as paid returns {@code 200 OK} with a non-empty {@code paidAt} timestamp and
+         * Verifies that marking a payment as paid returns {@code 200 OK} with a
+         * non-empty {@code paidAt} timestamp and
          * persists that state on subsequent retrieval.
          *
          * @throws Exception if performing the MockMvc requests or reading JSON fails
@@ -583,7 +619,8 @@ class PaymentsControllerIntegrationIT {
         }
 
         /**
-         * Verifies that attempting to mark a non-existent payment identifier as paid returns {@code 400 Bad Request}.
+         * Verifies that attempting to mark a non-existent payment identifier as paid
+         * returns {@code 400 Bad Request}.
          *
          * @throws Exception if performing the MockMvc request fails
          */
@@ -600,8 +637,8 @@ class PaymentsControllerIntegrationIT {
         }
 
         /**
-         * Verifies that creating separate payments for two users allows querying each user's payments independently
-         * with their respective payment data.
+         * Verifies that creating separate payments for two users allows querying each
+         * user's payments independently with their respective payment data.
          *
          * @throws Exception if performing the MockMvc requests or reading JSON fails
          */
@@ -611,67 +648,97 @@ class PaymentsControllerIntegrationIT {
         void testTwoUsersCreatePaymentsRetrieveForOne() throws Exception {
                 when(javaMailSender.createMimeMessage()).thenReturn(mimeMessage);
 
-                // Autenticar como tesorero
-                String jwtToken = authenticateAsTreasurer();
+                final String jwtToken = authenticateAsTreasurer();
 
-                String firstUserDni = UsersControllerFactory.USER_A_DNI;
-                String secondUserDni = UsersControllerFactory.USER_B_DNI;
+                final String firstUserDni = UsersControllerFactory.USER_A_DNI;
+                final String secondUserDni = UsersControllerFactory.USER_B_DNI;
 
-                // Crear un pago para el primer usuario
-                CreatePaymentRequest firstRequest = new CreatePaymentRequest(
+                // Create a payment for the first user.
+                final CreatePaymentRequest firstRequest = new CreatePaymentRequest(
                                 firstUserDni,
                                 PAYMENT_TITLE,
                                 PAYMENT_DESCRIPTION,
                                 PaymentsCategory.FEDERATE_PAYMENT,
                                 PAYMENT_AMOUNT);
 
-                var firstResult = mockMvc.perform(post("/api/payments")
+                final var firstResult = mockMvc.perform(post("/api/payments")
                                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(gson.toJson(firstRequest)))
                                 .andExpect(status().isCreated())
                                 .andReturn();
 
-                String firstPaymentId = JsonPath.read(
-                                firstResult.getResponse().getContentAsString(), "$.id");
+                final String firstPaymentId = JsonPath.read(
+                                firstResult.getResponse().getContentAsString(),
+                                "$.id");
 
-                // Crear un pago para el segundo usuario
-                CreatePaymentRequest secondRequest = new CreatePaymentRequest(
+                // Create a payment for the second user.
+                final CreatePaymentRequest secondRequest = new CreatePaymentRequest(
                                 secondUserDni,
                                 PAYMENT_TITLE,
                                 PAYMENT_DESCRIPTION,
                                 PaymentsCategory.FEDERATE_PAYMENT,
                                 PAYMENT_AMOUNT);
 
-                var secondResult = mockMvc.perform(post("/api/payments")
+                final var secondResult = mockMvc.perform(post("/api/payments")
                                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(gson.toJson(secondRequest)))
                                 .andExpect(status().isCreated())
                                 .andReturn();
 
-                String secondPaymentId = JsonPath.read(
-                                secondResult.getResponse().getContentAsString(), "$.id");
+                final String secondPaymentId = JsonPath.read(
+                                secondResult.getResponse().getContentAsString(),
+                                "$.id");
 
-                // Consultar los pagos del primer usuario
-                mockMvc.perform(get("/api/payments/user/{userDni}", firstUserDni)
+                // Retrieve the first user's payments.
+                final String firstUserResponse = mockMvc.perform(get("/api/payments/user/{userDni}", firstUserDni)
                                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken))
                                 .andExpect(status().isOk())
-                                .andExpect(jsonPath("$", hasSize(1)))
-                                .andExpect(jsonPath("$[0].id", is(firstPaymentId)))
-                                .andExpect(jsonPath("$[0].userDni", is(firstUserDni)))
-                                .andExpect(jsonPath("$[0].category", is(PAYMENT_CATEGORY)))
-                                .andExpect(jsonPath("$[0].amount", equalTo(PAYMENT_AMOUNT.doubleValue())));
+                                .andReturn()
+                                .getResponse()
+                                .getContentAsString();
 
-                // Consultar los pagos del segundo usuario
-                mockMvc.perform(get("/api/payments/user/{userDni}", secondUserDni)
+                final List<Map<String, Object>> firstUserPayments = JsonPath.read(firstUserResponse, "$");
+
+                final List<Map<String, Object>> retrievedFirstPayments = firstUserPayments.stream()
+                                .filter(payment -> firstPaymentId.equals(String.valueOf(payment.get("id"))))
+                                .toList();
+
+                Assertions.assertEquals(1, retrievedFirstPayments.size());
+
+                final Map<String, Object> retrievedFirstPayment = retrievedFirstPayments.get(0);
+
+                Assertions.assertEquals(firstUserDni, retrievedFirstPayment.get("userDni"));
+                Assertions.assertEquals(PAYMENT_CATEGORY, retrievedFirstPayment.get("category"));
+                Assertions.assertEquals(PAYMENT_AMOUNT.doubleValue(),
+                                ((Number) retrievedFirstPayment.get("amount")).doubleValue());
+                Assertions.assertFalse(firstUserPayments.stream()
+                                .anyMatch(payment -> secondPaymentId.equals(String.valueOf(payment.get("id")))));
+
+                // Retrieve the second user's payments.
+                final String secondUserResponse = mockMvc.perform(get("/api/payments/user/{userDni}", secondUserDni)
                                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken))
                                 .andExpect(status().isOk())
-                                .andExpect(jsonPath("$", hasSize(1)))
-                                .andExpect(jsonPath("$[0].id", is(secondPaymentId)))
-                                .andExpect(jsonPath("$[0].userDni", is(secondUserDni)))
-                                .andExpect(jsonPath("$[0].category", is(PAYMENT_CATEGORY)))
-                                .andExpect(jsonPath("$[0].amount", equalTo(PAYMENT_AMOUNT.doubleValue())));
+                                .andReturn()
+                                .getResponse()
+                                .getContentAsString();
+
+                final List<Map<String, Object>> secondUserPayments = JsonPath.read(secondUserResponse, "$");
+
+                final List<Map<String, Object>> retrievedSecondPayments = secondUserPayments.stream()
+                                .filter(payment -> secondPaymentId.equals(String.valueOf(payment.get("id"))))
+                                .toList();
+
+                Assertions.assertEquals(1, retrievedSecondPayments.size());
+
+                final Map<String, Object> retrievedSecondPayment = retrievedSecondPayments.get(0);
+
+                Assertions.assertEquals(secondUserDni, retrievedSecondPayment.get("userDni"));
+                Assertions.assertEquals(PAYMENT_CATEGORY, retrievedSecondPayment.get("category"));
+                Assertions.assertEquals(PAYMENT_AMOUNT.doubleValue(),
+                                ((Number) retrievedSecondPayment.get("amount")).doubleValue());
+                Assertions.assertFalse(secondUserPayments.stream()
+                                .anyMatch(payment -> firstPaymentId.equals(String.valueOf(payment.get("id")))));
         }
-
 }

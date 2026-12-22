@@ -30,9 +30,6 @@ package es.org.cxn.backapp.controller;
 import java.io.IOException;
 import java.util.ArrayList;
 
-import jakarta.mail.MessagingException;
-import jakarta.validation.Valid;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -64,8 +61,11 @@ import es.org.cxn.backapp.service.RoleService;
 import es.org.cxn.backapp.service.UserService;
 import es.org.cxn.backapp.service.dto.AddressRegistrationDetailsDto;
 import es.org.cxn.backapp.service.dto.UserRegistrationDetailsDto;
+import es.org.cxn.backapp.service.exceptions.PaymentsServiceException;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
 import es.org.cxn.backapp.service.impl.DefaultEmailService;
+import jakarta.mail.MessagingException;
+import jakarta.validation.Valid;
 
 /**
  * Controller for authentication operations.
@@ -106,7 +106,8 @@ public class AuthController {
     private final RoleService roleService;
 
     /**
-     * Constructs an {@code AuthController} with essential security and user management dependencies.
+     * Constructs an {@code AuthController} with essential security and user
+     * management dependencies.
      *
      * <p>
      * <strong>Dependency Requirements:</strong>
@@ -147,7 +148,8 @@ public class AuthController {
      * Retrieves the username of the currently authenticated user.
      *
      * @return the username associated with the current authentication.
-     * @throws ResponseStatusException if no valid authenticated user is available, or the current authentication is
+     * @throws ResponseStatusException if no valid authenticated user is available,
+     *                                 or the current authentication is
      *                                 anonymous.
      */
     private String getAuthenticatedUsername() {
@@ -164,7 +166,8 @@ public class AuthController {
     /**
      * Creates an address details object from the provided sign-up request form.
      *
-     * @param signUpRequestForm the sign-up request form containing address information.
+     * @param signUpRequestForm the sign-up request form containing address
+     *                          information.
      * @return an {@link AddressRegistrationDetailsDto} containing address details.
      */
     private static AddressRegistrationDetailsDto createAddressDetails(final SignUpRequestForm signUpRequestForm) {
@@ -174,11 +177,14 @@ public class AuthController {
     }
 
     /**
-     * Creates a user details object from the provided sign-up request form and address details.
+     * Creates a user details object from the provided sign-up request form and
+     * address details.
      *
-     * @param signUpRequestForm the sign-up request form containing user information.
+     * @param signUpRequestForm the sign-up request form containing user
+     *                          information.
      * @param addressDetails    the address details for the user.
-     * @return a {@link UserRegistrationDetailsDto} containing user, address, and dependent family member details.
+     * @return a {@link UserRegistrationDetailsDto} containing user, address, and
+     *         dependent family member details.
      */
     private static UserRegistrationDetailsDto createUserDetails(final SignUpRequestForm signUpRequestForm,
             final AddressRegistrationDetailsDto addressDetails) {
@@ -192,10 +198,13 @@ public class AuthController {
     /**
      * Authenticates a user and generates a JWT token.
      *
-     * @param loginRequest the form containing user email and password for authentication.
-     * @return a {@link ResponseEntity} containing the authentication response with JWT token and HTTP status code
+     * @param loginRequest the form containing user email and password for
+     *                     authentication.
+     * @return a {@link ResponseEntity} containing the authentication response with
+     *         JWT token and HTTP status code
      *         {@code 200 OK}.
-     * @throws ResponseStatusException if authentication fails due to incorrect credentials, disabled account, or
+     * @throws ResponseStatusException if authentication fails due to incorrect
+     *                                 credentials, disabled account, or
      *                                 account locked.
      */
     @PostMapping("/signinn")
@@ -224,7 +233,8 @@ public class AuthController {
      * Registers a new user and assigns a default role.
      *
      * @param signUpRequestForm the form containing user data for registration.
-     * @return a {@link ResponseEntity} containing the response form with the created user data and HTTP status code
+     * @return a {@link ResponseEntity} containing the response form with the
+     *         created user data and HTTP status code
      *         {@code 201 Created}.
      * @throws IOException             When cannot load message template.
      * @throws ResponseStatusException if there is a problem with user registration.
@@ -253,17 +263,22 @@ public class AuthController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
         } catch (MessagingException e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage(), e);
+        } catch (PaymentsServiceException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
         }
     }
 
     /**
      * Unsubscribe existent user.
      * <p>
-     * This endpoint allows an authenticated user to unsubscribe. It retrieves the user's email or username from the
-     * authentication context and invokes the user service to handle the unsubscription logic.
+     * This endpoint allows an authenticated user to unsubscribe. It retrieves the
+     * user's email or username from the
+     * authentication context and invokes the user service to handle the
+     * unsubscription logic.
      * </p>
      *
-     * @param unsubscribeRequest The dto for receive controller data validation password.
+     * @param unsubscribeRequest The dto for receive controller data validation
+     *                           password.
      *
      * @return ResponseEntity indicating the result of the operation.
      */
