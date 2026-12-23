@@ -67,10 +67,11 @@ class ChessQuestionResponseTest {
             var message = "Test Message";
             var date = LocalDateTime.now();
             var seen = false;
+            var archived = false;
 
             // When
             var response = new ChessQuestionResponse(
-                        id, email, category, topic, message, date, seen);
+                        id, email, category, topic, message, date, seen, archived);
 
             // Then
             assertEquals(email, response.email(), "getter");
@@ -89,11 +90,11 @@ class ChessQuestionResponseTest {
             // Given
             var now = LocalDateTime.now();
             var response1 = new ChessQuestionResponse(
-                        1, "test@example.com", "Category", "Topic", "Message", now, false);
+                        1, "test@example.com", "Category", "Topic", "Message", now, false, false);
             var response2 = new ChessQuestionResponse(
-                        1, "test@example.com", "Category", "Topic", "Message", now, false);
+                        1, "test@example.com", "Category", "Topic", "Message", now, false, false);
             var response3 = new ChessQuestionResponse(
-                        2, "another@example.com", "Category", "Topic", "Message", now, false);
+                        2, "another@example.com", "Category", "Topic", "Message", now, false, false);
 
             ChessQuestionResponse nullResponse = null;
             // Then
@@ -112,9 +113,9 @@ class ChessQuestionResponseTest {
             // Given
             var now = LocalDateTime.now();
             var response1 = new ChessQuestionResponse(
-                        1, "test@example.com", "Category", "Topic", "Message", now, false);
+                        1, "test@example.com", "Category", "Topic", "Message", now, false, false);
             var response2 = new ChessQuestionResponse(
-                        1, "test@example.com", "Category", "Topic", "Message", now, false);
+                        1, "test@example.com", "Category", "Topic", "Message", now, false, false);
 
             // Then
             assertEquals(

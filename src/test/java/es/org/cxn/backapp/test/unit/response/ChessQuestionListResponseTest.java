@@ -80,9 +80,9 @@ class ChessQuestionListResponseTest {
     void testConstructorWithValidCollection() {
         // Given
         ChessQuestionResponse question1 = new ChessQuestionResponse(1, "user1@example.com", "Tactics", "Forks",
-                "How to spot forks?", LocalDateTime.now(), true);
+                "How to spot forks?", LocalDateTime.now(), true, false);
         ChessQuestionResponse question2 = new ChessQuestionResponse(2, "user2@example.com", "Strategy",
-                "Pawn Structure", "Best pawn structures?", LocalDateTime.now(), false);
+                "Pawn Structure", "Best pawn structures?", LocalDateTime.now(), false, false);
 
         Collection<ChessQuestionResponse> chessQuestions = List.of(question1, question2);
 
@@ -103,7 +103,7 @@ class ChessQuestionListResponseTest {
     void testDefensiveCopy() {
         // Given
         ChessQuestionResponse question = new ChessQuestionResponse(1, "user@example.com", "Tactics", "Pins",
-                "What is a pin?", LocalDateTime.now(), false);
+                "What is a pin?", LocalDateTime.now(), false, false);
         Collection<ChessQuestionResponse> chessQuestions = List.of(question);
 
         // When
@@ -137,9 +137,9 @@ class ChessQuestionListResponseTest {
     void testStaticFactoryMethodWithValidEntities() {
         // Given
         PersistentChessQuestionEntity entity1 = new PersistentChessQuestionEntity(1, "Tactics", "Forks",
-                "How to spot forks?", "user1@example.com", LocalDateTime.now(), true);
+                "How to spot forks?", "user1@example.com", LocalDateTime.now(), true, false);
         PersistentChessQuestionEntity entity2 = new PersistentChessQuestionEntity(2, "Strategy", "Pawn Structure",
-                "Best pawn structures?", "user2@example.com", LocalDateTime.now(), false);
+                "Best pawn structures?", "user2@example.com", LocalDateTime.now(), false, false);
 
         Collection<PersistentChessQuestionEntity> entities = List.of(entity1, entity2);
 

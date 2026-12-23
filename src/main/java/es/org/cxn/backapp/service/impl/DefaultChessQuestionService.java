@@ -61,7 +61,8 @@ public final class DefaultChessQuestionService implements ChessQuestionsService 
     /**
      * Constructs an entities service with the specified repositories.
      *
-     * @param repo The chess questions repository. {@link ChessQuestionEntityRepository}
+     * @param repo The chess questions repository.
+     *             {@link ChessQuestionEntityRepository}
      */
     public DefaultChessQuestionService(final ChessQuestionEntityRepository repo) {
         super();
@@ -104,4 +105,15 @@ public final class DefaultChessQuestionService implements ChessQuestionsService 
         return chessQuestionRepository.findAll();
     }
 
+    @Override
+    public ChessQuestionEntity changeChessQuestionArchived(final Integer identifier)
+            throws ChessQuestionServiceException {
+        final PersistentChessQuestionEntity chessQuestion = chessQuestionRepository.findById(identifier)
+                .orElseThrow(() -> new ChessQuestionServiceException(
+                        "Chess question not found: " + identifier));
+
+        chessQuestion.setArchived(!chessQuestion.isArchived());
+
+        return chessQuestionRepository.save(chessQuestion);
+    }
 }

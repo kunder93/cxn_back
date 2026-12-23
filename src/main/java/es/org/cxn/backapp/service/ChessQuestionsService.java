@@ -36,7 +36,8 @@ import es.org.cxn.backapp.service.exceptions.ChessQuestionServiceException;
 /**
  * Service interface for managing chess questions.
  * <p>
- * This service provides methods for creating, retrieving, updating, and deleting chess questions. It is intended for
+ * This service provides methods for creating, retrieving, updating, and
+ * deleting chess questions. It is intended for
  * use by endpoints that need to interact with chess question entities.
  * </p>
  *
@@ -67,7 +68,8 @@ public interface ChessQuestionsService {
        *
        * @param identifier The identifier of the chess question to update.
        * @return The updated chess question entity with the "seen" status changed.
-       * @throws ChessQuestionServiceException If the chess question with the given identifier is not found.
+       * @throws ChessQuestionServiceException If the chess question with the given
+       *                                       identifier is not found.
        */
       ChessQuestionEntity changeChessQuestionSeen(Integer identifier)
                   throws ChessQuestionServiceException;
@@ -76,9 +78,21 @@ public interface ChessQuestionsService {
        * Deletes a chess question by its identifier.
        *
        * @param identifier The identifier of the chess question to delete.
-       * @throws ChessQuestionServiceException If the chess question cannot be deleted or an error occurs during the
+       * @throws ChessQuestionServiceException If the chess question cannot be deleted
+       *                                       or an error occurs during the
        *                                       deletion.
        */
       void delete(int identifier) throws ChessQuestionServiceException;
+
+      /**
+       * Updates the archived status of a chess question.
+       *
+       * @param identifier The identifier of the chess question to update.
+       * @return The updated chess question entity with the archived status changed.
+       * @throws ChessQuestionServiceException If the chess question with the given
+       *                                       identifier is not found.
+       */
+      ChessQuestionEntity changeChessQuestionArchived(Integer identifier)
+                  throws ChessQuestionServiceException;
 
 }

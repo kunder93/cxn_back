@@ -1,0 +1,16 @@
+
+databaseChangeLog:
+  - changeSet:
+      id: addArchivedToChessQuestions
+      author: Santiago
+      changes:
+        - addColumn:
+            tableName: chess_questions
+            columns:
+              - column:
+                  name: archived
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+                    
