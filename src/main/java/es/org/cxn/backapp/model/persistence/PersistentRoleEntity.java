@@ -31,9 +31,6 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
-import es.org.cxn.backapp.model.RoleEntity;
-import es.org.cxn.backapp.model.UserRoleName;
-import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -44,6 +41,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
+
+import es.org.cxn.backapp.model.RoleEntity;
+import es.org.cxn.backapp.model.UserRoleName;
+import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
+
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -101,8 +103,7 @@ public class PersistentRoleEntity implements RoleEntity {
     }
 
     /**
-     * Returns an unmodifiable set of associated users to prevent external
-     * modification.
+     * Returns an unmodifiable set of associated users to prevent external modification.
      *
      * @return An unmodifiable set of associated users.
      */
@@ -112,8 +113,7 @@ public class PersistentRoleEntity implements RoleEntity {
     }
 
     /**
-     * Sets the associated users with a defensive copy to prevent direct
-     * modification of the internal set.
+     * Sets the associated users with a defensive copy to prevent direct modification of the internal set.
      *
      * @param userSet The set of associated users.
      */

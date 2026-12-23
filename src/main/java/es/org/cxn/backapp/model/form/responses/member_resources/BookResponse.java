@@ -1,3 +1,4 @@
+
 package es.org.cxn.backapp.model.form.responses.member_resources;
 
 /*-
@@ -32,13 +33,11 @@ import java.util.stream.Collectors;
 import es.org.cxn.backapp.model.BookEntity;
 
 /**
- * Represents the response DTO (Data Transfer Object) for a book entity. This
- * record is used to transfer book-related data between the backend and frontend
- * or other services.
+ * Represents the response DTO (Data Transfer Object) for a book entity. This record is used to transfer book-related
+ * data between the backend and frontend or other services.
  * <p>
- * The {@link BookResponse} includes information about a book, such as its ISBN,
- * title, genre, publication year, language, description, and associated
- * authors.
+ * The {@link BookResponse} includes information about a book, such as its ISBN, title, genre, publication year,
+ * language, description, and associated authors.
  * </p>
  *
  * @param isbn        The ISBN number of the book, represented as a string.
@@ -47,8 +46,7 @@ import es.org.cxn.backapp.model.BookEntity;
  * @param publishYear The publication year of the book, represented as a string.
  * @param language    The language in which the book is written.
  * @param description The description of the book.
- * @param authors     A set of {@link AuthorResponse} representing the authors
- *                    of the book.
+ * @param authors     A set of {@link AuthorResponse} representing the authors of the book.
  *
  * @author Santiago Paz
  */
@@ -56,13 +54,24 @@ public record BookResponse(String isbn, String title, String genre, String publi
         String description, Set<AuthorResponse> authors) implements Comparable<BookResponse> {
 
     /**
-     * Constructs a {@link BookResponse} from a {@link BookEntity}.
-     * <p>
-     * This constructor maps the properties of the {@link BookEntity} to the
-     * corresponding fields of the {@link BookResponse}.
-     * </p>
+     * Creates a response with an immutable copy of the supplied authors.
      *
-     * @param book The {@link BookEntity} containing the book data.
+     * @param isbn        the book ISBN
+     * @param title       the book title
+     * @param genre       the book genre
+     * @param publishYear the publication year
+     * @param language    the book language
+     * @param description the book description
+     * @param authors     the book authors
+     */
+    public BookResponse {
+        authors = Set.copyOf(authors);
+    }
+
+    /**
+     * Constructs a {@link BookResponse} from a {@link BookEntity}.
+     *
+     * @param book the {@link BookEntity} containing the book data
      */
     public BookResponse(final BookEntity book) {
         this(book.getIsbn(), book.getTitle(), book.getGenre(), book.getPublishYear().toString(), book.getLanguage(),
@@ -72,13 +81,12 @@ public record BookResponse(String isbn, String title, String genre, String publi
     /**
      * Compares this {@link BookResponse} with another {@link BookResponse} by ISBN.
      *
-     * @param other The other {@link BookResponse} to compare.
-     * @return A negative integer, zero, or a positive integer as this
-     *         {@link BookResponse} is less than, equal to, or greater than the
-     *         specified {@link BookResponse}.
+     * @param other the other {@link BookResponse} to compare
+     * @return a negative integer, zero, or a positive integer as this {@link BookResponse} is less than, equal to, or
+     *         greater than the specified {@link BookResponse}
      */
     @Override
     public int compareTo(final BookResponse other) {
-        return this.isbn.compareTo(other.isbn); // Or you can compare by title or any other field
+        return this.isbn.compareTo(other.isbn);
     }
 }

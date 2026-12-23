@@ -32,13 +32,15 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+
+import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -55,11 +57,10 @@ import es.org.cxn.backapp.model.form.responses.payments.PaymentResponse;
 import es.org.cxn.backapp.service.PaymentsService;
 import es.org.cxn.backapp.service.dto.PaymentDetails;
 import es.org.cxn.backapp.service.exceptions.PaymentsServiceException;
-import jakarta.validation.Valid;
 
 /**
- * Controller for handling payment-related operations. Provides endpoints for
- * creating, retrieving, updating, and managing payments.
+ * Controller for handling payment-related operations. Provides endpoints for creating, retrieving, updating, and
+ * managing payments.
  */
 @RestController
 @RequestMapping("/api/payments")
@@ -73,13 +74,29 @@ public class PaymentsController {
     /**
      * Constructs a controller with the specified dependencies.
      *
-     * @param service The payments service to be used by this controller. Must not
-     *                be null.
+     * @param service The payments service to be used by this controller. Must not be null.
      * @throws NullPointerException if the provided service is null.
      */
     public PaymentsController(final PaymentsService service) {
         super();
-        paymentsService = Objects.requireNonNull(service, "Received a null pointer as service");
+        paymentsService = service;
+    }
+
+    /**
+     * Retrieves the email of the currently authenticated user.
+     *
+     * @return the email associated with the authenticated user.
+     * @throws ResponseStatusException if no valid authenticated user is available.
+     */
+    private String getAuthenticatedUserEmail() {
+        final var authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()
+                || authentication instanceof AnonymousAuthenticationToken) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User is not authenticated");
+        }
+
+        return authentication.getName();
     }
 
     /**
@@ -144,14 +161,15 @@ public class PaymentsController {
      *
      * @return The payments info list for an user.
      */
+    @PreAuthorize("isAuthenticated()")
     @GetMapping()
     public ResponseEntity<Set<PaymentDetails>> getOwnPayments() {
-        final var userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        List<PaymentDetails> userPayments;
+        final var userEmail = getAuthenticatedUserEmail();
+        final List<PaymentDetails> userPayments;
         try {
             userPayments = paymentsService.getUserPaymentsByEmail(userEmail);
 
-            Set<PaymentDetails> response = new HashSet<>();
+            final Set<PaymentDetails> response = new HashSet<>();
 
             userPayments.forEach((PaymentDetails payment) -> response
                     .add(new PaymentDetails(payment.id(), payment.title(), payment.description(), payment.amount(),

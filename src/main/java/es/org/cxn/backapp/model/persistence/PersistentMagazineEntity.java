@@ -32,7 +32,6 @@ import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
-import es.org.cxn.backapp.model.MagazineEntity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -43,6 +42,9 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
+
+import es.org.cxn.backapp.model.MagazineEntity;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -50,11 +52,9 @@ import lombok.Data;
 /**
  * Magazine Entity.
  * <p>
- * This class represents a magazine entity in the system, utilizing JPA
- * annotations for persistence. It includes fields for ISSN, title, gender,
- * publish year, language, and authors. The default constructor is provided by
- * Lombok's @NoArgsConstructor annotation and is required by JPA for entity
- * instantiation.
+ * This class represents a magazine entity in the system, utilizing JPA annotations for persistence. It includes fields
+ * for ISSN, title, gender, publish year, language, and authors. The default constructor is provided by
+ * Lombok's @NoArgsConstructor annotation and is required by JPA for entity instantiation.
  * </p>
  *
  * @author Santiago Paz Perez.
@@ -129,8 +129,7 @@ public class PersistentMagazineEntity implements MagazineEntity, Comparable<Pers
     private String coverSrc;
 
     /**
-     * The authors who wrote this magazine. This is a many-to-many relationship with
-     * the PersistentAuthorEntity.
+     * The authors who wrote this magazine. This is a many-to-many relationship with the PersistentAuthorEntity.
      */
     @ManyToMany(cascade = { CascadeType.ALL }, fetch = FetchType.LAZY)
     @JoinTable(name = "magazineauthor", joinColumns = @JoinColumn(name = "magazine_issn"),
@@ -141,9 +140,8 @@ public class PersistentMagazineEntity implements MagazineEntity, Comparable<Pers
     /**
      * Default constructor for the PersistentMagazineEntity class.
      * <p>
-     * This constructor initializes a new instance of the PersistentMagazineEntity
-     * class. It is required for frameworks like JPA that rely on reflection to
-     * create objects.
+     * This constructor initializes a new instance of the PersistentMagazineEntity class. It is required for frameworks
+     * like JPA that rely on reflection to create objects.
      * </p>
      */
     public PersistentMagazineEntity() {
@@ -155,9 +153,8 @@ public class PersistentMagazineEntity implements MagazineEntity, Comparable<Pers
      * Compares this magazine to another magazine based on their titles.
      *
      * @param other The other magazine to compare to.
-     * @return A negative integer, zero, or a positive integer as this magazine's
-     *         title is less than, equal to, or greater than the specified
-     *         magazine's title.
+     * @return A negative integer, zero, or a positive integer as this magazine's title is less than, equal to, or
+     *         greater than the specified magazine's title.
      */
     @Override
     public int compareTo(final PersistentMagazineEntity other) {

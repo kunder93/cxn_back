@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.entity;
 
 /*-
@@ -26,6 +25,7 @@ package es.org.cxn.backapp.test.unit.entity;
  * THE SOFTWARE.
  * #L%
  */
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -38,9 +38,14 @@ import org.junit.jupiter.api.Test;
 import es.org.cxn.backapp.model.persistence.PersistentActivityEntity;
 
 /**
- * Unit tests for the {@link PersistentActivityEntity} class. This class tests
- * the default values, getter and setter methods, and behavior of the entity
- * under different conditions.
+ * Unit tests for {@link PersistentActivityEntity}.
+ *
+ * <p>
+ * Verifies default field values, getter and setter accessors, full entity
+ * assignment, and {@link PersistentActivityEntity#toString()} formatting.
+ * </p>
+ *
+ * @see PersistentActivityEntity
  */
 class PersistentActivityEntityTest {
 
@@ -93,15 +98,29 @@ class PersistentActivityEntityTest {
     private static final int DAYS_BEFORE_1 = 1;
 
     /**
-     * Activity entity.
+     * Activity entity instance under test.
      */
     private PersistentActivityEntity activityEntity;
 
+    /**
+     * Default constructor for the test class.
+     */
+    PersistentActivityEntityTest() {
+        // Default constructor
+    }
+
+    /**
+     * Initializes a fresh {@link PersistentActivityEntity} before each test.
+     */
     @BeforeEach
     void setUp() {
         activityEntity = new PersistentActivityEntity();
     }
 
+    /**
+     * Verifies that a newly created {@link PersistentActivityEntity} initializes
+     * all fields to their expected default values.
+     */
     @Test
     void testDefaultValues() {
         assertNotNull(activityEntity);
@@ -114,6 +133,10 @@ class PersistentActivityEntityTest {
         assertNull(activityEntity.getImageSrc(), "Default imageSrc should be null.");
     }
 
+    /**
+     * Verifies that setting all properties on {@link PersistentActivityEntity}
+     * updates every field and returns the assigned values.
+     */
     @Test
     void testFullEntityValues() {
         LocalDateTime now = LocalDateTime.now();
@@ -134,12 +157,23 @@ class PersistentActivityEntityTest {
         assertEquals(IMAGE_TRAINING, activityEntity.getImageSrc());
     }
 
+    /**
+     * Verifies that {@link PersistentActivityEntity#setCategory(String)} and
+     * {@link PersistentActivityEntity#getCategory()} store and retrieve the
+     * category value.
+     */
     @Test
     void testSetAndGetCategory() {
         activityEntity.setCategory(CATEGORY_TOURNAMENT);
         assertEquals(CATEGORY_TOURNAMENT, activityEntity.getCategory(), "Category should be updated correctly.");
     }
 
+    /**
+     * Verifies that {@link PersistentActivityEntity#setCreatedAt(LocalDateTime)}
+     * and
+     * {@link PersistentActivityEntity#getCreatedAt()} store and retrieve the
+     * creation timestamp.
+     */
     @Test
     void testSetAndGetCreatedAt() {
         LocalDateTime createdAt = LocalDateTime.now();
@@ -147,12 +181,22 @@ class PersistentActivityEntityTest {
         assertEquals(createdAt, activityEntity.getCreatedAt(), "CreatedAt should be updated correctly.");
     }
 
+    /**
+     * Verifies that {@link PersistentActivityEntity#setDescription(String)} and
+     * {@link PersistentActivityEntity#getDescription()} store and retrieve the
+     * activity description.
+     */
     @Test
     void testSetAndGetDescription() {
         activityEntity.setDescription(DESCRIPTION_EVENT);
         assertEquals(DESCRIPTION_EVENT, activityEntity.getDescription(), "Description should be updated correctly.");
     }
 
+    /**
+     * Verifies that {@link PersistentActivityEntity#setEndDate(LocalDateTime)} and
+     * {@link PersistentActivityEntity#getEndDate()} store and retrieve the end
+     * timestamp.
+     */
     @Test
     void testSetAndGetEndDate() {
         LocalDateTime endDate = LocalDateTime.of(YEAR_2025, MONTH_JANUARY, DAY_1, HOUR_15, 0);
@@ -160,12 +204,23 @@ class PersistentActivityEntityTest {
         assertEquals(endDate, activityEntity.getEndDate(), "EndDate should be updated correctly.");
     }
 
+    /**
+     * Verifies that {@link PersistentActivityEntity#setImageSrc(String)} and
+     * {@link PersistentActivityEntity#getImageSrc()} store and retrieve the image
+     * source path.
+     */
     @Test
     void testSetAndGetImageSrc() {
         activityEntity.setImageSrc(IMAGE_TOURNAMENT);
         assertEquals(IMAGE_TOURNAMENT, activityEntity.getImageSrc(), "ImageSrc should be updated correctly.");
     }
 
+    /**
+     * Verifies that {@link PersistentActivityEntity#setStartDate(LocalDateTime)}
+     * and
+     * {@link PersistentActivityEntity#getStartDate()} store and retrieve the start
+     * timestamp.
+     */
     @Test
     void testSetAndGetStartDate() {
         LocalDateTime startDate = LocalDateTime.of(YEAR_2025, MONTH_JANUARY, DAY_1, HOUR_10, 0);
@@ -173,12 +228,21 @@ class PersistentActivityEntityTest {
         assertEquals(startDate, activityEntity.getStartDate(), "StartDate should be updated correctly.");
     }
 
+    /**
+     * Verifies that {@link PersistentActivityEntity#setTitle(String)} and
+     * {@link PersistentActivityEntity#getTitle()} store and retrieve the activity
+     * title.
+     */
     @Test
     void testSetAndGetTitle() {
         activityEntity.setTitle(TITLE_TOURNAMENT);
         assertEquals(TITLE_TOURNAMENT, activityEntity.getTitle(), "Title should be updated correctly.");
     }
 
+    /**
+     * Verifies that {@link PersistentActivityEntity#toString()} returns the
+     * expected string representation of the entity.
+     */
     @Test
     void testToString() {
         activityEntity.setTitle(TITLE_SHOW);

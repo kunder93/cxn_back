@@ -29,9 +29,8 @@ package es.org.cxn.backapp.model;
 import es.org.cxn.backapp.model.persistence.ImageExtension;
 
 /**
- * Represents a profile image entity within the application. This interface
- * defines methods to get and set properties related to a user's profile image,
- * such as its extension, storage status, URL, associated user, and user DNI
+ * Represents a profile image entity within the application. This interface defines methods to get and set properties
+ * related to a user's profile image, such as its extension, storage status, URL, associated user, and user DNI
  * (Document National Identity).
  */
 public interface ProfileImageEntity extends java.io.Serializable {
@@ -58,8 +57,7 @@ public interface ProfileImageEntity extends java.io.Serializable {
     UserEntity getUser();
 
     /**
-     * Retrieves the DNI (Document National Identity) of the user associated with
-     * this profile image.
+     * Retrieves the DNI (Document National Identity) of the user associated with this profile image.
      *
      * @return the user's DNI.
      */

@@ -33,33 +33,83 @@ import java.util.Objects;
 /**
  * Represents a pair of images for a user's DNI (front and back).
  *
- * @param frontImage The byte array representing the front side of the DNI.
- * @param backImage  The byte array representing the back side of the DNI.
+ * @param frontImage the byte array representing the front side of the DNI
+ * @param backImage  the byte array representing the back side of the DNI
  */
 public record UserDniImagesDto(byte[] frontImage, byte[] backImage) {
 
     /**
-     * Checks if two DniImages objects are equal based on their byte array contents.
+     * Creates a DTO using defensive copies of the supplied images.
      *
-     * @param obj The object to compare.
-     * @return true if both front and back images are equal, false otherwise.
+     * @param frontImage the front image
+     * @param backImage  the back image
+     */
+    public UserDniImagesDto {
+        if (frontImage != null) {
+            frontImage = frontImage.clone();
+        }
+
+        if (backImage != null) {
+            backImage = backImage.clone();
+        }
+    }
+
+    /**
+     * Returns a defensive copy of the front image.
+     *
+     * @return a copy of the front image
+     */
+    @Override
+    public byte[] frontImage() {
+        byte[] image = frontImage;
+
+        if (image != null) {
+            image = image.clone();
+        }
+
+        return image;
+    }
+
+    /**
+     * Returns a defensive copy of the back image.
+     *
+     * @return a copy of the back image
+     */
+    @Override
+    public byte[] backImage() {
+        byte[] image = backImage;
+
+        if (image != null) {
+            image = image.clone();
+        }
+
+        return image;
+    }
+
+    /**
+     * Checks if two DNI images are equal based on their byte array contents.
+     *
+     * @param obj the object to compare
+     * @return true if both front and back images are equal, false otherwise
      */
     @Override
     public boolean equals(final Object obj) {
-        if (this == obj) {
-            return true;
+        boolean equals = this == obj;
+
+        if (!equals && obj != null && getClass() == obj.getClass()) {
+            final UserDniImagesDto that = (UserDniImagesDto) obj;
+
+            equals = Arrays.equals(frontImage, that.frontImage)
+                    && Arrays.equals(backImage, that.backImage);
         }
-        if (obj == null || getClass() != obj.getClass()) {
-            return false;
-        }
-        UserDniImagesDto that = (UserDniImagesDto) obj;
-        return Arrays.equals(frontImage, that.frontImage) && Arrays.equals(backImage, that.backImage);
+
+        return equals;
     }
 
     /**
      * Generates a hash code based on the byte arrays of the images.
      *
-     * @return The computed hash code.
+     * @return the computed hash code
      */
     @Override
     public int hashCode() {
@@ -69,11 +119,12 @@ public record UserDniImagesDto(byte[] frontImage, byte[] backImage) {
     /**
      * Returns a string representation of the object, indicating image sizes.
      *
-     * @return A string describing the sizes of the front and back images.
+     * @return a string describing the sizes of the front and back images
      */
     @Override
     public String toString() {
-        return "DniImages{" + "frontImageSize=" + (frontImage != null ? frontImage.length : 0) + " bytes, "
+        return "DniImages{"
+                + "frontImageSize=" + (frontImage != null ? frontImage.length : 0) + " bytes, "
                 + "backImageSize=" + (backImage != null ? backImage.length : 0) + " bytes}";
     }
 }

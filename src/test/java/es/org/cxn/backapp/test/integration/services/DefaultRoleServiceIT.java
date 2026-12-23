@@ -157,7 +157,6 @@ final class DefaultRoleServiceIT {
      * Verifies that the service throws an exception when the role name already
      * exists.
      *
-     * @throws RoleNameExistsException when role name already exists
      */
     @DisplayName("Add role with name that exists throw exception")
     @Test
@@ -171,7 +170,6 @@ final class DefaultRoleServiceIT {
     /**
      * Verifies that the service returns the role when found by id.
      *
-     * @throws RoleNameExistsException when role name already exists
      */
     @DisplayName("Find role with id that exists")
     @Test
@@ -207,7 +205,6 @@ final class DefaultRoleServiceIT {
     /**
      * Verifies that the service throws an exception when role name is not found.
      *
-     * @throws RoleNameNotFoundException when role name not found
      */
     @DisplayName("Find role with name that not exists throw exception")
     @Test
@@ -241,7 +238,6 @@ final class DefaultRoleServiceIT {
      * Verifies that the service throws an exception when role name cannot be
      * removed.
      *
-     * @throws RoleNameNotFoundException when role name not found
      */
     @DisplayName("Remove role with name that not exists throw exception")
     @Test

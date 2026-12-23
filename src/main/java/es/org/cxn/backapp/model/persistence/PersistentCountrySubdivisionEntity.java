@@ -30,7 +30,6 @@ import java.io.Serial;
 import java.util.ArrayList;
 import java.util.List;
 
-import es.org.cxn.backapp.model.CountrySubdivisionEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -40,6 +39,9 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
+
+import es.org.cxn.backapp.model.CountrySubdivisionEntity;
+
 import lombok.Data;
 
 /**
@@ -102,9 +104,8 @@ public class PersistentCountrySubdivisionEntity implements CountrySubdivisionEnt
     /**
      * Default constructor for the PersistentCountrySubdivisionEntity class.
      * <p>
-     * This constructor initializes a new instance of the
-     * PersistentCountrySubdivisionEntity class. It is required by JPA and other
-     * frameworks that rely on reflection for object creation.
+     * This constructor initializes a new instance of the PersistentCountrySubdivisionEntity class. It is required by
+     * JPA and other frameworks that rely on reflection for object creation.
      * </p>
      */
     public PersistentCountrySubdivisionEntity() {

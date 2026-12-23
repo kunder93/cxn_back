@@ -1,8 +1,6 @@
 
 package es.org.cxn.backapp.controller.entity.member_resources;
 
-import java.util.List;
-
 /*-
  * #%L
  * back-app
@@ -29,7 +27,9 @@ import java.util.List;
  * #L%
  */
 
-import java.util.Objects;
+import java.util.List;
+
+import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -49,7 +49,6 @@ import es.org.cxn.backapp.model.form.responses.member_resources.BookResponse;
 import es.org.cxn.backapp.service.BookService;
 import es.org.cxn.backapp.service.dto.BookDataImageDto;
 import es.org.cxn.backapp.service.exceptions.BookServiceException;
-import jakarta.validation.Valid;
 
 /**
  * Controller for handle request related to library books.
@@ -72,7 +71,7 @@ public class BookController {
      * @param service books service.
      */
     public BookController(final BookService service) {
-        bookService = Objects.requireNonNull(service, "Books service must not be null.");
+        bookService = service;
     }
 
     /**
@@ -84,9 +83,9 @@ public class BookController {
      */
     @PreAuthorize("hasRole('ADMIN') or hasRole('PRESIDENTE') or hasRole('SECRETARIO')")
     @PostMapping()
-    public ResponseEntity<String> addBook(@RequestPart("data")
-    @Valid final AddBookRequestDto bookData, @RequestPart(value = "imageFile", required = false)
-    /* @ValidImageFile */ final MultipartFile imageFile) {
+    public ResponseEntity<String> addBook(@RequestPart("data") @Valid final AddBookRequestDto bookData,
+            @RequestPart(value = "imageFile", required = false)
+            /* @ValidImageFile */ final MultipartFile imageFile) {
         try {
             // Call the libraryService to add the book
             bookService.add(bookData, imageFile);
@@ -101,6 +100,7 @@ public class BookController {
      *
      * @return Book list.
      */
+    @PreAuthorize("isAuthenticated()")
     @GetMapping()
     public ResponseEntity<List<BookDataImageDto>> getAllBooks() {
         final var bookList = bookService.getAll();
@@ -113,6 +113,7 @@ public class BookController {
      * @param isbn The isbn number,
      * @return Http Ok or Bad Request.
      */
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/{isbn}")
     public ResponseEntity<BookResponse> getBook(@PathVariable final String isbn) {
         try {
@@ -127,20 +128,18 @@ public class BookController {
     /**
      * Endpoint to retrieve the cover image of a book by its ISBN.
      * <p>
-     * This method accepts a book's ISBN as a path variable, fetches the cover image
-     * for that book from the service layer, and returns the image as a byte array
-     * in the HTTP response. If the image cannot be found or an error occurs, it
-     * throws a {@link ResponseStatusException} with a
-     * {@link HttpStatus#BAD_REQUEST} status.
+     * This method accepts a book's ISBN as a path variable, fetches the cover image for that book from the service
+     * layer, and returns the image as a byte array in the HTTP response. If the image cannot be found or an error
+     * occurs, it throws a {@link ResponseStatusException} with a {@link HttpStatus#BAD_REQUEST} status.
      * </p>
      *
      * @param isbn The ISBN of the book whose cover image is to be retrieved.
-     * @return A {@link ResponseEntity} containing the cover image as a byte array
-     *         in the response body with an {@link HttpStatus#OK} status.
-     * @throws ResponseStatusException if there is an error fetching the image
-     *                                 (e.g., book not found or other service
+     * @return A {@link ResponseEntity} containing the cover image as a byte array in the response body with an
+     *         {@link HttpStatus#OK} status.
+     * @throws ResponseStatusException if there is an error fetching the image (e.g., book not found or other service
      *                                 exceptions).
      */
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/{isbn}/coverImage")
     public ResponseEntity<byte[]> getBookImage(@PathVariable final String isbn) {
         try {
@@ -157,6 +156,7 @@ public class BookController {
      * @param isbn The isbn number,
      * @return Http Ok or Bad Request.
      */
+    @PreAuthorize("hasRole('ADMIN') or hasRole('PRESIDENTE') or hasRole('SECRETARIO')")
     @DeleteMapping("/{isbn}")
     public ResponseEntity<String> removeBook(@PathVariable final String isbn) {
         try {

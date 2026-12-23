@@ -33,6 +33,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -43,13 +47,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 import es.org.cxn.backapp.model.form.requests.member_resources.AddBookRequestDto;
 import es.org.cxn.backapp.model.form.requests.member_resources.AuthorRequest;
 import es.org.cxn.backapp.model.form.requests.member_resources.ValidationValues;
-import jakarta.validation.ConstraintViolation;
-import jakarta.validation.Validation;
-import jakarta.validation.Validator;
 
 /**
- * Test class for validating the AddBookRequestDto. This class is marked as
- * final to prevent extension.
+ * Test class for validating the AddBookRequestDto. This class is marked as final to prevent extension.
  */
 public final class AddBookRequestDtoTest {
 
@@ -92,6 +92,13 @@ public final class AddBookRequestDtoTest {
      * Validator instance for validating the request DTOs.
      */
     private static Validator validator;
+
+    /**
+     * Default constructor for the test class.
+     */
+    AddBookRequestDtoTest() {
+        // Default constructor
+    }
 
     /**
      * Provides a stream of gender values for testing.

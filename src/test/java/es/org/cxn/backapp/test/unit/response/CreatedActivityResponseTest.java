@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.response;
 
 /*-
@@ -78,11 +77,25 @@ class CreatedActivityResponseTest {
      */
     private PersistentActivityEntity activityEntityMock;
 
+    /**
+     * Default constructor for the test class.
+     */
+    CreatedActivityResponseTest() {
+        // Default constructor
+    }
+
+    /**
+     * Initializes {@link #activityEntityMock} before each test method execution.
+     */
     @BeforeEach
     void setUp() {
         activityEntityMock = mock(PersistentActivityEntity.class);
     }
 
+    /**
+     * Verifies that constructing a {@link CreatedActivityResponse} from a populated
+     * {@link PersistentActivityEntity} maps all fields accurately.
+     */
     @Test
     void testCreatedActivityResponseConstructor() {
         // Arrange
@@ -110,6 +123,10 @@ class CreatedActivityResponseTest {
         assertEquals(createdAt, response.createdAt());
     }
 
+    /**
+     * Verifies that constructing a {@link CreatedActivityResponse} preserves all
+     * fields when the entity supplies a workshop category and description.
+     */
     @Test
     void testCreatedActivityResponseEmptyDescription() {
         // Arrange
@@ -137,6 +154,10 @@ class CreatedActivityResponseTest {
         assertEquals(createdAt, response.createdAt());
     }
 
+    /**
+     * Verifies that constructing a {@link CreatedActivityResponse} leaves
+     * {@code category} as {@code null} when the entity category is {@code null}.
+     */
     @Test
     void testCreatedActivityResponseNullCategory() {
         // Arrange
@@ -164,6 +185,10 @@ class CreatedActivityResponseTest {
         assertEquals(createdAt, response.createdAt());
     }
 
+    /**
+     * Verifies that constructing a {@link CreatedActivityResponse} with a
+     * {@code null} entity throws {@link NullPointerException}.
+     */
     @Test
     void testCreatedActivityResponseNullEntity() {
         // Act & Assert
@@ -171,6 +196,10 @@ class CreatedActivityResponseTest {
                 "Should throw NullPointerException when the entity is null");
     }
 
+    /**
+     * Verifies that constructing a {@link CreatedActivityResponse} leaves
+     * {@code startDate} as {@code null} when the entity start date is {@code null}.
+     */
     @Test
     void testCreatedActivityResponseNullStartDate() {
         // Arrange

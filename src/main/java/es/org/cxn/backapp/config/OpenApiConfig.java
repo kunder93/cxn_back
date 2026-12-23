@@ -3,9 +3,9 @@ package es.org.cxn.backapp.config;
 
 /*-
  * #%L
- * back-app
+ * CXN-back-app
  * %%
- * Copyright (C) 2022 - 2025 Circulo Xadrez Naron
+ * Copyright (C) 2022 - 2026 Círculo Xadrez Narón
  * %%
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -13,10 +13,10 @@ package es.org.cxn.backapp.config;
  * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
- *
+ * 
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- *
+ * 
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -29,6 +29,7 @@ package es.org.cxn.backapp.config;
 
 import java.util.List;
 
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -40,48 +41,51 @@ import io.swagger.v3.oas.models.servers.Server;
 
 /**
  * Configuration class for setting up OpenAPI documentation.
- * <p>
- * This class configures the OpenAPI documentation for the Spring Boot
- * application, including the API's basic information such as title,
- * description, version, contact details, license, and available servers.
- * </p>
  *
  * @author Santiago Paz
  */
 @Configuration
+@EnableConfigurationProperties(OpenApiProperties.class)
 public class OpenApiConfig {
 
+    /** OpenAPI documentation properties. */
+    private final OpenApiProperties properties;
+
     /**
-     * Default constructor for the OpenApiConfig class.
-     * <p>
-     * This constructor initializes the OpenApiConfig class, which is used to
-     * configure the OpenAPI documentation for the Spring Boot application.
-     * </p>
+     * Creates the OpenAPI configuration.
+     *
+     * @param properties OpenAPI configuration properties
      */
-    public OpenApiConfig() {
-        // Default constructor
+    public OpenApiConfig(final OpenApiProperties properties) {
+        this.properties = properties;
     }
 
     /**
      * Configures the OpenAPI bean with the API's metadata.
-     * <p>
-     * This method sets up the OpenAPI documentation for the application. It
-     * includes details like the API's title, description, version, contact
-     * information, license, and available servers (e.g., local and production
-     * servers).
-     * </p>
      *
-     * @return a configured {@link OpenAPI} instance containing the API's metadata.
+     * @return a configured {@link OpenAPI} instance
      */
     @Bean
-    OpenAPI customOpenAPI() {
+    public OpenAPI customOpenAPI() {
+        final OpenApiProperties.ContactProperties contactProperties = properties.contact();
+        final OpenApiProperties.LicenseProperties licenseProperties = properties.license();
+        final OpenApiProperties.ServerProperties serverProperties = properties.server();
+
         return new OpenAPI()
-                .info(new Info().title("CXN API")
-                        .description("This is a Spring Boot RESTful API using " + "springdoc-openapi and OpenAPI 3.")
-                        .version("v1.0.0")
-                        .contact(new Contact().name("Your Name").email("xadreznaron@hotmail.com")
-                                .url("https://xadreznaron.es"))
-                        .license(new License().name("MIT License").url("https://opensource.org/licenses/MIT")))
-                .servers(List.of(new Server().url("https://xadreznaron.es:4443").description("Production server.")));
+                .info(new Info()
+                        .title(properties.title())
+                        .description(properties.description())
+                        .version(properties.version())
+                        .contact(new Contact()
+                                .name(contactProperties.name())
+                                .email(contactProperties.email())
+                                .url(contactProperties.url()))
+                        .license(new License()
+                                .name(licenseProperties.name())
+                                .url(licenseProperties.url())))
+                .servers(List.of(new Server()
+                        .url(serverProperties.url())
+                        .description(serverProperties.description())));
     }
+
 }

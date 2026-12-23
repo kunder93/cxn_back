@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.response;
 
 /*-
@@ -55,33 +54,17 @@ import es.org.cxn.backapp.model.persistence.user.UserProfile;
 import es.org.cxn.backapp.model.persistence.user.UserType;
 
 /**
- * Unit test class for verifying the behavior of UserDataResponse.
- *
- * This class contains constants representing sample user data and can include
- * test methods to validate the functionality of UserDataResponse or related
- * components. It is designed to ensure that the UserDataResponse behaves as
- * expected under various conditions.
+ * Unit tests for {@link UserDataResponse}.
  *
  * <p>
- * Example constants included:
- * <ul>
- * <li>{@link #USER_DNI}: The sample DNI (National Identity Number) for a
- * user.</li>
- * <li>{@link #USER_NAME}: The first name of the user.</li>
- * <li>{@link #USER_FIRST_SURNAME}: The first surname of the user.</li>
- * <li>{@link #USER_SECOND_SURNAME}: The second surname of the user.</li>
- * <li>{@link #USER_GENDER}: The gender of the user.</li>
- * <li>{@link #USER_BIRTH_DATE}: The birth date of the user, represented as a
- * {@link LocalDate}.</li>
- * <li>{@link #USER_EMAIL}: The email address of the user.</li>
- * </ul>
- *
- * <p>
- * These constants can be used to set up user-related test scenarios for
- * verifying the correctness of the application's functionality related to user
- * data processing.
+ * Verifies construction of {@link UserDataResponse} from explicit fields and
+ * from {@link UserEntity} instances, as well as defensive copying of roles
+ * returned by {@link UserDataResponse#userRoles()}.
+ * </p>
  *
  * @author Santiago Paz
+ * @see UserDataResponse
+ * @see UserEntity
  */
 class UserDataResponseTest {
 
@@ -120,20 +103,32 @@ class UserDataResponseTest {
      */
     private static final String USER_EMAIL = "john.doe@example.com";
 
+    /**
+     * Default constructor for the test class.
+     */
+    UserDataResponseTest() {
+        // Default constructor
+    }
+
+    /**
+     * Verifies that constructing a {@link UserDataResponse} with explicit field
+     * values preserves all profile, address, role, team, and sponsor attributes.
+     */
     @Test
     void testConstructorWithParameters() {
         // Arrange
-
         UserType kindMember = UserType.SOCIO_NUMERO;
         AddressResponse address = new AddressResponse("PostalCode", "Apartment", "Building", "Street", "City",
                 "Country", "SubCountry");
         Set<UserRoleName> roles = EnumSet.of(UserRoleName.ROLE_ADMIN, UserRoleName.ROLE_PRESIDENTE);
         String assignedTeamName = "TeamChess";
         String preferredTeamName = "TeamChess";
+        String dependentSponsorFullName = "Sponsor Full Name";
+
         // Act
         UserDataResponse response = new UserDataResponse(USER_DNI, USER_NAME, USER_FIRST_SURNAME, USER_SECOND_SURNAME,
                 USER_GENDER, USER_BIRTH_DATE, USER_EMAIL, kindMember, address, roles, assignedTeamName,
-                preferredTeamName, FederateState.FEDERATE, null);
+                preferredTeamName, FederateState.FEDERATE, null, dependentSponsorFullName);
 
         // Assert
         assertEquals(USER_DNI, response.dni());
@@ -146,8 +141,14 @@ class UserDataResponseTest {
         assertEquals(kindMember, response.kindMember());
         assertEquals(address, response.userAddress());
         assertEquals(roles, response.userRoles());
+        assertEquals(dependentSponsorFullName, response.dependentSponsorFullName());
     }
 
+    /**
+     * Verifies that {@link UserDataResponse#UserDataResponse(UserEntity)} maps
+     * profile details, address, federate state, and roles from a mocked
+     * {@link UserEntity}.
+     */
     @Test
     void testConstructorWithUserEntity() {
         // Arrange
@@ -203,6 +204,11 @@ class UserDataResponseTest {
         assertTrue(roles.contains(UserRoleName.ROLE_ADMIN));
     }
 
+    /**
+     * Verifies that {@link UserDataResponse#userRoles()} returns a defensive copy
+     * so
+     * mutating the returned set does not modify the response's internal roles.
+     */
     @Test
     void testUserRolesDefensiveCopy() {
         // Arrange
@@ -212,7 +218,7 @@ class UserDataResponseTest {
         UserDataResponse response = new UserDataResponse(USER_DNI, USER_NAME, USER_FIRST_SURNAME, USER_SECOND_SURNAME,
                 USER_GENDER, USER_BIRTH_DATE, USER_EMAIL, UserType.SOCIO_NUMERO,
                 new AddressResponse("PostalCode", "Apartment", "Building", "Street", "City", "Country", "SubCountry"),
-                roles, assignedTeamName, preferredTeamName, FederateState.FEDERATE, null);
+                roles, assignedTeamName, preferredTeamName, FederateState.FEDERATE, null, null);
 
         // Act
         Set<UserRoleName> responseRoles = response.userRoles();

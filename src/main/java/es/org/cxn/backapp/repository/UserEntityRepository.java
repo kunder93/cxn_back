@@ -38,8 +38,7 @@ import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
 /**
  * Spring-JPA repository for {@link PersistentUserEntity}.
  * <p>
- * This is a simple repository just to allow the endpoints querying the entities
- * they are asked for.
+ * This is a simple repository just to allow the endpoints querying the entities they are asked for.
  *
  * @author Santiago Paz.
  */

@@ -37,6 +37,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -48,6 +49,7 @@ import es.org.cxn.backapp.security.MyUserDetailsService;
 import es.org.cxn.backapp.service.UserService;
 import es.org.cxn.backapp.service.dto.AddressRegistrationDetailsDto;
 import es.org.cxn.backapp.service.dto.UserRegistrationDetailsDto;
+import es.org.cxn.backapp.service.exceptions.PaymentsServiceException;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
 import es.org.cxn.backapp.service.impl.DefaultEmailService;
 import es.org.cxn.backapp.service.impl.storage.DefaultImageStorageService;
@@ -74,7 +76,7 @@ class UserDetailsServiceIT {
      * My custom userDetailsService.
      */
     @Autowired
-    private MyUserDetailsService myUserDetailsService;
+    private UserDetailsService myUserDetailsService;
 
     /**
      * The email service mocked implementation.
@@ -94,6 +96,18 @@ class UserDetailsServiceIT {
     @MockitoBean
     private JavaMailSender javaMailSender;
 
+    /**
+     * Default constructor for the integration test class.
+     */
+    UserDetailsServiceIT() {
+        // Default constructor
+    }
+
+    /**
+     * Registers dynamic Spring mail properties for the integration test context.
+     *
+     * @param registry the dynamic property registry used to override mail settings
+     */
     @DynamicPropertySource
     static void setProperties(final DynamicPropertyRegistry registry) {
         registry.add("spring.mail.host", () -> "localhost");
@@ -106,15 +120,17 @@ class UserDetailsServiceIT {
      * Tests loading user details by username.
      * <p>
      * This test verifies that a user can be successfully loaded from the database
-     * and that the user details are correctly populated.
+     * and that the user details are
+     * correctly populated.
      * </p>
      *
-     * @throws UserServiceException if there is an error adding the user
+     * @throws UserServiceException     if there is an error adding the user
+     * @throws PaymentsServiceException if user generated payment fails.
      */
     @Test
     @Transactional
     @DisplayName("Should load user details by username")
-    void testLoadUserDetailsByUsername() throws UserServiceException {
+    void testLoadUserDetailsByUsername() throws UserServiceException, PaymentsServiceException {
         final int year = 1990;
         final int month = 1;
         final int day = 1;
@@ -140,7 +156,9 @@ class UserDetailsServiceIT {
                 "password123", // Password
                 "john.doe@example.com", // Email
                 addressDetails, // Address Details
-                UserType.SOCIO_NUMERO // Kind of Member
+                UserType.SOCIO_NUMERO, // Kind of Member
+                false, // Is dependent family member
+                null // Dependent sponsor full name
         );
 
         userService.add(userDto);
@@ -158,7 +176,8 @@ class UserDetailsServiceIT {
      * Tests loading user details for a non-existent user.
      * <p>
      * This test verifies that an exception is thrown when attempting to load
-     * details for a user that does not exist in the system.
+     * details for a user that does not exist in
+     * the system.
      * </p>
      */
     @Test

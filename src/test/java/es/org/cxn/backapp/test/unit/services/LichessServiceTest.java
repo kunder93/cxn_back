@@ -37,7 +37,6 @@ import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -64,13 +63,12 @@ import es.org.cxn.backapp.service.exceptions.LichessServiceException;
 import es.org.cxn.backapp.service.impl.DefaultLichessService;
 
 /**
- * Unit test class for {@link DefaultLichessService}. This class verifies the
- * behavior of the {@link DefaultLichessService} class, including interaction
- * with its repositories and service methods. It covers different scenarios for
- * Lichess profile management and OAuth authorization requests.
+ * Unit test class for {@link DefaultLichessService}. This class verifies the behavior of the
+ * {@link DefaultLichessService} class, including interaction with its repositories and service methods. It covers
+ * different scenarios for Lichess profile management and OAuth authorization requests.
  *
- * The tests are focused on ensuring proper exception handling, data retrieval
- * and transformation, and repository interactions.
+ * The tests are focused on ensuring proper exception handling, data retrieval and transformation, and repository
+ * interactions.
  *
  * @author Santiago Paz
  */
@@ -326,9 +324,10 @@ class LichessServiceTest {
      * Puzzle games at level 2 are not provisional.
      */
     private static final boolean PUZZLE_PROV_2 = false;
+
     /**
-     * The {@link DefaultLichessService} instance to be tested. This service
-     * provides methods to interact with Lichess data and handle authorization.
+     * The {@link DefaultLichessService} instance to be tested. This service provides methods to interact with Lichess
+     * data and handle authorization.
      */
     @InjectMocks
     private DefaultLichessService lichessService;
@@ -363,17 +362,26 @@ class LichessServiceTest {
     private PersistentUserEntity userEntity;
 
     /**
-     * Test instance of {@link PersistentLichessAuthEntity} to simulate Lichess
-     * authorization data.
+     * Test instance of {@link PersistentLichessAuthEntity} to simulate Lichess authorization data.
      */
     private PersistentLichessAuthEntity authEntity;
 
     /**
-     * Test instance of {@link PersistentOAuthAuthorizationRequestEntity} to
-     * simulate OAuth authorization request.
+     * Test instance of {@link PersistentOAuthAuthorizationRequestEntity} to simulate OAuth authorization request.
      */
     private PersistentOAuthAuthorizationRequestEntity authRequestEntity;
 
+    /**
+     * Default constructor for the test class.
+     */
+    LichessServiceTest() {
+        // Default constructor
+    }
+
+    /**
+     * Verifies that {@code getAuthToken} throws {@code LichessServiceException} when the user does not have associated
+     * Lichess authentication data.
+     */
     @Test
     void getAuthTokenNoLichessAuthThrowsLichessServiceException() {
         // Arrange
@@ -394,6 +402,10 @@ class LichessServiceTest {
         assertEquals("User with email: " + userEmail + " no have lichess auth.", exception.getMessage());
     }
 
+    /**
+     * Verifies that {@code getAuthToken} throws {@code LichessServiceException} when the user's Lichess token has
+     * already expired.
+     */
     @Test
     void getAuthTokenTokenExpiredThrowsLichessServiceException() {
         // Arrange
@@ -418,6 +430,12 @@ class LichessServiceTest {
         assertTrue(exception.getMessage().contains(expiredDate.toString()));
     }
 
+    /**
+     * Verifies that {@code getAuthToken} returns the access token when the user has a non-expired Lichess
+     * authentication token.
+     *
+     * @throws LichessServiceException if retrieving the token fails unexpectedly
+     */
     @Test
     void getAuthTokenValidTokenReturnsAccessToken() throws LichessServiceException {
         // Arrange
@@ -442,6 +460,9 @@ class LichessServiceTest {
         assertEquals(expectedToken, actualToken, "The access token returned should be the expected one.");
     }
 
+    /**
+     * Initializes test user, Lichess auth, and OAuth request fixtures before each test.
+     */
     @BeforeEach
     void setUp() {
         userEntity = new PersistentUserEntity();
@@ -463,6 +484,12 @@ class LichessServiceTest {
         authRequestEntity.setCodeVerifier("verifier123");
     }
 
+    /**
+     * Verifies that {@code getCodeVerifier} returns the stored code verifier when both the user and the OAuth
+     * authorization request exist.
+     *
+     * @throws LichessServiceException if retrieving the code verifier fails unexpectedly
+     */
     @Test
     void testGetCodeVerifierSuccess() throws LichessServiceException {
         when(userEntityRepository.findByEmail(userEntity.getEmail())).thenReturn(Optional.of(userEntity));
@@ -476,6 +503,10 @@ class LichessServiceTest {
         verify(oAuthAuthorizationRequestRepository).findById(userEntity.getDni());
     }
 
+    /**
+     * Verifies that {@code getCodeVerifier} throws {@code LichessServiceException} when the user exists but has no
+     * pending OAuth authorization request.
+     */
     @Test
     void testGetCodeVerifierThrowsExceptionWhenOAuthRequestNotFound() {
         String userEmail = "email1@email.es";
@@ -500,6 +531,10 @@ class LichessServiceTest {
         assertEquals("User with dni: 123456 no have OAuthRequest.", exception.getMessage());
     }
 
+    /**
+     * Verifies that {@code getCodeVerifier} throws {@code LichessServiceException} when no user is found for the given
+     * email.
+     */
     @Test
     void testGetCodeVerifierUserNotFound() {
         when(userEntityRepository.findByEmail(userEntity.getEmail())).thenReturn(Optional.empty());
@@ -510,6 +545,12 @@ class LichessServiceTest {
         assertEquals("User with email: test@example.com not found.", thrown.getMessage());
     }
 
+    /**
+     * Verifies that {@code getLichessProfile} returns default zeroed rating stats when no stored Lichess profile exists
+     * for the user.
+     *
+     * @throws LichessServiceException if retrieving the profile fails unexpectedly
+     */
     @Test
     void testGetLichessProfileProfileDoesNotExist() throws LichessServiceException {
         // Arrange
@@ -538,6 +579,12 @@ class LichessServiceTest {
         assertEquals(0, result.puzzle().rating());
     }
 
+    /**
+     * Verifies that {@code getLichessProfile} maps and returns the stored Lichess profile data when a profile exists
+     * for the user.
+     *
+     * @throws LichessServiceException if retrieving the profile fails unexpectedly
+     */
     @Test
     void testGetLichessProfileProfileExists() throws LichessServiceException {
         // Arrange
@@ -579,117 +626,199 @@ class LichessServiceTest {
         assertEquals(blitzRating, result.blitz().rating());
     }
 
+    /**
+     * Verifies that {@code getLichessProfiles} returns all stored Lichess profiles mapped to {@code LichessProfileDto}
+     * instances along with their associated user profiles.
+     */
     @Test
     void testGetLichessProfiles() {
-        // Sample Lichess profile entities
-        List<PersistentLichessProfileEntity> lichessProfilesEntitiesList = new ArrayList<>();
-
-        // Creating the first Lichess profile entity
-        PersistentLichessProfileEntity profile1 = new PersistentLichessProfileEntity();
-        profile1.setUserDni("123456");
-        profile1.setIdentifier("lichessId1");
-        profile1.setUsername("user1");
-        profile1.setBlitzGames(BLITZ_GAMES_1);
-        profile1.setBlitzRating(BLITZ_RATING_1);
-        profile1.setBlitzRd(BLITZ_RD_1);
-        profile1.setBlitzProg(BLITZ_PROG_1);
-        profile1.setBlitzProv(BLITZ_PROV_1);
-        profile1.setBulletGames(BULLET_GAMES_1);
-        profile1.setBulletRating(BULLET_RATING_1);
-        profile1.setBulletRd(BULLET_RD_1);
-        profile1.setBulletProg(BULLET_PROG_1);
-        profile1.setBulletProv(BULLET_PROV_1);
-        profile1.setClassicalGames(CLASSICAL_GAMES_1);
-        profile1.setClassicalRating(CLASSICAL_RATING_1);
-        profile1.setClassicalRd(CLASSICAL_RD_1);
-        profile1.setClassicalProg(CLASSICAL_PROG_1);
-        profile1.setClassicalProv(CLASSICAL_PROV_1);
-        profile1.setRapidGames(RAPID_GAMES_1);
-        profile1.setRapidRating(RAPID_RATING_1);
-        profile1.setRapidRd(RAPID_RD_1);
-        profile1.setRapidProg(RAPID_PROG_1);
-        profile1.setRapidProv(RAPID_PROV_1);
-        profile1.setPuzzleGames(PUZZLE_GAMES_1);
-        profile1.setPuzzleRating(PUZZLE_RATING_1);
-        profile1.setPuzzleRd(PUZZLE_RD_1);
-        profile1.setPuzzleProg(PUZZLE_PROG_1);
-        profile1.setPuzzleProv(PUZZLE_PROV_1);
-        profile1.setUpdatedAt(LocalDateTime.now());
-
-        // Creating the second Lichess profile entity
-        PersistentLichessProfileEntity profile2 = new PersistentLichessProfileEntity();
-        profile2.setUserDni("654321");
-        profile2.setIdentifier("lichessId2");
-        profile2.setUsername("user2");
-        profile2.setBlitzGames(BLITZ_GAMES_2);
-        profile2.setBlitzRating(BLITZ_RATING_2);
-        profile2.setBlitzRd(BLITZ_RD_2);
-        profile2.setBlitzProg(BLITZ_PROG_2);
-        profile2.setBlitzProv(BLITZ_PROV_2);
-        profile2.setBulletGames(BULLET_GAMES_2);
-        profile2.setBulletRating(BULLET_RATING_2);
-        profile2.setBulletRd(BULLET_RD_2);
-        profile2.setBulletProg(BULLET_PROG_2);
-        profile2.setBulletProv(BULLET_PROV_2);
-        profile2.setClassicalGames(CLASSICAL_GAMES_2);
-        profile2.setClassicalRating(CLASSICAL_RATING_2);
-        profile2.setClassicalRd(CLASSICAL_RD_2);
-        profile2.setClassicalProg(CLASSICAL_PROG_2);
-        profile2.setClassicalProv(CLASSICAL_PROV_2);
-        profile2.setRapidGames(RAPID_GAMES_2);
-        profile2.setRapidRating(RAPID_RATING_2);
-        profile2.setRapidRd(RAPID_RD_2);
-        profile2.setRapidProg(RAPID_PROG_2);
-        profile2.setRapidProv(RAPID_PROV_2);
-        profile2.setPuzzleGames(PUZZLE_GAMES_2);
-        profile2.setPuzzleRating(PUZZLE_RATING_2);
-        profile2.setPuzzleRd(PUZZLE_RD_2);
-        profile2.setPuzzleProg(PUZZLE_PROG_2);
-        profile2.setPuzzleProv(PUZZLE_PROV_2);
-        profile2.setUpdatedAt(LocalDateTime.now());
-
-        lichessProfilesEntitiesList.add(profile1);
-        lichessProfilesEntitiesList.add(profile2);
-
-        // Mocking the repository methods
-        when(lichessEntityRepository.findAll()).thenReturn(lichessProfilesEntitiesList);
-
+        // Given
+        final String firstDni = "123456";
+        final String secondDni = "654321";
         final int yearOfBirth = 1991;
-        final int monthOfBirth = 02;
+        final int monthOfBirth = 2;
         final int dayOfBirth = 4;
 
-        UserProfile userProfile1 = new UserProfile();
-        userProfile1.setName("User name");
-        userProfile1.setFirstSurname("first surname");
-        userProfile1.setSecondSurname("second surname");
-        userProfile1.setBirthDate(LocalDate.of(yearOfBirth, monthOfBirth, dayOfBirth));
-        userProfile1.setGender("Male");
-        PersistentUserEntity userEntity1 = new PersistentUserEntity();
-        userEntity1.setDni("123456");
-        userEntity1.setProfile(userProfile1);
+        final PersistentLichessProfileEntity profile1 = createLichessProfileEntity(
+                firstDni, "lichessId1", "user1",
+                BLITZ_GAMES_1, BLITZ_RATING_1, BLITZ_RD_1, BLITZ_PROG_1, BLITZ_PROV_1,
+                BULLET_GAMES_1, BULLET_RATING_1, BULLET_RD_1, BULLET_PROG_1, BULLET_PROV_1,
+                CLASSICAL_GAMES_1, CLASSICAL_RATING_1, CLASSICAL_RD_1, CLASSICAL_PROG_1, CLASSICAL_PROV_1,
+                RAPID_GAMES_1, RAPID_RATING_1, RAPID_RD_1, RAPID_PROG_1, RAPID_PROV_1,
+                PUZZLE_GAMES_1, PUZZLE_RATING_1, PUZZLE_RD_1, PUZZLE_PROG_1, PUZZLE_PROV_1);
 
-        UserProfile userProfile2 = new UserProfile();
-        userProfile1.setName("User name2");
-        userProfile1.setFirstSurname("first surname2");
-        userProfile1.setSecondSurname("second surname2");
-        userProfile1.setBirthDate(LocalDate.of(yearOfBirth, monthOfBirth, dayOfBirth));
-        userProfile1.setGender("Male");
-        PersistentUserEntity userEntity2 = new PersistentUserEntity();
-        userEntity2.setDni("654321");
-        userEntity2.setProfile(userProfile2);
+        final PersistentLichessProfileEntity profile2 = createLichessProfileEntity(
+                secondDni, "lichessId2", "user2",
+                BLITZ_GAMES_2, BLITZ_RATING_2, BLITZ_RD_2, BLITZ_PROG_2, BLITZ_PROV_2,
+                BULLET_GAMES_2, BULLET_RATING_2, BULLET_RD_2, BULLET_PROG_2, BULLET_PROV_2,
+                CLASSICAL_GAMES_2, CLASSICAL_RATING_2, CLASSICAL_RD_2, CLASSICAL_PROG_2, CLASSICAL_PROV_2,
+                RAPID_GAMES_2, RAPID_RATING_2, RAPID_RD_2, RAPID_PROG_2, RAPID_PROV_2,
+                PUZZLE_GAMES_2, PUZZLE_RATING_2, PUZZLE_RD_2, PUZZLE_PROG_2, PUZZLE_PROV_2);
 
-        // Mock the userEntityRepository responses
-        when(userEntityRepository.findByDni("123456")).thenReturn(Optional.of(userEntity1));
-        when(userEntityRepository.findByDni("654321")).thenReturn(Optional.of(userEntity2));
+        when(lichessEntityRepository.findAll()).thenReturn(List.of(profile1, profile2));
 
-        // Act
-        List<LichessProfileDto> result = lichessService.getLichessProfiles();
+        final LocalDate birthDate = LocalDate.of(yearOfBirth, monthOfBirth, dayOfBirth);
 
-        // Assert
+        final PersistentUserEntity userEntity1 = createUserEntity(
+                firstDni, "User name", "first surname", "second surname", birthDate);
+
+        final PersistentUserEntity userEntity2 = createUserEntity(
+                secondDni, "User name2", "first surname2", "second surname2", birthDate);
+
+        when(userEntityRepository.findByDni(firstDni)).thenReturn(Optional.of(userEntity1));
+        when(userEntityRepository.findByDni(secondDni)).thenReturn(Optional.of(userEntity2));
+
+        // When
+        final List<LichessProfileDto> result = lichessService.getLichessProfiles();
+
+        // Then
         assertNotNull(result);
-        assertEquals(2, result.size()); // Check that we got 2 profiles in the result
+        assertEquals(2, result.size());
+
+        verify(lichessEntityRepository).findAll();
+        verify(userEntityRepository).findByDni(firstDni);
+        verify(userEntityRepository).findByDni(secondDni);
     }
 
+    /**
+     * Creates a Lichess profile entity with the specified game statistics.
+     *
+     * @param dni             the user's DNI
+     * @param identifier      the Lichess profile identifier
+     * @param username        the Lichess username
+     * @param blitzGames      the number of blitz games
+     * @param blitzRating     the blitz rating
+     * @param blitzRd         the blitz rating deviation
+     * @param blitzProg       the blitz progress
+     * @param blitzProv       whether the blitz rating is provisional
+     * @param bulletGames     the number of bullet games
+     * @param bulletRating    the bullet rating
+     * @param bulletRd        the bullet rating deviation
+     * @param bulletProg      the bullet progress
+     * @param bulletProv      whether the bullet rating is provisional
+     * @param classicalGames  the number of classical games
+     * @param classicalRating the classical rating
+     * @param classicalRd     the classical rating deviation
+     * @param classicalProg   the classical progress
+     * @param classicalProv   whether the classical rating is provisional
+     * @param rapidGames      the number of rapid games
+     * @param rapidRating     the rapid rating
+     * @param rapidRd         the rapid rating deviation
+     * @param rapidProg       the rapid progress
+     * @param rapidProv       whether the rapid rating is provisional
+     * @param puzzleGames     the number of puzzle games
+     * @param puzzleRating    the puzzle rating
+     * @param puzzleRd        the puzzle rating deviation
+     * @param puzzleProg      the puzzle progress
+     * @param puzzleProv      whether the puzzle rating is provisional
+     * @return the configured Lichess profile entity
+     */
+    private PersistentLichessProfileEntity createLichessProfileEntity(
+            final String dni,
+            final String identifier,
+            final String username,
+            final int blitzGames,
+            final int blitzRating,
+            final int blitzRd,
+            final int blitzProg,
+            final boolean blitzProv,
+            final int bulletGames,
+            final int bulletRating,
+            final int bulletRd,
+            final int bulletProg,
+            final boolean bulletProv,
+            final int classicalGames,
+            final int classicalRating,
+            final int classicalRd,
+            final int classicalProg,
+            final boolean classicalProv,
+            final int rapidGames,
+            final int rapidRating,
+            final int rapidRd,
+            final int rapidProg,
+            final boolean rapidProv,
+            final int puzzleGames,
+            final int puzzleRating,
+            final int puzzleRd,
+            final int puzzleProg,
+            final boolean puzzleProv) {
+
+        final PersistentLichessProfileEntity profile = new PersistentLichessProfileEntity();
+
+        profile.setUserDni(dni);
+        profile.setIdentifier(identifier);
+        profile.setUsername(username);
+
+        profile.setBlitzGames(blitzGames);
+        profile.setBlitzRating(blitzRating);
+        profile.setBlitzRd(blitzRd);
+        profile.setBlitzProg(blitzProg);
+        profile.setBlitzProv(blitzProv);
+
+        profile.setBulletGames(bulletGames);
+        profile.setBulletRating(bulletRating);
+        profile.setBulletRd(bulletRd);
+        profile.setBulletProg(bulletProg);
+        profile.setBulletProv(bulletProv);
+
+        profile.setClassicalGames(classicalGames);
+        profile.setClassicalRating(classicalRating);
+        profile.setClassicalRd(classicalRd);
+        profile.setClassicalProg(classicalProg);
+        profile.setClassicalProv(classicalProv);
+
+        profile.setRapidGames(rapidGames);
+        profile.setRapidRating(rapidRating);
+        profile.setRapidRd(rapidRd);
+        profile.setRapidProg(rapidProg);
+        profile.setRapidProv(rapidProv);
+
+        profile.setPuzzleGames(puzzleGames);
+        profile.setPuzzleRating(puzzleRating);
+        profile.setPuzzleRd(puzzleRd);
+        profile.setPuzzleProg(puzzleProg);
+        profile.setPuzzleProv(puzzleProv);
+
+        profile.setUpdatedAt(LocalDateTime.now());
+
+        return profile;
+    }
+
+    /**
+     * Creates a user entity with the specified profile information.
+     *
+     * @param dni           the user's DNI
+     * @param name          the user's name
+     * @param firstSurname  the user's first surname
+     * @param secondSurname the user's second surname
+     * @param birthDate     the user's birth date
+     * @return the configured user entity
+     */
+    private PersistentUserEntity createUserEntity(
+            final String dni,
+            final String name,
+            final String firstSurname,
+            final String secondSurname,
+            final LocalDate birthDate) {
+
+        final UserProfile profile = new UserProfile();
+        profile.setName(name);
+        profile.setFirstSurname(firstSurname);
+        profile.setSecondSurname(secondSurname);
+        profile.setBirthDate(birthDate);
+        profile.setGender("Male");
+
+        final PersistentUserEntity createdUserEntity = new PersistentUserEntity();
+        createdUserEntity.setDni(dni);
+        createdUserEntity.setProfile(profile);
+
+        return createdUserEntity;
+    }
+
+    /**
+     * Verifies that {@code getLichessProfile} throws {@code LichessServiceException} when no user matches the given
+     * email address.
+     */
     @Test
     void testGetLichessProfileUserNotFound() {
         when(userEntityRepository.findByEmail(userEntity.getEmail())).thenReturn(Optional.empty());
@@ -700,6 +829,12 @@ class LichessServiceTest {
         assertEquals("User with email: test@example.com not found.", thrown.getMessage());
     }
 
+    /**
+     * Verifies that {@code saveAuthToken} persists the Lichess authentication token and updates the associated user
+     * entity when the user exists.
+     *
+     * @throws LichessServiceException if saving the token fails unexpectedly
+     */
     @Test
     void testSaveAuthTokenSuccess() throws LichessServiceException {
         when(userEntityRepository.findByEmail(userEntity.getEmail())).thenReturn(Optional.of(userEntity));
@@ -710,6 +845,10 @@ class LichessServiceTest {
         verify(userEntityRepository).save(userEntity);
     }
 
+    /**
+     * Verifies that {@code saveAuthToken} throws {@code LichessServiceException} when no user is found for the provided
+     * email.
+     */
     @Test
     void testSaveAuthTokenUserNotFound() {
         when(userEntityRepository.findByEmail(userEntity.getEmail())).thenReturn(Optional.empty());
@@ -720,99 +859,91 @@ class LichessServiceTest {
         assertEquals("User with email: test@example.com not found.", thrown.getMessage());
     }
 
+    /**
+     * Verifies that {@code saveLichessProfile} maps statistics from the request DTO and persists the Lichess profile
+     * entity when the user exists.
+     *
+     * @throws LichessServiceException if saving the profile fails unexpectedly
+     */
     @Test
     void testSaveLichessProfileSuccess() throws LichessServiceException {
-        // Declare variables to avoid magic numbers
-        final int blitzGames = 10;
-        final int blitzRating = 1500;
-        final int blitzRd = 30;
-        final int blitzProg = 0;
-        final boolean blitzProv = false;
+        // Given
+        final SaveGameStatistics blitzStats = new SaveGameStatistics(10, 1500, 30, 0, false);
+        final SaveGameStatistics bulletStats = new SaveGameStatistics(20, 1400, 40, 0, false);
+        final SaveGameStatistics classicalStats = new SaveGameStatistics(30, 1600, 50, 0, false);
+        final SaveGameStatistics rapidStats = new SaveGameStatistics(40, 1300, 60, 0, false);
+        final SaveGameStatistics puzzleStats = new SaveGameStatistics(50, 1200, 70, 0, false);
 
-        final int bulletGames = 20;
-        final int bulletRating = 1400;
-        final int bulletRd = 40;
-        final int bulletProg = 0;
-        final boolean bulletProv = false;
+        final LichessSaveProfileDto dto = new LichessSaveProfileDto(
+                "test@example.com",
+                "profileId",
+                "testUser",
+                LocalDateTime.now(),
+                blitzStats,
+                bulletStats,
+                classicalStats,
+                rapidStats,
+                puzzleStats);
 
-        final int classicalGames = 30;
-        final int classicalRating = 1600;
-        final int classicalRd = 50;
-        final int classicalProg = 0;
-        final boolean classicalProv = false;
+        when(userEntityRepository.findByEmail(userEntity.getEmail()))
+                .thenReturn(Optional.of(userEntity));
 
-        final int rapidGames = 40;
-        final int rapidRating = 1300;
-        final int rapidRd = 60;
-        final int rapidProg = 0;
-        final boolean rapidProv = false;
+        when(lichessEntityRepository.save(any(PersistentLichessProfileEntity.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
-        final int puzzleGames = 50;
-        final int puzzleRating = 1200;
-        final int puzzleRd = 70;
-        final int puzzleProg = 0;
-        final boolean puzzleProv = false;
+        // When
+        final PersistentLichessProfileEntity result = lichessService.saveLichessProfile(dto);
 
-        // Create an instance of SaveGameStatistics for each game type using the
-        // declared variables
-        SaveGameStatistics blitzStats = new SaveGameStatistics(blitzGames, blitzRating, blitzRd, blitzProg, blitzProv);
-        SaveGameStatistics bulletStats = new SaveGameStatistics(bulletGames, bulletRating, bulletRd, bulletProg,
-                bulletProv);
-        SaveGameStatistics classicalStats = new SaveGameStatistics(classicalGames, classicalRating, classicalRd,
-                classicalProg, classicalProv);
-        SaveGameStatistics rapidStats = new SaveGameStatistics(rapidGames, rapidRating, rapidRd, rapidProg, rapidProv);
-        SaveGameStatistics puzzleStats = new SaveGameStatistics(puzzleGames, puzzleRating, puzzleRd, puzzleProg,
-                puzzleProv);
-
-        // Create the DTO with proper statistics
-        LichessSaveProfileDto dto = new LichessSaveProfileDto("test@example.com", "profileId", "testUser",
-                LocalDateTime.now(), blitzStats, bulletStats, classicalStats, rapidStats, puzzleStats);
-
-        // Mock the user repository to return the user entity
-        when(userEntityRepository.findByEmail(userEntity.getEmail())).thenReturn(Optional.of(userEntity));
-
-        // Mock the lichess entity repository to return the saved entity
-        PersistentLichessProfileEntity savedEntity = new PersistentLichessProfileEntity();
-        savedEntity.setIdentifier("profileId");
-        savedEntity.setUsername("testUser");
-        savedEntity.setUserDni(userEntity.getDni());
-        savedEntity.setBlitzGames(blitzStats.games());
-        savedEntity.setBlitzRating(blitzStats.rating());
-        savedEntity.setBulletGames(bulletStats.games());
-        savedEntity.setBulletRating(bulletStats.rating());
-        savedEntity.setClassicalGames(classicalStats.games());
-        savedEntity.setClassicalRating(classicalStats.rating());
-        savedEntity.setRapidGames(rapidStats.games());
-        savedEntity.setRapidRating(rapidStats.rating());
-        savedEntity.setPuzzleGames(puzzleStats.games());
-        savedEntity.setPuzzleRating(puzzleStats.rating());
-
-        // Mock saving behavior
-        when(lichessEntityRepository.save(any(PersistentLichessProfileEntity.class))).thenReturn(savedEntity);
-
-        // Call the service method
-        PersistentLichessProfileEntity result = lichessService.saveLichessProfile(dto);
-
-        // Assertions to verify the profile was saved correctly
+        // Then
         assertNotNull(result);
         assertEquals("profileId", result.getIdentifier());
         assertEquals("testUser", result.getUsername());
         assertEquals(userEntity.getDni(), result.getUserDni());
-        assertEquals(blitzStats.games(), result.getBlitzGames());
-        assertEquals(blitzStats.rating(), result.getBlitzRating());
-        assertEquals(bulletStats.games(), result.getBulletGames());
-        assertEquals(bulletStats.rating(), result.getBulletRating());
-        assertEquals(classicalStats.games(), result.getClassicalGames());
-        assertEquals(classicalStats.rating(), result.getClassicalRating());
-        assertEquals(rapidStats.games(), result.getRapidGames());
-        assertEquals(rapidStats.rating(), result.getRapidRating());
-        assertEquals(puzzleStats.games(), result.getPuzzleGames());
-        assertEquals(puzzleStats.rating(), result.getPuzzleRating());
 
-        // Verify interactions with the repositories
+        assertLichessStatistics(result, blitzStats, bulletStats, classicalStats, rapidStats, puzzleStats);
+
+        verify(userEntityRepository).findByEmail(userEntity.getEmail());
         verify(lichessEntityRepository).save(any(PersistentLichessProfileEntity.class));
     }
 
+    /**
+     * Verifies that all game statistics are correctly mapped to the Lichess profile.
+     *
+     * @param profile        the Lichess profile entity to verify
+     * @param blitzStats     the expected blitz statistics
+     * @param bulletStats    the expected bullet statistics
+     * @param classicalStats the expected classical statistics
+     * @param rapidStats     the expected rapid statistics
+     * @param puzzleStats    the expected puzzle statistics
+     */
+    private void assertLichessStatistics(
+            final PersistentLichessProfileEntity profile,
+            final SaveGameStatistics blitzStats,
+            final SaveGameStatistics bulletStats,
+            final SaveGameStatistics classicalStats,
+            final SaveGameStatistics rapidStats,
+            final SaveGameStatistics puzzleStats) {
+
+        assertEquals(blitzStats.games(), profile.getBlitzGames());
+        assertEquals(blitzStats.rating(), profile.getBlitzRating());
+
+        assertEquals(bulletStats.games(), profile.getBulletGames());
+        assertEquals(bulletStats.rating(), profile.getBulletRating());
+
+        assertEquals(classicalStats.games(), profile.getClassicalGames());
+        assertEquals(classicalStats.rating(), profile.getClassicalRating());
+
+        assertEquals(rapidStats.games(), profile.getRapidGames());
+        assertEquals(rapidStats.rating(), profile.getRapidRating());
+
+        assertEquals(puzzleStats.games(), profile.getPuzzleGames());
+        assertEquals(puzzleStats.rating(), profile.getPuzzleRating());
+    }
+
+    /**
+     * Verifies that {@code saveLichessProfile} throws {@code LichessServiceException} when no user exists for the email
+     * specified in the profile DTO.
+     */
     @Test
     void testSaveLichessProfileUserNotFound() {
         LichessSaveProfileDto dto = new LichessSaveProfileDto("test@example.com", "profileId", "testUser",
@@ -826,6 +957,12 @@ class LichessServiceTest {
         assertEquals("User with email: test@example.com not found.", thrown.getMessage());
     }
 
+    /**
+     * Verifies that {@code saveOAuthRequest} creates and persists an OAuth authorization request and updates the user
+     * entity when the user exists.
+     *
+     * @throws LichessServiceException if saving the OAuth request fails unexpectedly
+     */
     @Test
     void testSaveOAuthRequestSuccess() throws LichessServiceException {
         // Create a sample PersistentOAuthAuthorizationRequestEntity
@@ -858,6 +995,10 @@ class LichessServiceTest {
         verify(userEntityRepository).save(userEntity);
     }
 
+    /**
+     * Verifies that {@code saveOAuthRequest} throws {@code LichessServiceException} when no user is found for the given
+     * email.
+     */
     @Test
     void testSaveOAuthRequestUserNotFound() {
         when(userEntityRepository.findByEmail(userEntity.getEmail())).thenReturn(Optional.empty());

@@ -31,23 +31,22 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import es.org.cxn.backapp.model.TeamEntity;
-import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
+import es.org.cxn.backapp.model.TeamEntity;
+import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
+
 /**
- * PersistentTeamEntity is a JPA entity that represents a team in the
- * application.
+ * PersistentTeamEntity is a JPA entity that represents a team in the application.
  *
  * <p>
- * This entity implements the {@link TeamEntity} interface and maps to the
- * "team" table in the database. Each team is uniquely identified by its name,
- * and it contains a category, a description, and a list of users that belong to
- * the team.
+ * This entity implements the {@link TeamEntity} interface and maps to the "team" table in the database. Each team is
+ * uniquely identified by its name, and it contains a category, a description, and a list of users that belong to the
+ * team.
  * </p>
  *
  * @author Santiago
@@ -115,8 +114,7 @@ public class PersistentTeamEntity implements TeamEntity {
     }
 
     /**
-     * Constructs a PersistentTeamEntity with the specified name, category, and
-     * description.
+     * Constructs a PersistentTeamEntity with the specified name, category, and description.
      *
      * @param name        the unique name of the team.
      * @param category    the category of the team.
@@ -129,23 +127,24 @@ public class PersistentTeamEntity implements TeamEntity {
     }
 
     /**
-     * Redefines equality based on {@code name}, {@code category}, and
-     * {@code description}.
+     * Redefines equality based on {@code name}, {@code category}, and {@code description}.
      *
-     * @param o the object to compare with.
+     * @param obj the object to compare with.
      * @return true if the given object is equal to this team, false otherwise.
      */
     @Override
-    public boolean equals(final Object o) {
-        if (this == o) {
-            return true;
+    public boolean equals(final Object obj) {
+        boolean equals = this == obj;
+
+        if (!equals && obj instanceof PersistentTeamEntity) {
+            final PersistentTeamEntity that = (PersistentTeamEntity) obj;
+
+            equals = Objects.equals(name, that.name)
+                    && Objects.equals(category, that.category)
+                    && Objects.equals(description, that.description);
         }
-        if (!(o instanceof PersistentTeamEntity)) {
-            return false;
-        }
-        PersistentTeamEntity that = (PersistentTeamEntity) o;
-        return Objects.equals(name, that.name) && Objects.equals(category, that.category)
-                && Objects.equals(description, that.description);
+
+        return equals;
     }
 
     /**
@@ -179,28 +178,27 @@ public class PersistentTeamEntity implements TeamEntity {
     }
 
     /**
-     * Gets the list of users that belong to the team.
+     * Gets a defensive copy of the users assigned to the team.
      *
-     * @return a list of {@link PersistentUserEntity} representing the team members.
+     * @return a copy of the list of assigned users.
      */
     @Override
     public List<PersistentUserEntity> getUsersAssigned() {
-        return usersAssigned;
+        return new ArrayList<>(usersAssigned);
     }
 
     /**
-     * Gets the list of users that have this team as preferred.
+     * Gets a defensive copy of the users that have this team as preferred.
      *
-     * @return a list of {@link PersistentUserEntity} representing the team members.
+     * @return a copy of the list of preferred users.
      */
     @Override
     public List<PersistentUserEntity> getUsersPreferred() {
-        return usersPreferred;
+        return new ArrayList<>(usersPreferred);
     }
 
     /**
-     * Generates the hash code using {@code name}, {@code category}, and
-     * {@code description}.
+     * Generates the hash code using {@code name}, {@code category}, and {@code description}.
      *
      * @return the hash code.
      */
@@ -240,22 +238,22 @@ public class PersistentTeamEntity implements TeamEntity {
     }
 
     /**
-     * Sets the list of users associated as assgined to team.
+     * Sets the users assigned to the team using a defensive copy.
      *
-     * @param val list of {@link PersistentUserEntity} to associate with the team.
+     * @param val list of users to associate with the team.
      */
     @Override
     public void setUsersAssigned(final List<PersistentUserEntity> val) {
-        usersAssigned = val;
+        usersAssigned = val != null ? new ArrayList<>(val) : new ArrayList<>();
     }
 
     /**
-     * Sets the list of users associated as preferred to team.
+     * Sets the users that have this team as preferred using a defensive copy.
      *
-     * @param val a list of {@link PersistentUserEntity} to associate with the team.
+     * @param val list of users to associate with the team.
      */
     @Override
     public void setUsersPreferred(final List<PersistentUserEntity> val) {
-        usersPreferred = val;
+        usersPreferred = val != null ? new ArrayList<>(val) : new ArrayList<>();
     }
 }

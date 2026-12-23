@@ -88,9 +88,17 @@ public interface ChessQuestionEntity extends Serializable {
    * Indicates whether the chess question has been marked as seen.
    *
    * @return {@code true} if the chess question has been seen, {@code false}
-   * otherwise.
+   *         otherwise.
    */
   boolean isSeen();
+
+  /**
+   * Indicates whether the chess question has been archived.
+   *
+   * @return {@code true} if the chess question has been archived, {@code false}
+   *         otherwise.
+   */
+  boolean isArchived();
 
   /**
    * Retrieves the date and time when the chess question was received.
@@ -105,54 +113,56 @@ public interface ChessQuestionEntity extends Serializable {
    *
    * @param identifier The new identifier for the chess question, never null.
    */
-  void setIdentifier(@NonNull
-  Integer identifier);
+  void setIdentifier(@NonNull Integer identifier);
 
   /**
    * Sets a new category for the chess question.
    *
    * @param category The new category for the chess question, never null.
    */
-  void setCategory(@NonNull
-  String category);
+  void setCategory(@NonNull String category);
 
   /**
    * Sets a new email for the chess question.
    *
    * @param email The new email associated with the chess question, never null.
    */
-  void setEmail(@NonNull
-  String email);
+  void setEmail(@NonNull String email);
 
   /**
    * Sets a new message for the chess question.
    *
    * @param message The new main message for the chess question, never null.
    */
-  void setMessage(@NonNull
-  String message);
+  void setMessage(@NonNull String message);
 
   /**
    * Sets a new topic for the chess question.
    *
    * @param topic The new topic for the chess question, never null.
    */
-  void setTopic(@NonNull
-  String topic);
+  void setTopic(@NonNull String topic);
 
   /**
    * Sets a new date for when the chess question was received.
    *
    * @param date The new date for the chess question, never null.
    */
-  void setDate(@NonNull
-  LocalDateTime date);
+  void setDate(@NonNull LocalDateTime date);
 
   /**
    * Sets the seen status of the chess question.
    *
    * @param value {@code true} if the chess question has been seen,
-   * {@code false} otherwise.
+   *              {@code false} otherwise.
    */
   void setSeen(boolean value);
+
+  /**
+   * Sets the archived status of the chess question.
+   *
+   * @param value {@code true} if the chess question should be archived,
+   *              {@code false} otherwise.
+   */
+  void setArchived(boolean value);
 }

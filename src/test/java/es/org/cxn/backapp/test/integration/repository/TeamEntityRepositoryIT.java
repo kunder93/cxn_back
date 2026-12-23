@@ -36,7 +36,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
 import es.org.cxn.backapp.model.persistence.team.PersistentTeamEntity;
 import es.org.cxn.backapp.repository.TeamEntityRepository;
@@ -44,14 +44,13 @@ import es.org.cxn.backapp.repository.TeamEntityRepository;
 /**
  * Integration test for the {@link TeamEntityRepository}.
  * <p>
- * This test verifies the basic persistence operations such as saving and
- * retrieving a {@link PersistentTeamEntity} from the database. It uses
- * in-memory database configurations provided by the {@code @DataJpaTest}
- * annotation for fast execution.
+ * This test verifies the basic persistence operations such as saving and retrieving a {@link PersistentTeamEntity} from
+ * the database. It uses in-memory database configurations provided by the {@code @DataJpaTest} annotation for fast
+ * execution.
  * </p>
  * <p>
- * The repository is tested with a {@link PersistentTeamEntity} to ensure that
- * it can persist and retrieve entities correctly.
+ * The repository is tested with a {@link PersistentTeamEntity} to ensure that it can persist and retrieve entities
+ * correctly.
  * </p>
  *
  *
@@ -59,6 +58,7 @@ import es.org.cxn.backapp.repository.TeamEntityRepository;
  */
 @DataJpaTest
 class TeamEntityRepositoryIT {
+
     /**
      * Team entity repository.
      */
@@ -69,6 +69,13 @@ class TeamEntityRepositoryIT {
      * The team entity.
      */
     private PersistentTeamEntity testTeam;
+
+    /**
+     * Default constructor for the integration test class.
+     */
+    TeamEntityRepositoryIT() {
+        // Default constructor
+    }
 
     /**
      * Initializes test data before each test execution.
@@ -85,8 +92,7 @@ class TeamEntityRepositoryIT {
     /**
      * Tests if a team entity can be successfully deleted from the repository.
      * <p>
-     * This test deletes a previously saved team entity and verifies that it no
-     * longer exists in the repository.
+     * This test deletes a previously saved team entity and verifies that it no longer exists in the repository.
      * </p>
      */
     @Test
@@ -99,8 +105,8 @@ class TeamEntityRepositoryIT {
     /**
      * Tests if a team entity can be found by its ID.
      * <p>
-     * This test retrieves a previously saved team entity and asserts that the
-     * retrieved entity has the expected properties.
+     * This test retrieves a previously saved team entity and asserts that the retrieved entity has the expected
+     * properties.
      * </p>
      */
     @Test
@@ -113,8 +119,8 @@ class TeamEntityRepositoryIT {
     /**
      * Tests saving and retrieving a new team entity.
      * <p>
-     * This test saves a new {@link PersistentTeamEntity} to the repository and
-     * verifies that it can be correctly retrieved.
+     * This test saves a new {@link PersistentTeamEntity} to the repository and verifies that it can be correctly
+     * retrieved.
      * </p>
      */
     @Test

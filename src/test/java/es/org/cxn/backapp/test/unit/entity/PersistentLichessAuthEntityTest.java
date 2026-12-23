@@ -54,6 +54,13 @@ class PersistentLichessAuthEntityTest {
     private PersistentLichessAuthEntity authEntity;
 
     /**
+     * Default constructor for the test class.
+     */
+    PersistentLichessAuthEntityTest() {
+        // Default constructor
+    }
+
+    /**
      * Initializes the test setup by creating a new
      * {@link PersistentLichessAuthEntity} instance before each test.
      */

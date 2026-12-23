@@ -30,8 +30,9 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
+
+import jakarta.transaction.Transactional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -51,16 +52,13 @@ import es.org.cxn.backapp.service.exceptions.FederateStateServiceException;
 import es.org.cxn.backapp.service.exceptions.PaymentsServiceException;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
 import es.org.cxn.backapp.service.impl.storage.FileLocation;
-import jakarta.transaction.Transactional;
 
 /**
- * Service implementation for handling operations related to the federate state
- * of users. Provides methods to federate members, confirm federate
- * cancellation, change auto-renewal status, and manage the storage of DNI
- * images.
+ * Service implementation for handling operations related to the federate state of users. Provides methods to federate
+ * members, confirm federate cancellation, change auto-renewal status, and manage the storage of DNI images.
  *
- * This class interacts with the FederateStateEntityRepository to persist
- * federate state changes and the UserService to retrieve user details.
+ * This class interacts with the FederateStateEntityRepository to persist federate state changes and the UserService to
+ * retrieve user details.
  *
  * @see es.org.cxn.backapp.service.FederateStateService
  * @see es.org.cxn.backapp.repository.FederateStateEntityRepository
@@ -71,18 +69,16 @@ import jakarta.transaction.Transactional;
 public final class DefaultFederateStateService implements FederateStateService {
 
     /**
-     * Repository for managing federate state persistence operations. This
-     * repository provides methods to interact with the federate state entities
-     * stored in the database.
+     * Repository for managing federate state persistence operations. This repository provides methods to interact with
+     * the federate state entities stored in the database.
      *
      * @see es.org.cxn.backapp.repository.FederateStateEntityRepository
      */
     private final FederateStateEntityRepository federateStateRepository;
 
     /**
-     * Service for retrieving user details and managing user-related operations.
-     * This service is used to fetch user data, including the user's email and DNI,
-     * which are essential for federate state operations.
+     * Service for retrieving user details and managing user-related operations. This service is used to fetch user
+     * data, including the user's email and DNI, which are essential for federate state operations.
      *
      * @see es.org.cxn.backapp.service.UserService
      */
@@ -99,42 +95,31 @@ public final class DefaultFederateStateService implements FederateStateService {
     private final ImageStorageService imageStorageService;
 
     /**
-     * Constructs the DefaultFederateStateService with a repository and user
-     * service.
+     * Constructs the DefaultFederateStateService with a repository and user service.
      *
      * @param repoFederate     The repository for managing federate states.
      * @param userServ         The user service for retrieving user details.
-     * @param paymentsServ     The payments service for manage payments when
-     *                         federate or cancel federate states.
-     * @param imageStorageServ The image storage service, load and delete image
-     *                         files.
-     * @throws NullPointerException if the provided repository or user service is
-     *                              null.
+     * @param paymentsServ     The payments service for manage payments when federate or cancel federate states.
+     * @param imageStorageServ The image storage service, load and delete image files.
+     * @throws NullPointerException if the provided repository or user service is null.
      */
     public DefaultFederateStateService(final FederateStateEntityRepository repoFederate, final UserService userServ,
             final PaymentsService paymentsServ, final ImageStorageService imageStorageServ) {
         super();
-        federateStateRepository = Objects.requireNonNull(repoFederate,
-                "Received a null pointer as federate state repository.");
-        userService = Objects.requireNonNull(userServ, "Received a null pointer as user service.");
-        paymentsService = Objects.requireNonNull(paymentsServ, "Receivec a null pointer as payments service.");
-        imageStorageService = Objects.requireNonNull(imageStorageServ,
-                "Receivec a null pointer as image storage service.");
+        federateStateRepository = repoFederate;
+        userService = userServ;
+        paymentsService = paymentsServ;
+        imageStorageService = imageStorageServ;
     }
 
     /**
-     * Checks if the given {@link Optional} of {@link PersistentFederateStateEntity}
-     * contains a value. If the {@link Optional} is empty, throws a
-     * {@link FederateStateServiceException}.
+     * Checks if the given {@link Optional} of {@link PersistentFederateStateEntity} contains a value. If the
+     * {@link Optional} is empty, throws a {@link FederateStateServiceException}.
      *
-     * @param federateStateOptional the {@link Optional} containing the federate
-     *                              state entity to check.
-     * @param userDni               the DNI of the user for whom the federate state
-     *                              is being checked.
-     * @return the {@link PersistentFederateStateEntity} if present in the
-     *         {@link Optional}.
-     * @throws FederateStateServiceException if the {@link Optional} is empty,
-     *                                       indicating that no federate state was
+     * @param federateStateOptional the {@link Optional} containing the federate state entity to check.
+     * @param userDni               the DNI of the user for whom the federate state is being checked.
+     * @return the {@link PersistentFederateStateEntity} if present in the {@link Optional}.
+     * @throws FederateStateServiceException if the {@link Optional} is empty, indicating that no federate state was
      *                                       found for the user.
      */
     private static PersistentFederateStateEntity getFederateStateOptional(
@@ -148,11 +133,9 @@ public final class DefaultFederateStateService implements FederateStateService {
     }
 
     /**
-     * Toggles the auto-renewal status for federate member. If member is not
-     * federated yet, throw exception.
+     * Toggles the auto-renewal status for federate member. If member is not federated yet, throw exception.
      *
-     * @param userEmail The email of the user whose auto-renewal status is to be
-     *                  changed.
+     * @param userEmail The email of the user whose auto-renewal status is to be changed.
      * @return The updated federate state entity.
      * @throws UserServiceException          If the user is not found.
      * @throws FederateStateServiceException If the user is not in a federate state.
@@ -176,14 +159,13 @@ public final class DefaultFederateStateService implements FederateStateService {
     }
 
     /**
-     * Confirms the cancellation of a user's federate status. If the federate state
-     * is 'IN_PROGRESS', it changes to 'FEDERATE'. If the state is 'FEDERATE', it
-     * changes to 'NO_FEDERATE'. Cancel federate proccess removes payment too.
+     * Confirms the cancellation of a user's federate status. If the federate state is 'IN_PROGRESS', it changes to
+     * 'FEDERATE'. If the state is 'FEDERATE', it changes to 'NO_FEDERATE'. Cancel federate proccess removes payment
+     * too.
      *
      * @param userDni The DNI of the user whose federate state is to be updated.
      * @return The updated federate state entity.
-     * @throws FederateStateServiceException If the state is already 'NO_FEDERATE'
-     *                                       or if no federate state is found.
+     * @throws FederateStateServiceException If the state is already 'NO_FEDERATE' or if no federate state is found.
      * @throws UserServiceException          If the user is not found.
      * @throws PaymentsServiceException      When cannot delete associated payment.
      */
@@ -209,19 +191,15 @@ public final class DefaultFederateStateService implements FederateStateService {
     }
 
     /**
-     * Federate a member by storing their DNI images and updating their federate
-     * state.
+     * Federate a member by storing their DNI images and updating their federate state.
      *
      * @param userEmail    The email of the user to federate.
      * @param frontDniFile The front image of the user's DNI.
      * @param backDniFile  The back image of the user's DNI.
-     * @param autoRenewal  Whether the user opts for auto-renewal of their federate
-     *                     status.
+     * @param autoRenewal  Whether the user opts for auto-renewal of their federate status.
      * @return The updated federate state entity.
-     * @throws UserServiceException          If the user is not found or the image
-     *                                       extension is invalid.
-     * @throws FederateStateServiceException If the federate state is invalid or the
-     *                                       images cannot be saved.
+     * @throws UserServiceException          If the user is not found or the image extension is invalid.
+     * @throws FederateStateServiceException If the federate state is invalid or the images cannot be saved.
      * @throws PaymentsServiceException      When new payment cannot be generated.
      */
     @Override
@@ -317,8 +295,7 @@ public final class DefaultFederateStateService implements FederateStateService {
      * @param userEmail The email of the user.
      * @return The federate state entity for the user.
      * @throws UserServiceException          If the user is not found.
-     * @throws FederateStateServiceException If no federate state is found for the
-     *                                       user.
+     * @throws FederateStateServiceException If no federate state is found for the user.
      */
     @Override
     public PersistentFederateStateEntity getFederateDataByEmail(final String userEmail)
@@ -339,10 +316,8 @@ public final class DefaultFederateStateService implements FederateStateService {
      * @param frontDniFile The new front image of the user's DNI.
      * @param backDniFile  The new back image of the user's DNI.
      * @return The updated federate state entity.
-     * @throws UserServiceException          If the user is not found or the image
-     *                                       extension is invalid.
-     * @throws FederateStateServiceException If the user is not in a federate state
-     *                                       or the images cannot be updated.
+     * @throws UserServiceException          If the user is not found or the image extension is invalid.
+     * @throws FederateStateServiceException If the user is not in a federate state or the images cannot be updated.
      */
     @Override
     public PersistentFederateStateEntity updateDni(final String userEmail, final MultipartFile frontDniFile,

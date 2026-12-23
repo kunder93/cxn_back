@@ -29,7 +29,6 @@ package es.org.cxn.backapp.config;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Objects;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
@@ -49,7 +48,6 @@ import es.org.cxn.backapp.service.dto.UserRegistrationDetailsDto;
  * Initialize a user with admin privileges for start using app.
  */
 @Configuration
-@Profile("!test")
 public class UserDataInitializer {
 
     /**
@@ -71,21 +69,20 @@ public class UserDataInitializer {
      * Default public constructor.
      *
      * @param userServ The user service for use in this class.
-     * @param userRepo user repository for use in this class.
-     * @param roleServ The role service.
+     * @param userRepo The user repository for use in this class.
+     * @param roleServ The role service for use in this class.
      */
     public UserDataInitializer(final UserService userServ, final UserEntityRepository userRepo,
             final RoleService roleServ) {
-        userService = Objects.requireNonNull(userServ, "Received user service as null.");
-        userRepository = Objects.requireNonNull(userRepo, "Received user repository as null.");
-        roleService = Objects.requireNonNull(roleServ, "Received role service as null.");
+        userService = userServ;
+        userRepository = userRepo;
+        roleService = roleServ;
     }
 
     /**
      * Creates an address details object from the provided sign-up request form.
      *
-     * @param signUpRequestForm the sign-up request form containing address
-     *                          information.
+     * @param signUpRequestForm the sign-up request form containing address information.
      * @return an {@link AddressRegistrationDetailsDto} containing address details.
      */
     private static AddressRegistrationDetailsDto createAddressDetails(final SignUpRequestForm signUpRequestForm) {
@@ -95,21 +92,19 @@ public class UserDataInitializer {
     }
 
     /**
-     * Creates a user details object from the provided sign-up request form and
-     * address details.
+     * Creates a user details object from the provided sign-up request form and address details.
      *
-     * @param signUpRequestForm the sign-up request form containing user
-     *                          information.
+     * @param signUpRequestForm the sign-up request form containing user information.
      * @param addressDetails    the address details for the user.
-     * @return a {@link UserRegistrationDetailsDto} containing user and address
-     *         details.
+     * @return a {@link UserRegistrationDetailsDto} containing user, address, and dependent family member details.
      */
     private static UserRegistrationDetailsDto createUserDetails(final SignUpRequestForm signUpRequestForm,
             final AddressRegistrationDetailsDto addressDetails) {
         return new UserRegistrationDetailsDto(signUpRequestForm.dni(), signUpRequestForm.name(),
                 signUpRequestForm.firstSurname(), signUpRequestForm.secondSurname(), signUpRequestForm.birthDate(),
                 signUpRequestForm.gender(), signUpRequestForm.password(), signUpRequestForm.email(), addressDetails,
-                signUpRequestForm.kindMember());
+                signUpRequestForm.kindMember(), signUpRequestForm.isDependentFamilyMember(),
+                signUpRequestForm.dependentSponsorFullName());
     }
 
     /**
@@ -135,7 +130,9 @@ public class UserDataInitializer {
                     "Narón", // Ciudad
                     UserType.SOCIO_NUMERO, // Tipo de miembro
                     724, // Código numérico de país
-                    "A Coruña" // Subdivisión del país
+                    "A Coruña", // Subdivisión del país
+                    false, // Es socio familiar dependiente
+                    null // Nombre y apellidos del socio familiar
             );
             final var adminRole = UserRoleName.ROLE_ADMIN;
             final var initialUserRolesSet = new ArrayList<UserRoleName>();
@@ -154,4 +151,51 @@ public class UserDataInitializer {
 
         };
     }
+
+    /**
+     * Creates an initial treasurer user, only for the test profile.
+     *
+     * @return Creates the treasurer user if it does not exist.
+     */
+    @Bean
+    @Profile("test")
+    CommandLineRunner initTreasurer() {
+        return _ -> {
+            final var treasurerUserRequest = new SignUpRequestForm(
+                    "00000000T", // DNI de pruebas
+                    "Usuario",
+                    "Tesorero",
+                    "Test",
+                    LocalDate.of(1990, 1, 1),
+                    "male",
+                    "123123",
+                    "tesorero@test.es",
+                    "15570",
+                    "1ºD",
+                    "Piso",
+                    "Calle marina española",
+                    "Narón",
+                    UserType.SOCIO_NUMERO,
+                    724,
+                    "A Coruña",
+                    false,
+                    null);
+
+            final var treasurerRole = UserRoleName.ROLE_TESORERO;
+            final var initialUserRolesSet = new ArrayList<UserRoleName>();
+            initialUserRolesSet.add(treasurerRole);
+
+            final var addressDetails = createAddressDetails(treasurerUserRequest);
+            final var userDetails = createUserDetails(treasurerUserRequest, addressDetails);
+
+            final var dniExists = userRepository.findByDni(treasurerUserRequest.dni()).isPresent();
+            final var emailExists = userRepository.findByEmail(treasurerUserRequest.email()).isPresent();
+
+            if (!dniExists && !emailExists) {
+                userService.add(userDetails);
+                roleService.changeUserRoles(treasurerUserRequest.email(), initialUserRolesSet);
+            }
+        };
+    }
+
 }

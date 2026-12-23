@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.response;
 
 /*-
@@ -41,121 +40,166 @@ import es.org.cxn.backapp.model.form.responses.lichess.LichessProfileListRespons
 import es.org.cxn.backapp.model.form.responses.lichess.LichessProfileResponse;
 
 /**
- * Unit tests for the LichessProfileListResponse class. This test class ensures
- * the proper functionality of the LichessProfileListResponse object, validating
- * its handling of game-related attributes and responses in a list format.
+ * Unit tests for {@link LichessProfileListResponse}.
+ *
+ * <p>
+ * Verifies list construction with empty, non-empty, large, and {@code null}
+ * inputs as well as protection of the stored profile list against external
+ * modifications.
+ * </p>
  */
 class LichessProfileListResponseTest {
 
-    /**
-     * Constant representing the Elo rating for Game 1. Used to test the accuracy of
-     * Elo ratings for the first game type in the response.
-     */
-    private static final int GAME_1_ELO = 1500;
+        /**
+         * Constant representing the Elo rating for Game 1. Used to test the accuracy of
+         * Elo ratings for the first game type in the response.
+         */
+        private static final int GAME_1_ELO = 1500;
 
-    /**
-     * Constant representing the number of games played for Game 1. Used to test the
-     * total number of games played for the first game type in the response.
-     */
-    private static final int GAME_1_AMOUNT_GAMES = 200;
+        /**
+         * Constant representing the number of games played for Game 1. Used to test the
+         * total number of games played for the first game type in the response.
+         */
+        private static final int GAME_1_AMOUNT_GAMES = 200;
 
-    /**
-     * Constant representing the Elo rating for Game 2. Used to test the accuracy of
-     * Elo ratings for the second game type in the response.
-     */
-    private static final int GAME_2_ELO = 1400;
+        /**
+         * Constant representing the Elo rating for Game 2. Used to test the accuracy of
+         * Elo ratings for the second game type in the response.
+         */
+        private static final int GAME_2_ELO = 1400;
 
-    /**
-     * Constant representing the number of games played for Game 2. Used to test the
-     * total number of games played for the second game type in the response.
-     */
-    private static final int GAME_2_AMOUT_GAMES = 150;
+        /**
+         * Constant representing the number of games played for Game 2. Used to test the
+         * total number of games played for the second game type in the response.
+         */
+        private static final int GAME_2_AMOUT_GAMES = 150;
 
-    @Test
-    void testConstructorWithEmptyList() {
-        LichessProfileListResponse response = new LichessProfileListResponse(List.of());
+        /**
+         * Default constructor for the integration test class.
+         */
+        LichessProfileListResponseTest() {
+                // Default constructor
+        }
 
-        // Ensure the list is empty
-        assertNotNull(response.profilesList());
-        assertTrue(response.profilesList().isEmpty());
-    }
+        /**
+         * Verifies that constructing a {@link LichessProfileListResponse} from an
+         * empty list yields an empty non-null profiles list.
+         */
+        @Test
+        void testConstructorWithEmptyList() {
+                LichessProfileListResponse response = new LichessProfileListResponse(List.of());
 
-    @Test
-    void testConstructorWithLargeList() {
-        final int amountOfProfiles = 4;
-        // Creating Game instances with sample data
-        LichessProfileResponse.Game blitzGame = new LichessProfileResponse.Game(GAME_1_ELO, GAME_1_AMOUNT_GAMES, false);
-        List<LichessProfileResponse> profiles = List.of(
-                new LichessProfileResponse("John Doe", "john_doe", LocalDateTime.now(), blitzGame, null, null, null,
-                        null),
-                new LichessProfileResponse("Jane Smith", "jane_smith", LocalDateTime.now(), blitzGame, null, null, null,
-                        null),
-                new LichessProfileResponse("Alice Brown", "alice_brown", LocalDateTime.now(), blitzGame, null, null,
-                        null, null),
-                new LichessProfileResponse("Bob White", "bob_white", LocalDateTime.now(), blitzGame, null, null, null,
-                        null));
+                // Ensure the list is empty
+                assertNotNull(response.profilesList());
+                assertTrue(response.profilesList().isEmpty());
+        }
 
-        LichessProfileListResponse response = new LichessProfileListResponse(profiles);
+        /**
+         * Verifies that constructing a {@link LichessProfileListResponse} from a list
+         * of multiple {@link LichessProfileResponse} items preserves all entries.
+         */
+        @Test
+        void testConstructorWithLargeList() {
+                final int amountOfProfiles = 4;
+                // Creating Game instances with sample data
+                LichessProfileResponse.Game blitzGame = new LichessProfileResponse.Game(GAME_1_ELO, GAME_1_AMOUNT_GAMES,
+                                false);
+                List<LichessProfileResponse> profiles = List.of(
+                                new LichessProfileResponse("John Doe", "john_doe", LocalDateTime.now(), blitzGame, null,
+                                                null, null,
+                                                null),
+                                new LichessProfileResponse("Jane Smith", "jane_smith", LocalDateTime.now(), blitzGame,
+                                                null, null, null,
+                                                null),
+                                new LichessProfileResponse("Alice Brown", "alice_brown", LocalDateTime.now(), blitzGame,
+                                                null, null,
+                                                null, null),
+                                new LichessProfileResponse("Bob White", "bob_white", LocalDateTime.now(), blitzGame,
+                                                null, null, null,
+                                                null));
 
-        // Ensure the list has the expected number of elements
-        assertNotNull(response.profilesList());
-        assertEquals(amountOfProfiles, response.profilesList().size());
-    }
+                LichessProfileListResponse response = new LichessProfileListResponse(profiles);
 
-    @Test
-    void testConstructorWithNonNullList() {
-        final int amountOfProfiles = 2;
-        // Creating Game instances with sample data
-        LichessProfileResponse.Game blitzGame = new LichessProfileResponse.Game(GAME_1_ELO, GAME_1_AMOUNT_GAMES, false);
-        LichessProfileResponse.Game bulletGame = new LichessProfileResponse.Game(GAME_2_ELO, GAME_2_AMOUT_GAMES, true);
+                // Ensure the list has the expected number of elements
+                assertNotNull(response.profilesList());
+                assertEquals(amountOfProfiles, response.profilesList().size());
+        }
 
-        // Creating LichessProfileResponse instances
-        LichessProfileResponse profile1 = new LichessProfileResponse("John Doe", "john_doe", LocalDateTime.now(),
-                blitzGame, bulletGame, null, null, null);
-        LichessProfileResponse profile2 = new LichessProfileResponse("Jane Smith", "jane_smith", LocalDateTime.now(),
-                blitzGame, null, null, null, null);
+        /**
+         * Verifies that constructing a {@link LichessProfileListResponse} from a
+         * non-null list preserves profile order, usernames, and game ratings.
+         */
+        @Test
+        void testConstructorWithNonNullList() {
+                final int amountOfProfiles = 2;
+                // Creating Game instances with sample data
+                LichessProfileResponse.Game blitzGame = new LichessProfileResponse.Game(GAME_1_ELO, GAME_1_AMOUNT_GAMES,
+                                false);
+                LichessProfileResponse.Game bulletGame = new LichessProfileResponse.Game(GAME_2_ELO, GAME_2_AMOUT_GAMES,
+                                true);
 
-        List<LichessProfileResponse> profiles = List.of(profile1, profile2);
+                // Creating LichessProfileResponse instances
+                LichessProfileResponse profile1 = new LichessProfileResponse("John Doe", "john_doe",
+                                LocalDateTime.now(),
+                                blitzGame, bulletGame, null, null, null);
+                LichessProfileResponse profile2 = new LichessProfileResponse("Jane Smith", "jane_smith",
+                                LocalDateTime.now(),
+                                blitzGame, null, null, null, null);
 
-        LichessProfileListResponse response = new LichessProfileListResponse(profiles);
+                List<LichessProfileResponse> profiles = List.of(profile1, profile2);
 
-        // Ensure the list contains the correct profiles
-        assertNotNull(response.profilesList());
-        assertEquals(amountOfProfiles, response.profilesList().size());
-        assertEquals("john_doe", response.profilesList().get(0).lichessUserName());
-        assertEquals(GAME_1_ELO, response.profilesList().get(0).blitzGame().elo());
-        assertEquals("jane_smith", response.profilesList().get(1).lichessUserName());
-    }
+                LichessProfileListResponse response = new LichessProfileListResponse(profiles);
 
-    @Test
-    void testConstructorWithNullList() {
-        LichessProfileListResponse response = new LichessProfileListResponse(null);
+                // Ensure the list contains the correct profiles
+                assertNotNull(response.profilesList());
+                assertEquals(amountOfProfiles, response.profilesList().size());
+                assertEquals("john_doe", response.profilesList().get(0).lichessUserName());
+                assertEquals(GAME_1_ELO, response.profilesList().get(0).blitzGame().elo());
+                assertEquals("jane_smith", response.profilesList().get(1).lichessUserName());
+        }
 
-        // Ensure the list is not null and is empty
-        assertNotNull(response.profilesList());
-        assertTrue(response.profilesList().isEmpty());
-    }
+        /**
+         * Verifies that passing {@code null} to the {@link LichessProfileListResponse}
+         * constructor initializes an empty non-null profiles list.
+         */
+        @Test
+        void testConstructorWithNullList() {
+                LichessProfileListResponse response = new LichessProfileListResponse(null);
 
-    @Test
-    void testListImmutability() {
-        final int amountOfProfiles = 1;
-        // Creating Game instances with sample data
-        LichessProfileResponse.Game blitzGame = new LichessProfileResponse.Game(GAME_1_ELO, GAME_1_AMOUNT_GAMES, false);
-        LichessProfileResponse profile1 = new LichessProfileResponse("John Doe", "john_doe", LocalDateTime.now(),
-                blitzGame, null, null, null, null);
-        List<LichessProfileResponse> profiles = List.of(profile1);
-        LichessProfileListResponse response = new LichessProfileListResponse(profiles);
+                // Ensure the list is not null and is empty
+                assertNotNull(response.profilesList());
+                assertTrue(response.profilesList().isEmpty());
+        }
 
-        // Create a mutable copy of the list
-        List<LichessProfileResponse> copiedList = new ArrayList<>(response.profilesList());
+        /**
+         * Verifies that modifying a copied list does not alter the profiles stored
+         * inside {@link LichessProfileListResponse}.
+         */
+        @Test
+        void testListImmutability() {
+                final int amountOfProfiles = 1;
+                // Creating Game instances with sample data
+                LichessProfileResponse.Game blitzGame = new LichessProfileResponse.Game(GAME_1_ELO, GAME_1_AMOUNT_GAMES,
+                                false);
+                LichessProfileResponse profile1 = new LichessProfileResponse("John Doe", "john_doe",
+                                LocalDateTime.now(),
+                                blitzGame, null, null, null, null);
+                List<LichessProfileResponse> profiles = List.of(profile1);
+                LichessProfileListResponse response = new LichessProfileListResponse(profiles);
 
-        // Now modify the mutable copy
-        copiedList.add(new LichessProfileResponse("Jane Smith", "jane_smith", LocalDateTime.now(), blitzGame, null,
-                null, null, null));
+                // Create a mutable copy of the list
+                List<LichessProfileResponse> copiedList = new ArrayList<>(response.profilesList());
 
-        // Ensure the original list inside response is unchanged
-        assertEquals(amountOfProfiles, response.profilesList().size()); // Original list should still have 1 item
-        assertEquals("john_doe", response.profilesList().get(0).lichessUserName()); // Verify the original profile
-    }
+                // Now modify the mutable copy
+                copiedList.add(new LichessProfileResponse("Jane Smith", "jane_smith", LocalDateTime.now(), blitzGame,
+                                null,
+                                null, null, null));
+
+                // Ensure the original list inside response is unchanged
+                assertEquals(amountOfProfiles, response.profilesList().size()); // Original list should still have 1
+                                                                                // item
+                assertEquals("john_doe", response.profilesList().get(0).lichessUserName()); // Verify the original
+                                                                                            // profile
+        }
 
 }

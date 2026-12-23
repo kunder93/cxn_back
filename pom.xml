@@ -21,7 +21,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>3.4.5</version>
+		<version>4.2.0</version>
 		<relativePath />
 	</parent>
 
@@ -31,7 +31,7 @@
 
 	<name>back-app</name>
 	<description>BackEnd app para CXN naron</description>
-	<url>https:xadreznaron.es</url>
+	<url>https://xadreznaron.es</url>
 	<inceptionYear>2022</inceptionYear>
 	<!-- ********************************************** -->
 	<!-- *********** ORGANIZATION AND MEMBERS ********* -->
@@ -78,35 +78,36 @@
 	</distributionManagement>
 
 	<properties>
-		<java.version>23</java.version>
-		<maven.compiler.source>23</maven.compiler.source>
-		<maven.compiler.target>23</maven.compiler.target>
+		<java.version>25</java.version>
+		<maven.compiler.source>25</maven.compiler.source>
+		<maven.compiler.target>25</maven.compiler.target>
 		<!-- Spring Versions -->
-		<springdoc.openapi.starter.version>2.8.6</springdoc.openapi.starter.version>
+		<springdoc.openapi.starter.version>3.3.0</springdoc.openapi.starter.version>
 		<therapi.runtime.version>0.15.0</therapi.runtime.version>
 		<jjwt.version>0.12.6</jjwt.version>
-		<lombok.version>1.18.36</lombok.version>
-		<pmd.plugin.version>3.26.0</pmd.plugin.version>
+		<lombok.version>1.18.48</lombok.version>
+		<pmd.plugin.version>3.28.0</pmd.plugin.version>
 		<rewrite.maven.plugin.version>6.4.0</rewrite.maven.plugin.version>
 		<rewrite.logging.frameworks.version>3.0.0</rewrite.logging.frameworks.version>
 		<rewrite.migrate.java.version>3.0.0</rewrite.migrate.java.version>
-		<tidy.maven.plugin.version>1.4.0</tidy.maven.plugin.version>
-		<apache.rat.plugin.version>0.16.1</apache.rat.plugin.version>
-		<license-maven.plugin.version>2.5.0</license-maven.plugin.version>
-		<swagger.models.jakarta.version>2.2.28</swagger.models.jakarta.version>
-		<tika.core.version>3.1.0</tika.core.version>
-		<jetty.ee10.maven.plugin.version>12.0.16</jetty.ee10.maven.plugin.version>
-		<maven.dependency.plugin.version>3.8.1</maven.dependency.plugin.version>
-		<maven.jacoco.plugin.version>0.8.12</maven.jacoco.plugin.version>
-		<maven.javadoc.plugin.version>3.11.2</maven.javadoc.plugin.version>
-		<maven.site.plugin.version>3.21.0</maven.site.plugin.version>
+		<tidy.maven.plugin.version>1.5.1</tidy.maven.plugin.version>
+		<apache.rat.plugin.version>0.18</apache.rat.plugin.version>
+		<license-maven.plugin.version>2.10.1</license-maven.plugin.version>
+		<tika.core.version>4.3.0</tika.core.version>
+		<maven.dependency.plugin.version>3.11.0</maven.dependency.plugin.version>
+		<maven.jacoco.plugin.version>0.8.16</maven.jacoco.plugin.version>
+		<maven.javadoc.plugin.version>3.12.0</maven.javadoc.plugin.version>
+		<maven.site.plugin.version>3.22.0</maven.site.plugin.version>
 		<maven.surefire.plugin.version>3.5.3</maven.surefire.plugin.version>
 		<maven.jxr.plugin.version>3.6.0</maven.jxr.plugin.version>
 		<maven.checkstyle.plugin.version>3.6.0</maven.checkstyle.plugin.version>
 		<maven.info.reports.plugin.version>3.9.0</maven.info.reports.plugin.version>
-		<maven.plugin.report.version>3.15.1</maven.plugin.report.version>
+		<maven.plugin.report.version>3.16.0</maven.plugin.report.version>
+		<checkstyle.version>14.5.0</checkstyle.version>
+		<guava.version>33.8.0-jre</guava.version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>	
+    	<spotbugs-maven-plugin.version>4.10.5.0</spotbugs-maven-plugin.version>
 	</properties>
 
 	<dependencies>
@@ -118,10 +119,6 @@
             <groupId>org.springframework</groupId>
             <artifactId>spring-websocket</artifactId>
         </dependency>
-		<dependency>
-			<groupId>org.springframework</groupId>
-			<artifactId>spring-context-support</artifactId>
-		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-mail</artifactId>
@@ -139,8 +136,10 @@
 		<dependency>
 			<groupId>com.fasterxml.jackson.datatype</groupId>
 			<artifactId>jackson-datatype-jsr310</artifactId>
+			<scope>test</scope>
 		</dependency>
-		<dependency><!-- Spring boot devtools -->
+		<dependency>
+			<!-- Spring boot devtools -->
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-devtools</artifactId>
 			<scope>runtime</scope>
@@ -148,25 +147,15 @@
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-web</artifactId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-validation</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>org.springframework.data</groupId>
-			<artifactId>spring-data-jpa</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.junit.jupiter</groupId>
-			<artifactId>junit-jupiter-params</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>io.swagger.core.v3</groupId>
-			<artifactId>swagger-models-jakarta</artifactId>
-			<version>${swagger.models.jakarta.version}</version>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-cache</artifactId>
 		</dependency>
 		<!-- Spring Boot Test -->
 		<dependency>
@@ -176,50 +165,22 @@
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-jpa</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-autoconfigure</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-test</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-test-autoconfigure</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-tomcat</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.security</groupId>
 			<artifactId>spring-security-test</artifactId>
 			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework</groupId>
-			<artifactId>spring-beans</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework</groupId>
-			<artifactId>spring-context</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework</groupId>
-			<artifactId>spring-core</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework</groupId>
-			<artifactId>spring-webmvc</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.security</groupId>
@@ -237,14 +198,6 @@
 			<groupId>org.springframework.security</groupId>
 			<artifactId>spring-security-web</artifactId>
 		</dependency>
-		<dependency>
-			<groupId>org.springframework</groupId>
-			<artifactId>spring-tx</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework</groupId>
-			<artifactId>spring-web</artifactId>
-		</dependency>
 		<!-- Apache tika detect image type. -->
 		<dependency>
             <groupId>org.apache.tika</groupId>
@@ -259,93 +212,26 @@
 			<version>${jjwt.version}</version>
 			<scope>runtime</scope>
 		</dependency>
-		<dependency><!-- Hikari CP -->
-			<groupId>com.zaxxer</groupId>
-			<artifactId>HikariCP</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.mockito</groupId>
-			<artifactId>mockito-core</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.mockito</groupId>
-			<artifactId>mockito-junit-jupiter</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework</groupId>
-			<artifactId>spring-test</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>jakarta.validation</groupId>
-			<artifactId>jakarta.validation-api</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.logging.log4j</groupId>
-			<artifactId>log4j-core</artifactId>
-		</dependency>
+
 		<dependency>
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
 			<version>${springdoc.openapi.starter.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>jakarta.activation</groupId>
-			<artifactId>jakarta.activation-api</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>jakarta.mail</groupId>
-			<artifactId>jakarta.mail-api</artifactId>
-		</dependency>
-               
-		<!-- ============================================== -->
-		<!-- ================= ASPECTJ ==================== -->
-		<!-- ============================================== -->
-
-		<dependency>
 			<groupId>org.aspectj</groupId>
 			<artifactId>aspectjrt</artifactId>
-			<!-- You can use the latest stable version -->
-		</dependency>
-
-		<dependency>
-			<groupId>org.hibernate.orm</groupId>
-			<artifactId>hibernate-core</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.slf4j</groupId>
-			<artifactId>slf4j-api</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.junit.jupiter</groupId>
-			<artifactId>junit-jupiter-api</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.junit.jupiter</groupId>
-			<artifactId>junit-jupiter-engine</artifactId>
-			<scope>test</scope>
-		</dependency>
-
-		<dependency>
-			<groupId>org.assertj</groupId>
-			<artifactId>assertj-core</artifactId>
-			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>com.h2database</groupId>
 			<artifactId>h2</artifactId>
-			<scope>runtime</scope>
-		</dependency>
-		<dependency>
-			<groupId>com.jayway.jsonpath</groupId>
-			<artifactId>json-path</artifactId>
+			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
+			<scope>provided</scope>
+			<optional>true</optional>
 		</dependency>
 		<dependency>
 			<groupId>org.postgresql</groupId>
@@ -353,32 +239,10 @@
 			<scope>runtime</scope>
 		</dependency>
 		<dependency>
-			<groupId>com.fasterxml.jackson.core</groupId>
-			<artifactId>jackson-annotations</artifactId>
+			<groupId>com.google.guava</groupId>
+			<artifactId>guava</artifactId>
+			<version>${guava.version}</version>
 		</dependency>
-		<dependency>
-			<groupId>com.fasterxml.jackson.core</groupId>
-			<artifactId>jackson-databind</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.junit.jupiter</groupId>
-			<artifactId>junit-jupiter</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.data</groupId>
-			<artifactId>spring-data-commons</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>ch.qos.logback</groupId>
-			<artifactId>logback-classic</artifactId>
-		</dependency>
-        <dependency>
-            <groupId>com.google.guava</groupId>
-            <artifactId>guava</artifactId>
-            <version>33.4.8-jre</version>
-        </dependency>
-
-
 		<!-- Java JWT -->
 		<dependency>
 			<groupId>io.jsonwebtoken</groupId>
@@ -396,52 +260,51 @@
 			<artifactId>gson</artifactId>
 			<scope>test</scope>
 		</dependency>
-		<dependency>
-			<groupId>com.fasterxml.jackson.core</groupId>
-			<artifactId>jackson-core</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.hibernate.validator</groupId>
-			<artifactId>hibernate-validator</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.tomcat.embed</groupId>
-			<artifactId>tomcat-embed-core</artifactId>
-		</dependency>
-
 		<!-- ============================================== -->
 		<!-- ================ LIQUIBASE =================== -->
 		<!-- ============================================== -->
-		<dependency><!-- Liquibase -->
-			<groupId>org.liquibase</groupId>
-			<artifactId>liquibase-core</artifactId>
-			<exclusions>
-				<exclusion>
-					<groupId>ch.qos.logback</groupId>
-					<artifactId>logback-classic</artifactId>
-				</exclusion>
-			</exclusions>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-liquibase</artifactId>
 		</dependency>
 	</dependencies>
 
-	<repositories>
-		<repository>
-			<id>central</id>
-			<url>https://repo.maven.apache.org/maven2</url>
-		</repository>
-		<repository>
-			<id>repository.spring.release</id>
-			<name>Spring GA Repository</name>
-			<url>http://repo.spring.io/release</url>
-		</repository>
-		<repository>
-			<id>apache-releases</id>
-			<url>https://repository.apache.org/content/repositories/releases/</url>
-		</repository>
-	</repositories>
-
 	<build>
 		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-checkstyle-plugin</artifactId>
+				<version>${maven.checkstyle.plugin.version}</version>
+				<dependencies>
+					<dependency>
+						<groupId>com.puppycrawl.tools</groupId>
+						<artifactId>checkstyle</artifactId>
+						<version>${checkstyle.version}</version>
+					</dependency>
+				</dependencies>
+
+				<configuration>
+					<configLocation>
+						src/main/resources/checkstyle-config.xml
+					</configLocation>
+					<includeTestSourceDirectory>true</includeTestSourceDirectory>
+					<consoleOutput>true</consoleOutput>
+					<failsOnError>false</failsOnError>
+					<failOnViolation>false</failOnViolation>
+					<violationSeverity>error</violationSeverity>
+				</configuration>
+
+				<executions>
+					<execution>
+						<?m2e ignore?>
+						<id>checkstyle-validation</id>
+						<phase>validate</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-failsafe-plugin</artifactId>
@@ -459,31 +322,9 @@
 						</goals>
 					</execution>
 				</executions>
-			</plugin>
-			<plugin>
-				<groupId>org.eclipse.jetty.ee10</groupId>
-				<artifactId>jetty-ee10-maven-plugin</artifactId>
-				<version>${jetty.ee10.maven.plugin.version}</version>
 				<configuration>
-					<stopPort>8005</stopPort>
-					<stopKey>STOP</stopKey>
+					<argLine>${failsafeArgLine}</argLine>
 				</configuration>
-				<executions>
-					<execution>
-						<id>start-jetty</id>
-						<phase>pre-integration-test</phase>
-						<goals>
-							<goal>start</goal>
-						</goals>
-					</execution>
-					<execution>
-						<id>stop-jetty</id>
-						<phase>post-integration-test</phase>
-						<goals>
-							<goal>stop</goal>
-						</goals>
-					</execution>
-				</executions>
 			</plugin>
 
 			<plugin>
@@ -557,12 +398,9 @@
 				<artifactId>license-maven-plugin</artifactId>
 				<version>${license-maven.plugin.version}</version>
 				<configuration>
-
 					<excludedArtifacts>swagger-ui</excludedArtifacts>
-					<!-- For avoid warnings <errorRemedy>ignore</errorRemedy> -->
 					<licenseName>mit</licenseName>
 					<licenseFile>${basedir}/LICENSE</licenseFile>
-					<!-- Specify the output directory for the generated license files -->
 					<outputDirectory>${project.build.directory}/generated-sources/licenses</outputDirectory>
 					<organizationName>Círculo Xadrez Narón</organizationName>
 					<projectName>CXN-back-app</projectName>
@@ -572,15 +410,15 @@
 						<include>**/*.sql</include>
 						<include>**/*.html</include>
 						<include>src/**/*.properties</include>
-						<include>${basedir}/pom.xml</include>
 					</includes>
 					<roots>
-						<root1>${project.basedir}</root1>
+						<root>${project.basedir}</root>
 					</roots>
 				</configuration>
 				<executions>
 					<execution>
 						<id>download-licenses</id>
+						<phase>generate-resources</phase>
 						<goals>
 							<goal>download-licenses</goal>
 						</goals>
@@ -593,12 +431,15 @@
 						</goals>
 					</execution>
 					<execution>
+						<id>update-project-license</id>
+						<phase>process-resources</phase>
 						<goals>
 							<goal>update-project-license</goal>
 						</goals>
 					</execution>
 				</executions>
 			</plugin>
+
 
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
@@ -625,6 +466,9 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<argLine>${surefireArgLine}</argLine>
+				</configuration>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
@@ -661,14 +505,14 @@
 				<configuration>
 					<annotationProcessorPaths>
 						<path>
-							<groupId>com.github.therapi</groupId>
-							<artifactId>therapi-runtime-javadoc-scribe</artifactId>
-							<version>${therapi.runtime.version}</version>
-						</path>
-						<path>
 							<groupId>org.projectlombok</groupId>
 							<artifactId>lombok</artifactId>
 							<version>${lombok.version}</version>
+						</path>
+						<path>
+							<groupId>com.github.therapi</groupId>
+							<artifactId>therapi-runtime-javadoc-scribe</artifactId>
+							<version>${therapi.runtime.version}</version>
 						</path>
 					</annotationProcessorPaths>
 					<compilerArgs>
@@ -680,24 +524,53 @@
 					<release>${java.version}</release>
 				</configuration>
 			</plugin>
-			<plugin><!-- JaCoCo -->
-				<!-- Generates coverage data from Surefire. -->
+			<plugin>
+				<!-- JaCoCo -->
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
 				<version>${maven.jacoco.plugin.version}</version>
 				<executions>
-					<!-- Jacoco is bound to the initialize and verify phases -->
+					<!-- Unit tests -->
 					<execution>
 						<id>jacoco-initialize</id>
 						<goals>
 							<goal>prepare-agent</goal>
 						</goals>
+						<configuration>
+							<propertyName>surefireArgLine</propertyName>
+						</configuration>
 					</execution>
+
+					<!-- Integration tests -->
 					<execution>
-						<id>jacoco-test-report</id>
+						<id>jacoco-initialize-integration</id>
 						<goals>
-							<goal>report</goal>
+							<goal>prepare-agent-integration</goal>
 						</goals>
+						<configuration>
+							<propertyName>failsafeArgLine</propertyName>
+						</configuration>
+					</execution>
+
+					<!-- Merge unit and integration test coverage -->
+					<execution>
+						<id>jacoco-merge</id>
+						<phase>post-integration-test</phase>
+						<goals>
+							<goal>merge</goal>
+						</goals>
+						<configuration>
+							<fileSets>
+								<fileSet>
+									<directory>${project.build.directory}</directory>
+									<includes>
+										<include>jacoco.exec</include>
+										<include>jacoco-it.exec</include>
+									</includes>
+								</fileSet>
+							</fileSets>
+							<destFile>${project.build.directory}/jacoco-merged.exec</destFile>
+						</configuration>
 					</execution>
 				</executions>
 			</plugin>
@@ -707,6 +580,8 @@
 				<configuration>
 					<show>private</show>
 					<nohelp>true</nohelp>
+					<failOnError>true</failOnError>
+					<failOnWarnings>false</failOnWarnings>
 				</configuration>
 			</plugin>
 			<plugin>
@@ -729,7 +604,8 @@
 	<!-- ********************************************** -->
 	<reporting>
 		<plugins>
-			<plugin><!-- Project Info -->
+			<plugin>
+				<!-- Project Info -->
 				<!-- Generates general information reports. -->
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-project-info-reports-plugin</artifactId>
@@ -761,24 +637,36 @@
 					</reportSet>
 				</reportSets>
 			</plugin>
-			<plugin><!-- Dependency -->
+			<plugin>
+				<!-- Dependency -->
 				<!-- Generates the dependencies analysis report. -->
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-dependency-plugin</artifactId>
 				<version>${maven.dependency.plugin.version}</version>
 			</plugin>
-			<plugin><!-- Surefire report -->
+			<plugin>
+				<!-- Surefire report -->
 				<!-- Generates the unit tests report. -->
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-report-plugin</artifactId>
 				<version>${maven.surefire.plugin.version}</version>
 			</plugin>
-			<plugin><!-- JaCoCo -->
-				<!-- Generates coverage reports from Surefire. -->
+			<plugin>
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
+				<reportSets>
+					<reportSet>
+						<reports>
+							<report>report</report>
+						</reports>
+						<configuration>
+							<dataFile>${project.build.directory}/jacoco-merged.exec</dataFile>
+						</configuration>
+					</reportSet>
+				</reportSets>
 			</plugin>
-			<plugin><!-- PMD -->
+			<plugin>
+				<!-- PMD -->
 				<!-- Checks that the code complies with a series of code quality rules. -->
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-pmd-plugin</artifactId>
@@ -789,7 +677,6 @@
 					</rulesets>
 					<skipEmptyReport>false</skipEmptyReport>
 					<linkXref>true</linkXref>
-					<inputEncoding>utf-8</inputEncoding>
 					<targetJdk>${java.version}</targetJdk>
 					<excludes>
 						<exclude>**/*Bean.java</exclude>
@@ -801,7 +688,8 @@
 					<failOnError>true</failOnError>
 				</configuration>
 			</plugin>
-			<plugin><!-- JXR -->
+			<plugin>
+				<!-- JXR -->
 				<!-- Generates references to the source files, used by other reports. -->
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-jxr-plugin</artifactId>
@@ -814,29 +702,28 @@
 				<configuration>
 					<doctitle>API for ${project.name} ${project.version}</doctitle>
 					<windowtitle> API for ${project.name} ${project.version}</windowtitle>
-					<testDoctitle>Test API for ${project.name}
+					<testDoctitle>API for ${project.name}
 						${project.version}</testDoctitle>
-					<testWindowtitle>My Test API for ${project.name}
+					<testWindowtitle>API Test for ${project.name}
 						${project.version}</testWindowtitle>
-					<show>public</show>
-					<additionalOptions>-package</additionalOptions>
+					<show>private</show>
+					<doclint>all</doclint>
+					<failOnWarnings>false</failOnWarnings>
 				</configuration>
 				<reportSets>
 					<reportSet>
 						<reports>
 							<report>javadoc</report>
+							<report>test-javadoc</report>
 						</reports>
 					</reportSet>
 				</reportSets>
 			</plugin>
+			<!-- Checkstyle -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-checkstyle-plugin</artifactId>
 				<version>${maven.checkstyle.plugin.version}</version>
-				<configuration>
-					<configLocation>src/main/resources/checkstyle-config.xml</configLocation>
-					<includeTestSourceDirectory>true</includeTestSourceDirectory>
-				</configuration>
 				<reportSets>
 					<reportSet>
 						<reports>
@@ -844,6 +731,13 @@
 						</reports>
 					</reportSet>
 				</reportSets>
+
+				<configuration>
+					<configLocation>
+						src/main/resources/checkstyle-config.xml
+					</configLocation>
+					<includeTestSourceDirectory>true</includeTestSourceDirectory>
+				</configuration>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
@@ -860,11 +754,21 @@
 			<plugin>
 				<groupId>com.github.spotbugs</groupId>
 				<artifactId>spotbugs-maven-plugin</artifactId>
-				<version>4.8.6.6</version>
+				<version>${spotbugs-maven-plugin.version}</version>
 				<configuration>
+				    <excludeFilterFile>${project.basedir}/spotbugs-exclude.xml</excludeFilterFile>
+					<effort>Max</effort>
+					<threshold>Low</threshold>
 					<xmlOutput>true</xmlOutput>
 					<!-- Optional directory to put spotbugs xdoc xml report -->
 					<xmlOutputDirectory>target/site</xmlOutputDirectory>
+					<plugins>
+						<plugin>
+							<groupId>com.h3xstream.findsecbugs</groupId>
+							<artifactId>findsecbugs-plugin</artifactId>
+							<version>1.14.0</version>
+						</plugin>
+					</plugins>
 				</configuration>
 			</plugin>
 			<plugin>
@@ -872,20 +776,21 @@
 				<artifactId>apache-rat-plugin</artifactId>
 				<version>${apache.rat.plugin.version}</version>
 				<configuration>
-					<excludes>
-						<exclude>doc/**</exclude>
-						<exclude>.dockerignore</exclude>
-						<exclude>.github/**</exclude>
-						<exclude>.pmd</exclude>
-						<exclude>*.log</exclude>
-						<exclude>Dockerfile</exclude>
-						<exclude>lombok.config</exclude>
-						<exclude>**/mailcap</exclude>
-						<exclude>src/main/resources/cache/ehcache.xsd</exclude>
-						<exclude>**/*.yaml</exclude>
-					</excludes>
+					<inputExcludes>
+						<inputExclude>doc/**</inputExclude>
+						<inputExclude>.dockerignore</inputExclude>
+						<inputExclude>.github/**</inputExclude>
+						<inputExclude>.pmd</inputExclude>
+						<inputExclude>*.log</inputExclude>
+						<inputExclude>Dockerfile</inputExclude>
+						<inputExclude>lombok.config</inputExclude>
+						<inputExclude>**/mailcap</inputExclude>
+						<inputExclude>src/main/resources/cache/ehcache.xsd</inputExclude>
+						<inputExclude>**/*.yaml</inputExclude>
+					</inputExcludes>
 				</configuration>
 			</plugin>
+
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-report-plugin</artifactId>

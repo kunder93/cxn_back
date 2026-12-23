@@ -29,23 +29,22 @@ package es.org.cxn.backapp.test.unit.request;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import es.org.cxn.backapp.model.form.requests.UserChangeEmailRequest;
+import java.util.Set;
 
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 
-import java.util.Set;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import es.org.cxn.backapp.model.form.requests.UserChangeEmailRequest;
+
 /**
  * Unit test for {@link UserChangeEmailRequest}.
  * <p>
- * This test class verifies the validation of the
- * {@link UserChangeEmailRequest} record using parameterized tests with
+ * This test class verifies the validation of the {@link UserChangeEmailRequest} record using parameterized tests with
  * various valid and invalid email addresses.
  * </p>
  */
@@ -57,18 +56,23 @@ public class UserChangeEmailRequestTest {
   private static Validator validator;
 
   /**
-   * Sets up the validator factory and initializes the {@link Validator}
-   * instance to be used for validating {@link UserChangeEmailRequest} objects
-   *  in the tests.
+   * Default constructor for the test class.
+   */
+  public UserChangeEmailRequestTest() {
+    // Default constructor
+  }
+
+  /**
+   * Sets up the validator factory and initializes the {@link Validator} instance to be used for validating
+   * {@link UserChangeEmailRequest} objects in the tests.
    * <p>
-   * This method is annotated with {@link BeforeAll}, which means it will be
-   * executed once before any of the test methods in this class are run.
-   * It initializes the {@code validator} field using the default validator
-   * factory provided by Jakarta Bean Validation (formerly known as JSR 380).
+   * This method is annotated with {@link BeforeAll}, which means it will be executed once before any of the test
+   * methods in this class are run. It initializes the {@code validator} field using the default validator factory
+   * provided by Jakarta Bean Validation (formerly known as JSR 380).
    * </p>
    * <p>
-   * The validator is used to ensure that the objects being tested adhere to the
-   * validation constraints defined in the {@link UserChangeEmailRequest} class.
+   * The validator is used to ensure that the objects being tested adhere to the validation constraints defined in the
+   * {@link UserChangeEmailRequest} class.
    * </p>
    */
   @BeforeAll
@@ -78,38 +82,32 @@ public class UserChangeEmailRequestTest {
   }
 
   /**
-   * Tests the validation of {@link UserChangeEmailRequest} with various
-   * email addresses.
+   * Tests the validation of {@link UserChangeEmailRequest} with various email addresses.
    *
-   * @param email    The current email address to be tested.
-   * @param newEmail The new email address to be tested.
+   * @param email              The current email address to be tested.
+   * @param newEmail           The new email address to be tested.
    * @param expectedViolations The expected number of validation violations.
    */
   @ParameterizedTest(name = "email={0}, newEmail={1}, expectedViolations={2}")
-  @CsvSource(
-    { "'', '', 2", // Invalid: Both fields are blank
-        "'invalid-email', 'valid.email@example.com', 1",
-        // Invalid: Current email is invalid
-        "'valid.email@example.com', 'invalid-email', 1",
-        // Invalid: New email is invalid
-        "'valid.email@example.com', 'valid.email@example.com', 0",
-        // Valid: Both emails are valid
-        "'valid.email@example.com', '', 1",
-        // Invalid: New email is blank
-        "'', 'valid.email@example.com', 1" // Invalid: Current email is blank
-    }
-  )
+  @CsvSource({ "'', '', 2", // Invalid: Both fields are blank
+      "'invalid-email', 'valid.email@example.com', 1",
+      // Invalid: Current email is invalid
+      "'valid.email@example.com', 'invalid-email', 1",
+      // Invalid: New email is invalid
+      "'valid.email@example.com', 'valid.email@example.com', 0",
+      // Valid: Both emails are valid
+      "'valid.email@example.com', '', 1",
+      // Invalid: New email is blank
+      "'', 'valid.email@example.com', 1" // Invalid: Current email is blank
+  })
   void testEmailValidation(
-        final String email, final String newEmail, final int expectedViolations
-  ) {
+      final String email, final String newEmail, final int expectedViolations) {
     var request = new UserChangeEmailRequest(email, newEmail);
 
-    Set<ConstraintViolation<UserChangeEmailRequest>> violations =
-          validator.validate(request);
+    Set<ConstraintViolation<UserChangeEmailRequest>> violations = validator.validate(request);
 
     assertEquals(
-          expectedViolations, violations.size(),
-          "The number of violations should match the expected number."
-    );
+        expectedViolations, violations.size(),
+        "The number of violations should match the expected number.");
   }
 }

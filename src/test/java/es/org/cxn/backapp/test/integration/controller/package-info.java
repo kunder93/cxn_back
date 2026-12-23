@@ -8,25 +8,14 @@
  * </p>
  * <p>
  * The following test classes are included in this package:
- * <ul>
- * <li>{@link es.org.cxn.backapp.test.integration.controller.AdressControllerIntegrationIT}</li>
- * <li>{@link es.org.cxn.backapp.test.integration.controller.AuthControllerIntegrationIT}</li>
- * <li>{@link es.org.cxn.backapp.test.integration.controller.ChessQuestionsControllerIT}</li>
- * <li>{@link es.org.cxn.backapp.test.integration.controller.CompanyControllerIntegrationTest}</li>
- * <li>{@link es.org.cxn.backapp.test.integration.controller.InvoiceControllerIntegrationTest}</li>
- * <li>{@link es.org.cxn.backapp.test.integration.controller.LibraryControllerIntegrationTest}</li>
- * <li>{@link es.org.cxn.backapp.test.integration.controller.PaymentSheetControllerIntegrationTest}</li>
- * <li>{@link es.org.cxn.backapp.test.integration.controller.RoleControllerIntegrationIT}</li>
- * <li>{@link es.org.cxn.backapp.test.integration.controller.UserControllerIntegrationIT}</li>
- * </ul>
  * </p>
+ * 
  * <p>
  * These integration tests aim to validate the correct functionality of the API
  * endpoints defined in each controller, including the handling of various
  * request types and responses.
  * </p>
  */
-
 package es.org.cxn.backapp.test.integration.controller;
 
 /*-

@@ -31,7 +31,6 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.Base64;
-import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -87,14 +86,18 @@ public final class DefaultUserProfileImageService implements UserProfileImageSer
 
             final ImageProfileEntityRepository imgRepo, final DefaultImageStorageService imgStorageService) {
         super();
-        userService = Objects.requireNonNull(usrServ, "Receiver a null pointer as user service.");
-        this.userRepository = Objects.requireNonNull(userRepo, "Received a null pointer as user repository");
-        this.imageProfileEntityRepository = Objects.requireNonNull(imgRepo,
-                "Received a null pointer as image profile repository");
-        this.imageStorageService = Objects.requireNonNull(imgStorageService,
-                "Received a null pointer as image storage service");
+        userService = usrServ;
+        this.userRepository = userRepo;
+        this.imageProfileEntityRepository = imgRepo;
+        this.imageStorageService = imgStorageService;
     }
 
+    /**
+     * Deletes an existing profile image file from disk if it exists.
+     *
+     * @param existingImagePath filesystem path of the existing profile image to delete
+     * @throws UserServiceException if the file exists and cannot be deleted
+     */
     private void deleteExistingProfileImage(final String existingImagePath) throws UserServiceException {
         final File existingFile = new File(existingImagePath);
         if (!existingFile.exists() || existingFile.delete()) {
@@ -103,6 +106,13 @@ public final class DefaultUserProfileImageService implements UserProfileImageSer
         throw new UserServiceException("Could not delete existing profile image file: " + existingImagePath);
     }
 
+    /**
+     * Resolves the Base64 data URI MIME prefix corresponding to the given {@link ImageExtension}.
+     *
+     * @param extension image file extension to map to a data URI prefix
+     * @return data URI prefix string (such as {@code data:image/png;base64,}) for the extension
+     * @throws UserServiceException if {@code extension} is not supported
+     */
     private String getMimeType(final ImageExtension extension) throws UserServiceException {
         final String mimeType;
         switch (extension) {
@@ -141,6 +151,14 @@ public final class DefaultUserProfileImageService implements UserProfileImageSer
         return response;
     }
 
+    /**
+     * Reads a locally stored profile image from disk, encodes its bytes in Base64, and builds a
+     * {@link ProfileImageResponse} prefixed with its MIME type.
+     *
+     * @param profileImage persistent profile image entity holding the file path and extension
+     * @return a {@link ProfileImageResponse} containing the encoded image data
+     * @throws UserServiceException if the image file does not exist or cannot be read from disk
+     */
     private ProfileImageResponse handleStoredProfileImage(final PersistentProfileImageEntity profileImage)
             throws UserServiceException {
         final File imageFile = new File(profileImage.getUrl());
@@ -160,6 +178,15 @@ public final class DefaultUserProfileImageService implements UserProfileImageSer
         }
     }
 
+    /**
+     * Creates and persists a non-stored external profile image reference for a user and updates the user entity with
+     * the saved image record.
+     *
+     * @param userEntity persistent user entity whose profile image will be updated
+     * @param userDni    DNI identifier of the user owning the profile image
+     * @param url        external URL pointing to the provided profile image
+     * @return the updated and persisted {@link PersistentUserEntity}
+     */
     private PersistentUserEntity saveNewProfileImage(final PersistentUserEntity userEntity, final String userDni,
             final String url) {
         final PersistentProfileImageEntity profileImageEntity = new PersistentProfileImageEntity();
@@ -174,19 +201,15 @@ public final class DefaultUserProfileImageService implements UserProfileImageSer
     }
 
     /**
-     * Saves the profile image for a user based on the provided URL. If an existing
-     * profile image is stored for the user, it will be deleted from the filesystem
-     * before saving the new URL.
+     * Saves the profile image for a user based on the provided URL. If an existing profile image is stored for the
+     * user, it will be deleted from the filesystem before saving the new URL.
      *
-     * @param userEmail the email of the user for whom the profile image is being
-     *                  saved.
-     * @param url       the URL where the profile image is located. This can be a
-     *                  direct URL or a relative path to the image file.
-     * @return the saved {@link PersistentProfileImageEntity} object containing the
-     *         profile image information.
-     * @throws UserServiceException if there is an error while saving the profile
-     *                              image for the user, including issues with
-     *                              deleting the existing image file.
+     * @param userEmail the email of the user for whom the profile image is being saved.
+     * @param url       the URL where the profile image is located. This can be a direct URL or a relative path to the
+     *                  image file.
+     * @return the saved {@link PersistentProfileImageEntity} object containing the profile image information.
+     * @throws UserServiceException if there is an error while saving the profile image for the user, including issues
+     *                              with deleting the existing image file.
      */
     @Override
     public PersistentUserEntity saveProfileImage(final String userEmail, final String url) throws UserServiceException {
@@ -210,19 +233,14 @@ public final class DefaultUserProfileImageService implements UserProfileImageSer
     }
 
     /**
-     * Saves the profile image for a user based on the uploaded file. If an existing
-     * profile image is stored for the user, it will be deleted from the filesystem
-     * before saving the new image file.
+     * Saves the profile image for a user based on the uploaded file. If an existing profile image is stored for the
+     * user, it will be deleted from the filesystem before saving the new image file.
      *
-     * @param userDni the DNI (Document Number of Identification) of the user for
-     *                whom the profile image is being saved.
-     * @param file    the uploaded {@link MultipartFile} representing the profile
-     *                image.
-     * @return the saved {@link PersistentProfileImageEntity} object containing the
-     *         profile image information.
-     * @throws UserServiceException if there is an error while saving the profile
-     *                              image for the user, including invalid image
-     *                              extensions or file handling issues.
+     * @param userDni the DNI (Document Number of Identification) of the user for whom the profile image is being saved.
+     * @param file    the uploaded {@link MultipartFile} representing the profile image.
+     * @return the saved {@link PersistentProfileImageEntity} object containing the profile image information.
+     * @throws UserServiceException if there is an error while saving the profile image for the user, including invalid
+     *                              image extensions or file handling issues.
      */
     @Override
     public PersistentUserEntity saveProfileImageFile(final String userDni, final MultipartFile file)

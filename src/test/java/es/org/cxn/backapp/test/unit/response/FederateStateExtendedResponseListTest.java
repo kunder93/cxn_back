@@ -1,13 +1,4 @@
-
 package es.org.cxn.backapp.test.unit.response;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.time.LocalDate;
-import java.util.List;
 
 /*-
  * #%L
@@ -34,6 +25,15 @@ import java.util.List;
  * THE SOFTWARE.
  * #L%
  */
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.time.LocalDate;
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 import es.org.cxn.backapp.model.FederateState;
@@ -41,8 +41,29 @@ import es.org.cxn.backapp.model.form.responses.FederateStateExtendedResponseList
 import es.org.cxn.backapp.model.form.responses.FederateStateExtendedResponseList.FederateStateExtendedResponse;
 import es.org.cxn.backapp.model.persistence.PersistentFederateStateEntity;
 
+/**
+ * Unit tests for {@link FederateStateExtendedResponseList}.
+ *
+ * <p>
+ * Verifies constructor handling for empty, non-empty, and {@code null} lists,
+ * immutability of the exposed member list, and mapping from
+ * {@link PersistentFederateStateEntity} instances via
+ * {@link FederateStateExtendedResponseList#fromEntities(List)}.
+ * </p>
+ */
 class FederateStateExtendedResponseListTest {
 
+    /**
+     * Default constructor for the test class.
+     */
+    FederateStateExtendedResponseListTest() {
+        // Default constructor
+    }
+
+    /**
+     * Verifies that constructing {@link FederateStateExtendedResponseList} with an
+     * empty list produces an empty member list.
+     */
     @Test
     void testConstructorWithEmptyList() {
         // Given
@@ -56,6 +77,11 @@ class FederateStateExtendedResponseListTest {
         assertTrue(responseList.federateStateMembersList().isEmpty(), "The list should be empty");
     }
 
+    /**
+     * Verifies that constructing {@link FederateStateExtendedResponseList} with a
+     * non-empty list of {@link FederateStateExtendedResponse} items preserves all
+     * entries.
+     */
     @Test
     void testConstructorWithNonEmptyList() {
         // Given
@@ -73,6 +99,12 @@ class FederateStateExtendedResponseListTest {
         assertEquals(2, responseList.federateStateMembersList().size(), "The list should contain 2 elements");
     }
 
+    /**
+     * Verifies that passing {@code null} to the
+     * {@link FederateStateExtendedResponseList} constructor results in an empty
+     * list
+     * rather than a {@code null} list.
+     */
     @Test
     void testConstructorWithNullList() {
         // Given
@@ -86,6 +118,12 @@ class FederateStateExtendedResponseListTest {
         assertTrue(responseList.federateStateMembersList().isEmpty(), "The list should be empty");
     }
 
+    /**
+     * Verifies that
+     * {@link FederateStateExtendedResponseList#fromEntities(List)} maps a list of
+     * {@link PersistentFederateStateEntity} objects into
+     * {@link FederateStateExtendedResponse} elements in order.
+     */
     @Test
     void testFromEntities() {
         // Given
@@ -107,6 +145,11 @@ class FederateStateExtendedResponseListTest {
                 "Second element's DNI should be DNI2");
     }
 
+    /**
+     * Verifies that
+     * {@link FederateStateExtendedResponseList#fromEntities(List)} returns an empty
+     * member list when given an empty entity list.
+     */
     @Test
     void testFromEntitiesWithEmptyList() {
         // Given
@@ -120,6 +163,11 @@ class FederateStateExtendedResponseListTest {
         assertTrue(responseList.federateStateMembersList().isEmpty(), "The list should be empty");
     }
 
+    /**
+     * Verifies that the list returned by
+     * {@link FederateStateExtendedResponseList#federateStateMembersList()} is
+     * unmodifiable and throws {@link UnsupportedOperationException} on mutation.
+     */
     @Test
     void testImmutableList() {
         // Given

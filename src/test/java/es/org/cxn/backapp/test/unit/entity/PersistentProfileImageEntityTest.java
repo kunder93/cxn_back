@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.entity;
 
 /*-
@@ -26,6 +25,7 @@ package es.org.cxn.backapp.test.unit.entity;
  * THE SOFTWARE.
  * #L%
  */
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -38,6 +38,17 @@ import org.junit.jupiter.api.Test;
 import es.org.cxn.backapp.model.persistence.ImageExtension;
 import es.org.cxn.backapp.model.persistence.PersistentProfileImageEntity;
 
+/**
+ * Unit tests for {@link PersistentProfileImageEntity}.
+ *
+ * <p>
+ * Verifies default field values, full attribute initialization, explicit
+ * {@code null} handling, and getter and setter accessors for profile image
+ * properties.
+ * </p>
+ *
+ * @see PersistentProfileImageEntity
+ */
 class PersistentProfileImageEntityTest {
 
     /**
@@ -45,11 +56,25 @@ class PersistentProfileImageEntityTest {
      */
     private PersistentProfileImageEntity profileImageEntity;
 
+    /**
+     * Default constructor for the test class.
+     */
+    PersistentProfileImageEntityTest() {
+        // Default constructor
+    }
+
+    /**
+     * Initializes a fresh {@link PersistentProfileImageEntity} before each test.
+     */
     @BeforeEach
     void setUp() {
         profileImageEntity = new PersistentProfileImageEntity();
     }
 
+    /**
+     * Verifies that a newly created {@link PersistentProfileImageEntity}
+     * initializes its fields to {@code null}.
+     */
     @Test
     void testDefaultValues() {
         assertNotNull(profileImageEntity, "ProfileImageEntity should be initialized.");
@@ -60,6 +85,9 @@ class PersistentProfileImageEntityTest {
         assertNull(profileImageEntity.getUser(), "Default user should be null.");
     }
 
+    /**
+     * Verifies setting and retrieving all profile image attributes together.
+     */
     @Test
     void testFullInitialization() {
         String userDni = "12345678X";
@@ -77,6 +105,10 @@ class PersistentProfileImageEntityTest {
         assertFalse(profileImageEntity.isStored(), "Stored flag should match.");
     }
 
+    /**
+     * Verifies that setting profile image attributes to {@code null} is handled
+     * without error and clears the values.
+     */
     @Test
     void testNullValuesHandling() {
         profileImageEntity.setUserDni(null);
@@ -91,6 +123,11 @@ class PersistentProfileImageEntityTest {
         assertNull(profileImageEntity.getUser(), "User should be null.");
     }
 
+    /**
+     * Verifies {@link PersistentProfileImageEntity#setExtension(ImageExtension)}
+     * and
+     * {@link PersistentProfileImageEntity#getExtension()}.
+     */
     @Test
     void testSetAndGetExtension() {
         ImageExtension extension = ImageExtension.JPG;
@@ -98,12 +135,20 @@ class PersistentProfileImageEntityTest {
         assertEquals(extension, profileImageEntity.getExtension(), "Extension should be set and retrieved correctly.");
     }
 
+    /**
+     * Verifies {@link PersistentProfileImageEntity#setStored(Boolean)} and
+     * {@link PersistentProfileImageEntity#isStored()}.
+     */
     @Test
     void testSetAndGetStored() {
         profileImageEntity.setStored(true);
         assertTrue(profileImageEntity.isStored(), "Stored flag should be set and retrieved correctly.");
     }
 
+    /**
+     * Verifies {@link PersistentProfileImageEntity#setUrl(String)} and
+     * {@link PersistentProfileImageEntity#getUrl()}.
+     */
     @Test
     void testSetAndGetUrl() {
         String url = "https://example.com/image.jpg";
@@ -111,6 +156,10 @@ class PersistentProfileImageEntityTest {
         assertEquals(url, profileImageEntity.getUrl(), "URL should be set and retrieved correctly.");
     }
 
+    /**
+     * Verifies {@link PersistentProfileImageEntity#setUserDni(String)} and
+     * {@link PersistentProfileImageEntity#getUserDni()}.
+     */
     @Test
     void testSetAndGetUserDni() {
         String userDni = "12345678X";

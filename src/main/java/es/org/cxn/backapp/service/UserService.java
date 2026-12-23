@@ -34,6 +34,7 @@ import es.org.cxn.backapp.model.UserRoleName;
 import es.org.cxn.backapp.model.persistence.user.UserType;
 import es.org.cxn.backapp.service.dto.UserRegistrationDetailsDto;
 import es.org.cxn.backapp.service.dto.UserServiceUpdateDto;
+import es.org.cxn.backapp.service.exceptions.PaymentsServiceException;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
 
 /**
@@ -48,7 +49,8 @@ public interface UserService {
 
     /**
      * Changes the user roles for the specified user by promoting them from
-     * {@link UserRoleName#ROLE_CANDIDATO_SOCIO} to {@link UserRoleName#ROLE_SOCIO}.
+     * {@link UserRoleName#ROLE_CANDIDATO_SOCIO} to
+     * {@link UserRoleName#ROLE_SOCIO}.
      *
      * @param userDni the dni of the user to be promoted.
      * @return the updated user entity containing only the
@@ -64,9 +66,10 @@ public interface UserService {
      *
      * @param userDetails The dto with user and address data.
      * @return The user entity created.
-     * @throws UserServiceException If fails.
+     * @throws UserServiceException     If fails.
+     * @throws PaymentsServiceException if payment fails.
      */
-    UserEntity add(UserRegistrationDetailsDto userDetails) throws UserServiceException;
+    UserEntity add(UserRegistrationDetailsDto userDetails) throws UserServiceException, PaymentsServiceException;
 
     /**
      * Change the user kind member.
@@ -98,12 +101,13 @@ public interface UserService {
      * @throws UserServiceException When user with email not found or password dont
      *                              match.
      */
-    UserEntity changeUserPassword(String email, String currentPassword, String newPassword) throws UserServiceException;
+    UserEntity changeUserPassword(String email, String currentPassword, String newPassword)
+            throws UserServiceException;
 
     /**
      * Permanently deletes all data associated with a user identified by their
-     * email. This operation is irreversible and ensures that the user's data is
-     * fully removed from the system.
+     * email. This operation is irreversible and
+     * ensures that the user's data is fully removed from the system.
      *
      * @param userEmail the email address of the user whose data is to be deleted
      *                  (must not be null or empty)
@@ -149,7 +153,8 @@ public interface UserService {
      *
      * <p>
      * This method is typically used in password recovery scenarios where the user
-     * has verified their identity through a one-time token or similar mechanism.
+     * has verified their identity through a
+     * one-time token or similar mechanism.
      * </p>
      *
      * @param userEmail   The email of the user whose password is being reset.

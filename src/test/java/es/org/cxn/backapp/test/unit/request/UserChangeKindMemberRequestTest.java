@@ -31,22 +31,22 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Set;
 
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import es.org.cxn.backapp.model.form.requests.UserChangeKindMemberRequest;
 import es.org.cxn.backapp.model.persistence.user.UserType;
-import jakarta.validation.ConstraintViolation;
-import jakarta.validation.Validation;
-import jakarta.validation.Validator;
 
 /**
  * Unit test for {@link UserChangeKindMemberRequest}.
  * <p>
- * This test class verifies the validation of the
- * {@link UserChangeKindMemberRequest} record using parameterized tests with
- * various valid and invalid values for email and kindMember.
+ * This test class verifies the validation of the {@link UserChangeKindMemberRequest} record using parameterized tests
+ * with various valid and invalid values for email and kindMember.
  * </p>
  */
 public class UserChangeKindMemberRequestTest {
@@ -57,19 +57,23 @@ public class UserChangeKindMemberRequestTest {
     private static Validator validator;
 
     /**
-     * Sets up the validator factory and initializes the {@link Validator} instance
-     * to be used for validating {@link UserChangeKindMemberRequest} objects in the
-     * tests.
+     * Default constructor for the test class.
+     */
+    public UserChangeKindMemberRequestTest() {
+        // Default constructor
+    }
+
+    /**
+     * Sets up the validator factory and initializes the {@link Validator} instance to be used for validating
+     * {@link UserChangeKindMemberRequest} objects in the tests.
      * <p>
-     * This method is annotated with {@link BeforeAll}, which means it will be
-     * executed once before any of the test methods in this class are run. It
-     * initializes the {@code validator} field using the default validator factory
+     * This method is annotated with {@link BeforeAll}, which means it will be executed once before any of the test
+     * methods in this class are run. It initializes the {@code validator} field using the default validator factory
      * provided by Jakarta Bean Validation (formerly known as JSR 380).
      * </p>
      * <p>
-     * The validator is used to ensure that the objects being tested adhere to the
-     * validation constraints defined in the {@link UserChangeKindMemberRequest}
-     * class.
+     * The validator is used to ensure that the objects being tested adhere to the validation constraints defined in the
+     * {@link UserChangeKindMemberRequest} class.
      * </p>
      */
     @BeforeAll
@@ -79,8 +83,7 @@ public class UserChangeKindMemberRequestTest {
     }
 
     /**
-     * Tests the validation of {@link UserChangeKindMemberRequest} with various
-     * email addresses and kindMember values.
+     * Tests the validation of {@link UserChangeKindMemberRequest} with various email addresses and kindMember values.
      *
      * @param email              The email address to be tested.
      * @param kindMember         The type of member to be tested.

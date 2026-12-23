@@ -35,11 +35,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import es.org.cxn.backapp.model.persistence.PersistentCountryEntity;
-import es.org.cxn.backapp.repository.CountryEntityRepository;
-import es.org.cxn.backapp.service.exceptions.AddressServiceException;
-import es.org.cxn.backapp.service.impl.DefaultAddressService;
-
 import java.util.Arrays;
 import java.util.Optional;
 
@@ -50,11 +45,16 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import es.org.cxn.backapp.model.persistence.PersistentCountryEntity;
+import es.org.cxn.backapp.repository.CountryEntityRepository;
+import es.org.cxn.backapp.service.exceptions.AddressServiceException;
+import es.org.cxn.backapp.service.impl.DefaultAddressService;
+
 /**
  * Unit tests for the {@link DefaultAddressService} class.
  *
  * This test class verifies the behavior of the {@link DefaultAddressService}
- *  methods
+ * methods
  * such as retrieving all countries and getting a specific country by its
  * numeric code.
  *
@@ -63,116 +63,121 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class AddressServiceTest {
 
-  /**
-   * Mock instance of {@link CountryEntityRepository} to simulate repository
-   *  behavior
-   * for testing purposes.
-   */
-  @Mock
-  private CountryEntityRepository mockRepository;
+      /**
+       * Country numeric code represents a country through a number.
+       */
+      private static final int COUNTRY_NUMERIC_CODE = 123;
 
-  /**
-   * Instance of {@link DefaultAddressService} with mocks injected.
-   * This service is under test in this class.
-   */
-  @InjectMocks
-  private DefaultAddressService addressService;
+      /**
+       * Mock instance of {@link CountryEntityRepository} to simulate repository
+       * behavior
+       * for testing purposes.
+       */
+      @Mock
+      private CountryEntityRepository mockRepository;
 
-  /**
-   * Country numeric code represents a country through a number.
-   */
-  private static final int COUNTRY_NUMERIC_CODE = 123;
+      /**
+       * Instance of {@link DefaultAddressService} with mocks injected.
+       * This service is under test in this class.
+       */
+      @InjectMocks
+      private DefaultAddressService addressService;
 
-  /**
-   * Sets up the test environment before each test method.
-   * Initializes mock objects and the service instance.
-   */
-  @BeforeEach
-  void setUp() {
-    addressService = new DefaultAddressService(mockRepository);
-  }
+      /**
+       * Default constructor for the test class.
+       */
+      AddressServiceTest() {
+            // Default constructor
+      }
 
-  /**
-   * Tests the behavior of {@link DefaultAddressService#getCountries()}.
-   * <p>
-   * This test verifies that the service correctly retrieves the list of
-   * countries
-   * from the repository.
-   * </p>
-   */
-  @Test
-  void testGetCountries() {
-    // Arrange
-    var country1 = new PersistentCountryEntity();
-    var country2 = new PersistentCountryEntity();
-    when(mockRepository.findAll())
-          .thenReturn(Arrays.asList(country1, country2));
+      /**
+       * Sets up the test environment before each test method.
+       * Initializes mock objects and the service instance.
+       */
+      @BeforeEach
+      void setUp() {
+            addressService = new DefaultAddressService(mockRepository);
+      }
 
-    // Act
-    var countries = addressService.getCountries();
+      /**
+       * Tests the behavior of {@link DefaultAddressService#getCountries()}.
+       * <p>
+       * This test verifies that the service correctly retrieves the list of
+       * countries
+       * from the repository.
+       * </p>
+       */
+      @Test
+      void testGetCountries() {
+            // Arrange
+            var country1 = new PersistentCountryEntity();
+            var country2 = new PersistentCountryEntity();
+            when(mockRepository.findAll())
+                        .thenReturn(Arrays.asList(country1, country2));
 
-    // Assert
-    assertNotNull(countries, "The list of countries should not be null");
-    assertEquals(
-          2, countries.size(),
-          "The list of countries should contain two elements"
-    );
-    verify(mockRepository, times(1)).findAll();
-  }
+            // Act
+            var countries = addressService.getCountries();
 
-  /**
-   * Tests the behavior of {@link DefaultAddressService#getCountry(Integer)}
-   *  when the country is found in the repository.
-   * <p>
-   * This test verifies that the service correctly returns the country entity
-   *  when it exists in the repository.
-   * </p>
-   */
-  @Test
-  void testGetCountryFound() throws AddressServiceException {
-    // Arrange
-    var expectedCountry = new PersistentCountryEntity();
-    when(mockRepository.findById(COUNTRY_NUMERIC_CODE))
-          .thenReturn(Optional.of(expectedCountry));
+            // Assert
+            assertNotNull(countries, "The list of countries should not be null");
+            assertEquals(
+                        2, countries.size(),
+                        "The list of countries should contain two elements");
+            verify(mockRepository, times(1)).findAll();
+      }
 
-    // Act
-    var country = addressService.getCountry(COUNTRY_NUMERIC_CODE);
+      /**
+       * Tests the behavior of {@link DefaultAddressService#getCountry(Integer)}
+       * when the country is found in the repository.
+       * <p>
+       * This test verifies that the service correctly returns the country entity
+       * when it exists in the repository.
+       * </p>
+       *
+       * @throws AddressServiceException if retrieving the country fails unexpectedly
+       */
+      @Test
+      void testGetCountryFound() throws AddressServiceException {
+            // Arrange
+            var expectedCountry = new PersistentCountryEntity();
+            when(mockRepository.findById(COUNTRY_NUMERIC_CODE))
+                        .thenReturn(Optional.of(expectedCountry));
 
-    // Assert
-    assertNotNull(country, "The country should not be null");
-    assertEquals(
-          expectedCountry, country,
-          "The returned country should match the expected country"
-    );
-    verify(mockRepository, times(1)).findById(COUNTRY_NUMERIC_CODE);
-  }
+            // Act
+            var country = addressService.getCountry(COUNTRY_NUMERIC_CODE);
 
-  /**
-   * Tests the behavior of {@link DefaultAddressService#getCountry(Integer)}
-   * when the country is not found in the repository.
-   * <p>
-   * This test verifies that the service throws an
-   * {@link AddressServiceException}
-   * when the country does not exist in the repository.
-   * </p>
-   */
-  @Test
-  void testGetCountryNotFound() {
-    // Arrange
-    when(mockRepository.findById(COUNTRY_NUMERIC_CODE))
-          .thenReturn(Optional.empty());
+            // Assert
+            assertNotNull(country, "The country should not be null");
+            assertEquals(
+                        expectedCountry, country,
+                        "The returned country should match the expected country");
+            verify(mockRepository, times(1)).findById(COUNTRY_NUMERIC_CODE);
+      }
 
-    // Act & Assert
-    var exception = assertThrows(
-          AddressServiceException.class,
-          () -> addressService.getCountry(COUNTRY_NUMERIC_CODE),
-          "Expected AddressServiceException when country is not found"
-    );
-    assertTrue(
-          exception.getMessage()
-                .contains("Country with numeric code: 123 not found"),
-          "Exception message should contain the correct country numeric code"
-    );
-    verify(mockRepository, times(1)).findById(COUNTRY_NUMERIC_CODE);
-  }
+      /**
+       * Tests the behavior of {@link DefaultAddressService#getCountry(Integer)}
+       * when the country is not found in the repository.
+       * <p>
+       * This test verifies that the service throws an
+       * {@link AddressServiceException}
+       * when the country does not exist in the repository.
+       * </p>
+       */
+      @Test
+      void testGetCountryNotFound() {
+            // Arrange
+            when(mockRepository.findById(COUNTRY_NUMERIC_CODE))
+                        .thenReturn(Optional.empty());
+
+            // Act & Assert
+            var exception = assertThrows(
+                        AddressServiceException.class,
+                        () -> addressService.getCountry(COUNTRY_NUMERIC_CODE),
+                        "Expected AddressServiceException when country is not found");
+            assertTrue(
+                        exception.getMessage()
+                                    .contains("Country with numeric code: 123 not found"),
+                        "Exception message should contain the correct country numeric code");
+            verify(mockRepository, times(1)).findById(COUNTRY_NUMERIC_CODE);
+      }
 }

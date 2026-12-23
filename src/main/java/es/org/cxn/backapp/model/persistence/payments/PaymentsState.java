@@ -27,8 +27,7 @@ package es.org.cxn.backapp.model.persistence.payments;
  */
 
 /**
- * Enum representing the possible states of a payment. The state can be one of
- * the following:
+ * Enum representing the possible states of a payment. The state can be one of the following:
  * <ul>
  * <li>{@link #UNPAID}</li>
  * <li>{@link #PAID}</li>
@@ -37,29 +36,25 @@ package es.org.cxn.backapp.model.persistence.payments;
  */
 public enum PaymentsState {
     /**
-     * The payment has not been completed yet. This state represents an unpaid
-     * payment.
+     * The payment has not been completed yet. This state represents an unpaid payment.
      */
     UNPAID("unpaid"),
 
     /**
-     * The payment has been successfully completed. This state represents a paid
-     * payment.
+     * The payment has been successfully completed. This state represents a paid payment.
      */
     PAID("paid"),
 
     /**
-     * The payment has been cancelled and will not be processed. This state
-     * represents a cancelled payment.
+     * The payment has been cancelled and will not be processed. This state represents a cancelled payment.
      */
     CANCELLED("cancelled");
 
     /**
      * The string value associated with the payment state.
      * <p>
-     * This field represents the underlying string identifier for each payment
-     * state. It is used for serialization, storage, or mapping purposes where a
-     * string representation of the state is required.
+     * This field represents the underlying string identifier for each payment state. It is used for serialization,
+     * storage, or mapping purposes where a string representation of the state is required.
      * </p>
      */
     private final String value;
@@ -67,9 +62,8 @@ public enum PaymentsState {
     /**
      * Constructs a {@link PaymentsState} with the specified string value.
      * <p>
-     * This constructor initializes the payment state with a unique string value
-     * that serves as its identifier. It is used internally to define the constants
-     * of this enum.
+     * This constructor initializes the payment state with a unique string value that serves as its identifier. It is
+     * used internally to define the constants of this enum.
      * </p>
      *
      * @param val the string value associated with the payment state.
@@ -86,11 +80,16 @@ public enum PaymentsState {
      * @throws IllegalArgumentException if the value does not match any state.
      */
     public static PaymentsState fromValue(final String value) {
-        for (final PaymentsState state : values()) { // No need for PaymentsState.values()
-            if (state.value.equalsIgnoreCase(value)) {
+        if (value == null) {
+            throw new IllegalArgumentException("Unexpected value: null");
+        }
+
+        for (final PaymentsState state : values()) {
+            if (state.value.equals(value)) {
                 return state;
             }
         }
+
         throw new IllegalArgumentException("Unexpected value: " + value);
     }
 

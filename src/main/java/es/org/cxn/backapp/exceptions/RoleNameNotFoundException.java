@@ -1,6 +1,8 @@
 
 package es.org.cxn.backapp.exceptions;
 
+import java.io.Serial;
+
 /*-
  * #%L
  * back-app
@@ -29,8 +31,6 @@ package es.org.cxn.backapp.exceptions;
 
 import es.org.cxn.backapp.model.UserRoleName;
 
-import java.io.Serial;
-
 /**
  * Exception thrown by service when role with provided name not found.
  *
@@ -38,11 +38,11 @@ import java.io.Serial;
  *
  */
 public final class RoleNameNotFoundException extends Exception {
-    /**
-     * Serial UID.
-     */
-    @Serial
-    private static final long serialVersionUID = 7474112384810484613L;
+  /**
+   * Serial UID.
+   */
+  @Serial
+  private static final long serialVersionUID = 7474112384810484613L;
 
   /**
    * The role name field.

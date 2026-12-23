@@ -1,6 +1,8 @@
 
 package es.org.cxn.backapp.logging.aspect;
 
+import static es.org.cxn.backapp.util.LogUtils.sanitizeForLog;
+
 /*-
  * #%L
  * back-app
@@ -39,9 +41,8 @@ import org.springframework.stereotype.Component;
 /**
  * Aspect for logging execution of controller methods.
  * <p>
- * This aspect logs the entry and exit of methods in the
- * {@code es.org.cxn.backapp.controller} package. It captures and logs method
- * names, parameters, return values, and exceptions.
+ * This aspect logs the entry and exit of methods in the {@code es.org.cxn.backapp.controller} package. It captures and
+ * logs method names, parameters, return values, and exceptions.
  * </p>
  *
  * @author Santiago Paz
@@ -75,40 +76,40 @@ public class ControllerLoggingAspect {
     /**
      * Logs the normal exit of a method in the controller.
      * <p>
-     * This advice is executed after a method in the
-     * {@code es.org.cxn.backapp.controller} package returns successfully. It logs
-     * the name of the method and the return value, if any.
+     * This advice is executed after a method in the {@code es.org.cxn.backapp.controller} package returns successfully.
+     * It logs the name of the method and the return value, if any.
      * </p>
      *
-     * @param joinPoint the join point providing reflective access to the method
-     *                  being executed
+     * @param joinPoint the join point providing reflective access to the method being executed
      * @param result    the return value of the method
      */
     @AfterReturning(pointcut = "execution(* es.org.cxn.backapp.controller.*.*(..))", returning = "result")
     public void logAfterReturning(final JoinPoint joinPoint, final Object result) {
         if (LOGGER.isInfoEnabled()) {
             final var methodName = getMethodName(joinPoint.getSignature());
-            LOGGER.info("Exiting method: {} with return value: {}", methodName, result);
+            LOGGER.info("Exiting method: {} with return type: {}",
+                    methodName,
+                    result != null ? result.getClass().getSimpleName() : "null");
         }
     }
 
     /**
      * Logs the exit of a method in the controller when an exception is thrown.
      * <p>
-     * This advice is executed after a method in the
-     * {@code es.org.cxn.backapp.controller} package throws an exception. It logs
-     * the name of the method and the exception's message.
+     * This advice is executed after a method in the {@code es.org.cxn.backapp.controller} package throws an exception.
+     * It logs the name of the method and the exception's message.
      * </p>
      *
-     * @param joinPoint the join point providing reflective access to the method
-     *                  being executed
+     * @param joinPoint the join point providing reflective access to the method being executed
      * @param error     the exception thrown by the method
      */
     @AfterThrowing(pointcut = "execution(* es.org.cxn.backapp.controller.*.*(..))", throwing = "error")
     public void logAfterThrowing(final JoinPoint joinPoint, final Throwable error) {
         if (LOGGER.isErrorEnabled()) {
             final var methodName = getMethodName(joinPoint.getSignature());
-            LOGGER.error("Exception in method: {} with message: {}", methodName, error.getMessage());
+            LOGGER.error("Exception in method: {} with message: {}",
+                    sanitizeForLog(methodName),
+                    sanitizeForLog(error.getMessage()));
         }
     }
 }

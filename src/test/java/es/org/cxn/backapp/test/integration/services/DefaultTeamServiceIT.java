@@ -35,6 +35,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.LocalDate;
 
+import jakarta.transaction.Transactional;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,14 +52,12 @@ import es.org.cxn.backapp.repository.UserEntityRepository;
 import es.org.cxn.backapp.service.TeamService;
 import es.org.cxn.backapp.service.dto.TeamInfoDto;
 import es.org.cxn.backapp.service.exceptions.TeamServiceException;
-import jakarta.transaction.Transactional;
 
 /**
  * Integration tests for the {@link TeamService} class.
  * <p>
- * These tests cover team and user operations such as creating a team,
- * adding/removing members, and retrieving team information. Each test ensures
- * that the service behaves as expected under various scenarios.
+ * These tests cover team and user operations such as creating a team, adding/removing members, and retrieving team
+ * information. Each test ensures that the service behaves as expected under various scenarios.
  */
 @SpringBootTest()
 @ActiveProfiles("test")
@@ -65,55 +65,59 @@ import jakarta.transaction.Transactional;
 final class DefaultTeamServiceIT {
 
     /**
-     * The email address of the test user. This constant is used for various test
-     * scenarios where a user needs to be associated with a team.
+     * The email address of the test user. This constant is used for various test scenarios where a user needs to be
+     * associated with a team.
      */
     private static final String USER_EMAIL = "email@email.es";
 
     /**
-     * The name of the test team. This constant is used for testing team creation,
-     * member management, and retrieval operations in the test methods.
+     * The name of the test team. This constant is used for testing team creation, member management, and retrieval
+     * operations in the test methods.
      */
     private static final String TEAM_NAME = "ChessTeam";
 
     /**
-     * A description of the test team. This constant is used for testing team
-     * creation and ensuring the correct details are persisted.
+     * A description of the test team. This constant is used for testing team creation and ensuring the correct details
+     * are persisted.
      */
     private static final String TEAM_DESCRIPTION = "A club for chess lovers";
 
     /**
-     * The category of the test team. This constant is used during team creation to
-     * classify the team within a specific category (e.g., "Primera").
+     * The category of the test team. This constant is used during team creation to classify the team within a specific
+     * category (e.g., "Primera").
      */
     private static final String TEAM_CATEGORY = "Primera";
 
     /**
-     * Repository for interacting with the Team entities in the database. This is
-     * used to perform CRUD operations on team data during the integration tests.
+     * Repository for interacting with the Team entities in the database. This is used to perform CRUD operations on
+     * team data during the integration tests.
      */
     @Autowired
     private TeamEntityRepository teamRepository;
 
     /**
-     * Repository for interacting with the User entities in the database. This is
-     * used to perform CRUD operations on user data, particularly when
-     * adding/removing members from teams during tests.
+     * Repository for interacting with the User entities in the database. This is used to perform CRUD operations on
+     * user data, particularly when adding/removing members from teams during tests.
      */
     @Autowired
     private UserEntityRepository userRepository;
 
     /**
-     * The service class that contains the business logic for managing teams. This
-     * is used to perform operations such as creating teams, adding/removing
-     * members, and retrieving team information during the integration tests.
+     * The service class that contains the business logic for managing teams. This is used to perform operations such as
+     * creating teams, adding/removing members, and retrieving team information during the integration tests.
      */
     @Autowired
     private TeamService teamService;
 
     /**
-     * Sets up the test environment by clearing repositories and setting up a test
-     * user.
+     * Default constructor for the integration test class.
+     */
+    DefaultTeamServiceIT() {
+        // Default constructor
+    }
+
+    /**
+     * Sets up the test environment by clearing repositories and setting up a test user.
      */
     @BeforeEach
     void setUp() {
@@ -136,8 +140,7 @@ final class DefaultTeamServiceIT {
     /**
      * Tests that a member can be added to a team successfully.
      *
-     * @throws TeamServiceException if an error occurs during the service method
-     *                              execution
+     * @throws TeamServiceException if an error occurs during the service method execution
      */
     @Test
     @Transactional
@@ -162,11 +165,10 @@ final class DefaultTeamServiceIT {
     }
 
     /**
-     * Tests that a team can be deleted successfully and throws an exception when
-     * attempting to retrieve it after deletion.
+     * Tests that a team can be deleted successfully and throws an exception when attempting to retrieve it after
+     * deletion.
      *
-     * @throws TeamServiceException if an error occurs during the service method
-     *                              execution
+     * @throws TeamServiceException if an error occurs during the service method execution
      */
     @Test
     @Transactional
@@ -195,8 +197,7 @@ final class DefaultTeamServiceIT {
     /**
      * Tests that a member can be removed from a team successfully.
      *
-     * @throws TeamServiceException if an error occurs during the service method
-     *                              execution
+     * @throws TeamServiceException if an error occurs during the service method execution
      */
     @Test
     @Transactional
@@ -211,8 +212,7 @@ final class DefaultTeamServiceIT {
     /**
      * Tests that team information can be retrieved successfully.
      *
-     * @throws TeamServiceException if an error occurs during the service method
-     *                              execution
+     * @throws TeamServiceException if an error occurs during the service method execution
      */
     @Test
     @Transactional
@@ -224,8 +224,7 @@ final class DefaultTeamServiceIT {
     }
 
     /**
-     * Tests that attempting to add a non-existing user to a team throws a
-     * {@link TeamServiceException}.
+     * Tests that attempting to add a non-existing user to a team throws a {@link TeamServiceException}.
      *
      * @throws TeamServiceException when team already exists.
      */
@@ -242,8 +241,7 @@ final class DefaultTeamServiceIT {
     }
 
     /**
-     * Tests that attempting to add a user to a non-existing team throws a
-     * {@link TeamServiceException}.
+     * Tests that attempting to add a user to a non-existing team throws a {@link TeamServiceException}.
      */
     @Test
     @Transactional
@@ -254,8 +252,7 @@ final class DefaultTeamServiceIT {
     }
 
     /**
-     * Tests that attempting to remove a member from a non-existing team throws a
-     * {@link TeamServiceException}.
+     * Tests that attempting to remove a member from a non-existing team throws a {@link TeamServiceException}.
      */
     @Test
     @Transactional
@@ -267,8 +264,7 @@ final class DefaultTeamServiceIT {
     }
 
     /**
-     * Tests that attempting to remove a user who is not part of a team throws a
-     * {@link TeamServiceException}.
+     * Tests that attempting to remove a user who is not part of a team throws a {@link TeamServiceException}.
      *
      * @throws TeamServiceException when team already exists.
      */
@@ -285,8 +281,7 @@ final class DefaultTeamServiceIT {
     }
 
     /**
-     * Tests that attempting to retrieve information for a non-existing team throws
-     * a {@link TeamServiceException}.
+     * Tests that attempting to retrieve information for a non-existing team throws a {@link TeamServiceException}.
      */
     @Test
     @Transactional

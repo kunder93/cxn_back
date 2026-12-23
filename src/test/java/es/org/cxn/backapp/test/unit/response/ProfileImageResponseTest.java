@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.response;
 
 /*-
@@ -40,17 +39,42 @@ import es.org.cxn.backapp.model.form.responses.user.ProfileImageResponse;
 import es.org.cxn.backapp.model.persistence.ImageExtension;
 import es.org.cxn.backapp.model.persistence.PersistentProfileImageEntity;
 
+/**
+ * Unit tests for {@link ProfileImageResponse}.
+ *
+ * <p>
+ * Verifies response construction from {@link PersistentProfileImageEntity} with
+ * and without file data, empty URLs, and {@code null} entity handling.
+ * </p>
+ *
+ * @see ProfileImageResponse
+ */
 class ProfileImageResponseTest {
     /**
      * The ProfileImage mocked entity.
      */
     private PersistentProfileImageEntity profileImageEntityMock;
 
+    /**
+     * Default constructor for the test class.
+     */
+    ProfileImageResponseTest() {
+        // Default constructor
+    }
+
+    /**
+     * Initializes a fresh mock {@link PersistentProfileImageEntity} before each
+     * test.
+     */
     @BeforeEach
     void setUp() {
         profileImageEntityMock = mock(PersistentProfileImageEntity.class);
     }
 
+    /**
+     * Verifies constructing a {@link ProfileImageResponse} from a PNG entity
+     * without file content leaves {@code file()} as {@code null}.
+     */
     @Test
     void testProfileImageResponseConstructorNullFile() {
         // Arrange
@@ -73,6 +97,10 @@ class ProfileImageResponseTest {
         assertNull(response.file()); // The file data should be null by default
     }
 
+    /**
+     * Verifies constructing a {@link ProfileImageResponse} with explicit file data
+     * preserves all mapped fields and the provided file value.
+     */
     @Test
     void testProfileImageResponseConstructorWithFile() {
         // Arrange
@@ -96,6 +124,10 @@ class ProfileImageResponseTest {
         assertEquals(imageFileData, response.file()); // The file data should be passed correctly
     }
 
+    /**
+     * Verifies constructing a {@link ProfileImageResponse} from a JPEG entity
+     * without file content sets {@code file()} to {@code null}.
+     */
     @Test
     void testProfileImageResponseConstructorWithoutFile() {
         // Arrange
@@ -118,6 +150,10 @@ class ProfileImageResponseTest {
         assertNull(response.file()); // The file data should be null
     }
 
+    /**
+     * Verifies constructing a {@link ProfileImageResponse} from a WEBP entity with
+     * an empty URL preserves the empty string and {@code null} file data.
+     */
     @Test
     void testProfileImageResponseEmptyUrl() {
         // Arrange
@@ -140,6 +176,11 @@ class ProfileImageResponseTest {
         assertNull(response.file()); // The file data should be null
     }
 
+    /**
+     * Verifies that passing a {@code null} entity to
+     * {@link ProfileImageResponse#ProfileImageResponse(PersistentProfileImageEntity)}
+     * throws a {@link NullPointerException}.
+     */
     @Test
     void testProfileImageResponseWithNullEntity() {
         // Act & Assert

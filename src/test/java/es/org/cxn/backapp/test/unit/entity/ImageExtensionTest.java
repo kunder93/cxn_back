@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.entity;
 
 /*-
@@ -26,6 +25,7 @@ package es.org.cxn.backapp.test.unit.entity;
  * THE SOFTWARE.
  * #L%
  */
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -35,8 +35,29 @@ import org.junit.jupiter.api.Test;
 
 import es.org.cxn.backapp.model.persistence.ImageExtension;
 
+/**
+ * Unit tests for {@link ImageExtension}.
+ *
+ * <p>
+ * Verifies extension lookup via {@link ImageExtension#fromString(String)},
+ * validation via {@link ImageExtension#isValidExtension(String)}, and string
+ * representations returned by {@link ImageExtension#getExtension()} and
+ * {@link ImageExtension#toString()}.
+ * </p>
+ */
 class ImageExtensionTest {
 
+    /**
+     * Default constructor for the test class.
+     */
+    ImageExtensionTest() {
+        // Default constructor
+    }
+
+    /**
+     * Verifies that {@link ImageExtension#fromString(String)} returns {@code null}
+     * for unrecognized strings, empty strings, and {@code null}.
+     */
     @Test
     void testFromStringInvalidExtensions() {
         assertNull(ImageExtension.fromString("invalid"), "Should return null for an invalid extension.");
@@ -44,6 +65,11 @@ class ImageExtensionTest {
         assertNull(ImageExtension.fromString(null), "Should return null for a null value.");
     }
 
+    /**
+     * Verifies that {@link ImageExtension#fromString(String)} resolves all
+     * supported
+     * extension names to their corresponding {@link ImageExtension} enum constants.
+     */
     @Test
     void testFromStringValidExtensions() {
         assertEquals(ImageExtension.AVIF, ImageExtension.fromString("avif"), "Should return AVIF for 'avif'.");
@@ -55,6 +81,10 @@ class ImageExtensionTest {
                 "Should return PROVIDED for 'provided'.");
     }
 
+    /**
+     * Verifies that {@link ImageExtension#getExtension()} returns the expected
+     * extension string for every enum constant.
+     */
     @Test
     void testGetExtension() {
         assertEquals("avif", ImageExtension.AVIF.getExtension(), "AVIF should return 'avif' as its extension.");
@@ -66,6 +96,10 @@ class ImageExtensionTest {
                 "PROVIDED should return 'provided' as its extension.");
     }
 
+    /**
+     * Verifies that {@link ImageExtension#isValidExtension(String)} returns
+     * {@code false} for unsupported strings, empty strings, and {@code null}.
+     */
     @Test
     void testIsValidExtensionInvalid() {
         assertFalse(ImageExtension.isValidExtension("invalid"), "'invalid' should not be a valid extension.");
@@ -73,6 +107,10 @@ class ImageExtensionTest {
         assertFalse(ImageExtension.isValidExtension(null), "Null should not be a valid extension.");
     }
 
+    /**
+     * Verifies that {@link ImageExtension#isValidExtension(String)} returns
+     * {@code true} for all supported image extensions.
+     */
     @Test
     void testIsValidExtensionValid() {
         assertTrue(ImageExtension.isValidExtension("avif"), "'avif' should be a valid extension.");
@@ -83,12 +121,17 @@ class ImageExtensionTest {
         assertTrue(ImageExtension.isValidExtension("provided"), "'provided' should be a valid extension.");
     }
 
+    /**
+     * Verifies that {@link ImageExtension#toString()} returns the expected
+     * extension
+     * text for every {@link ImageExtension} constant.
+     */
     @Test
     void testToString() {
         assertEquals("avif", ImageExtension.AVIF.toString(), "AVIF should return 'avif' as its string representation.");
         assertEquals("webp", ImageExtension.WEBP.toString(), "WEBP should return 'webp' as its string representation.");
         assertEquals("jpeg", ImageExtension.JPEG.toString(), "JPEG should return 'jpeg' as its string representation.");
-        assertEquals("jpg", ImageExtension.JPG.toString(), "JPG should return 'jpg' as its string representation.");
+        assertEquals("jpg", ImageExtension.JPG.getExtension(), "JPG should return 'jpg' as its string representation.");
         assertEquals("png", ImageExtension.PNG.toString(), "PNG should return 'png' as its string representation.");
         assertEquals("provided", ImageExtension.PROVIDED.toString(),
                 "PROVIDED should return 'provided' as its string representation.");

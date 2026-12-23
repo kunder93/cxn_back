@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.response;
 
 /*-
@@ -38,6 +37,16 @@ import es.org.cxn.backapp.model.FederateStateEntity;
 import es.org.cxn.backapp.model.form.responses.FederateStateResponse;
 import es.org.cxn.backapp.model.persistence.PersistentFederateStateEntity;
 
+/**
+ * Unit tests for {@link FederateStateResponse}.
+ *
+ * <p>
+ * Verifies construction from explicit field values (including {@code null}s)
+ * and
+ * from {@link FederateStateEntity} instances with populated or uninitialized
+ * fields.
+ * </p>
+ */
 class FederateStateResponseTest {
 
     /** Sample date: December 31, 2025. */
@@ -46,6 +55,17 @@ class FederateStateResponseTest {
     /** Sample date: January 1, 2025. */
     private static final LocalDate DATE_2025_JAN_1 = LocalDate.of(2025, 1, 1);
 
+    /**
+     * Default constructor for the test class.
+     */
+    FederateStateResponseTest() {
+        // Default constructor
+    }
+
+    /**
+     * Verifies that constructing a {@link FederateStateResponse} with {@code null}
+     * arguments preserves {@code null} values across all components.
+     */
     @Test
     void testConstructorNullValues() {
         // Given
@@ -62,6 +82,11 @@ class FederateStateResponseTest {
         assertEquals(null, response.dniLastUpdate());
     }
 
+    /**
+     * Verifies that constructing a {@link FederateStateResponse} from a populated
+     * {@link FederateStateEntity} maps its state, automatic renewal flag, and DNI
+     * last update date.
+     */
     @Test
     void testConstructorWithEntity() {
         // Given
@@ -79,6 +104,12 @@ class FederateStateResponseTest {
         assertEquals(DATE_2025_DEC_31, response.dniLastUpdate());
     }
 
+    /**
+     * Verifies that constructing a {@link FederateStateResponse} from a
+     * {@link FederateStateEntity} with {@code null} state and update date leaves
+     * those fields {@code null} while defaulting automatic renewal to
+     * {@code false}.
+     */
     @Test
     void testConstructorWithEntityNullValues() {
         // Given
@@ -95,6 +126,10 @@ class FederateStateResponseTest {
         assertEquals(null, response.dniLastUpdate(), "dni last update is null");
     }
 
+    /**
+     * Verifies that constructing a {@link FederateStateResponse} with valid state,
+     * automatic renewal flag, and update date sets all fields as expected.
+     */
     @Test
     void testConstructorWithValidValues() {
         // Given

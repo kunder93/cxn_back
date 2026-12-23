@@ -29,28 +29,36 @@ package es.org.cxn.backapp.service.dto;
 import java.util.Set;
 
 /**
- * Represents a Data Transfer Object (DTO) for transferring book data between
- * application layers.
+ * Represents a Data Transfer Object (DTO) for transferring book data between application layers.
  * <p>
- * This DTO encapsulates core book information along with associated authors,
- * while avoiding direct exposure of persistence entities. It is typically used
- * in API responses or service-layer communication.
+ * This DTO encapsulates core book information along with associated authors, while avoiding direct exposure of
+ * persistence entities. It is typically used in API responses or service-layer communication.
  * </p>
  *
- * @param isbn        The International Standard Book Number (ISBN) uniquely
- *                    identifying the book
+ * @param isbn        The International Standard Book Number (ISBN) uniquely identifying the book
  * @param title       The title of the book
  * @param description A brief summary describing the book's content
- * @param publishDate The publication date of the book (format as String, e.g.,
- *                    "YYYY-MM-DD")
- * @param language    The language in which the book is written (e.g.,
- *                    "English", "Spanish")
- * @param genre       The literary genre/category of the book (e.g., "Science
- *                    Fiction", "Biography")
- * @param authors     A set of {@link AuthorDataDto} objects representing the
- *                    book's authors
+ * @param publishDate The publication date of the book (format as String, e.g., "YYYY-MM-DD")
+ * @param language    The language in which the book is written (e.g., "English", "Spanish")
+ * @param genre       The literary genre/category of the book (e.g., "Science Fiction", "Biography")
+ * @param authors     A set of {@link AuthorDataDto} objects representing the book's authors
  */
 public record BookDataImageDto(String isbn, String title, String description, String publishDate, String language,
-        String genre, Set<AuthorDataDto> authors) {
+                String genre, Set<AuthorDataDto> authors) {
+
+        /**
+         * Creates an immutable defensive copy of the authors set.
+         *
+         * @param isbn        The International Standard Book Number (ISBN).
+         * @param title       The title of the book.
+         * @param description A brief description of the book.
+         * @param publishDate The publication date of the book.
+         * @param language    The language in which the book is written.
+         * @param genre       The literary genre of the book.
+         * @param authors     The authors associated with the book.
+         */
+        public BookDataImageDto {
+                authors = Set.copyOf(authors);
+        }
 
 }

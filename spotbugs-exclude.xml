@@ -1,0 +1,311 @@
+
+<!--
+  #%L
+  CXN-back-app
+  %%
+  Copyright (C) 2022 - 2026 Círculo Xadrez Narón
+  %%
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+  
+  The above copyright notice and this permission notice shall be included in
+  all copies or substantial portions of the Software.
+  
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+  THE SOFTWARE.
+  #L%
+  -->
+
+<FindBugsFilter>
+    <Match>
+        <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+    </Match>
+
+    <!-- Stateless JWT REST API: CSRF disabled intentionally -->
+    <Match>
+        <Class name="es.org.cxn.backapp.config.SecurityConfiguration"/>
+        <Bug pattern="SPRING_CSRF_PROTECTION_DISABLED"/>
+    </Match>
+
+    <!-- Injected Spring Security filter: defensive copying would break filter identity -->
+    <Match>
+        <Class name="es.org.cxn.backapp.config.SecurityConfiguration"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+
+    <!-- Spring Security @Bean factories delegate signatures declaring throws Exception -->
+    <Match>
+        <Class name="es.org.cxn.backapp.config.SecurityConfiguration"/>
+        <Or>
+            <Method name="authenticationManager"/>
+            <Method name="filterChain"/>
+        </Or>
+        <Bug pattern="THROWS_METHOD_THROWS_CLAUSE_BASIC_EXCEPTION"/>
+    </Match>
+
+    <!-- LoggingInterceptor sanitizes request data before logging -->
+    <Match>
+        <Class name="es.org.cxn.backapp.config.LoggingInterceptor"/>
+        <Method name="preHandle"/>
+        <Bug pattern="CRLF_INJECTION_LOGS"/>
+    </Match>
+
+    <!-- MagicLink handler sanitizes email before logging -->
+    <Match>
+        <Class name="es.org.cxn.backapp.config.MagicLinkOneTimeTokenGenerationSuccessHandler"/>
+        <Method name="handle"/>
+        <Bug pattern="CRLF_INJECTION_LOGS"/>
+    </Match>
+    <!-- Spring dependencies: defensive copies would break bean identity and dependency injection -->
+    <Match>
+        <Class name="es.org.cxn.backapp.config.UserDataInitializer"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- Spring service dependencies: defensive copies would break bean identity and dependency injection -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.AuthController"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- Spring endpoints reviewed; authorization is enforced by Spring Security -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.AuthController"/>
+        <Bug pattern="SPRING_ENDPOINT"/>
+    </Match>
+    <!-- OTT endpoints reviewed: recovery is authorized through one-time tokens -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.OTTController"/>
+        <Bug pattern="SPRING_ENDPOINT"/>
+    </Match>
+    <!-- Spring service dependency: defensive copies would break bean identity and dependency injection -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.ActivitiesController"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- Activities endpoints reviewed; authorization is enforced by Spring Security -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.ActivitiesController"/>
+        <Bug pattern="SPRING_ENDPOINT"/>
+    </Match>
+    <!-- Address endpoints reviewed; public access to geographical data is intentional -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.AddressController"/>
+        <Bug pattern="SPRING_ENDPOINT"/>
+    </Match>
+    <!-- Spring service dependency: defensive copies would break bean identity and dependency injection -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.ChessQuestionsController"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- Chess questions endpoints reviewed; authorization is intentional -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.ChessQuestionsController"/>
+        <Bug pattern="SPRING_ENDPOINT"/>
+    </Match>
+    <!-- Spring service dependency: defensive copies would break bean identity and dependency injection -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.FederateController"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- Federate endpoints reviewed; authorization is enforced through PreAuthorize -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.FederateController"/>
+        <Bug pattern="SPRING_ENDPOINT"/>
+    </Match>
+    <!-- Injected Jackson mapper: copying it would break the configured Spring bean identity -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.LichessController"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- logError logs an HTTP status code, not untrusted user input -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.LichessController"/>
+        <Method name="logError"/>
+        <Bug pattern="CRLF_INJECTION_LOGS"/>
+    </Match>
+    <!-- Lichess endpoints reviewed; authorization and OAuth PKCE/state validation are intentional -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.LichessController"/>
+        <Bug pattern="SPRING_ENDPOINT"/>
+    </Match>
+    <!-- Injected Spring service: copying it would break dependency identity -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.PaymentsController"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- PaymentsController endpoints reviewed; access restrictions are intentional -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.PaymentsController"/>
+        <Bug pattern="SPRING_ENDPOINT"/>
+    </Match>
+    <!-- Spring dependency: defensive copies would break bean identity and dependency injection -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.RoleController"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- RoleController endpoints are protected by method-level authorization -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.RoleController"/>
+        <Bug pattern="SPRING_ENDPOINT"/>
+    </Match>
+    <!-- Spring dependency: defensive copies would break bean identity and dependency injection -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.TeamController"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- TeamController endpoints have been reviewed and their access policy is intentional -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.TeamController"/>
+        <Bug pattern="SPRING_ENDPOINT"/>
+    </Match>
+    <!-- Spring dependency: defensive copies would break bean identity and dependency injection -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.TeamPreferenceController"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- TeamPreferenceController endpoints require an authenticated user -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.TeamPreferenceController"/>
+        <Bug pattern="SPRING_ENDPOINT"/>
+    </Match>
+    <!-- Spring dependency: defensive copies would break bean identity and dependency injection -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.TournamentParticipantController"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- TournamentParticipantController endpoints have been reviewed -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.TournamentParticipantController"/>
+        <Bug pattern="SPRING_ENDPOINT"/>
+    </Match>
+    <!-- Spring dependencies: defensive copies would break bean identity and dependency injection -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.UserController"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- UserController endpoints have been reviewed and protected with method-level authorization -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.UserController"/>
+        <Bug pattern="SPRING_ENDPOINT"/>
+    </Match>
+    <!-- Spring dependency injection: defensive copies would break bean identity -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.member_resources.BookController"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- BookController endpoints reviewed: authorization is intentional -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.member_resources.BookController"/>
+        <Bug pattern="SPRING_ENDPOINT"/>
+    </Match>
+    <!-- Spring dependency injection: defensive copies would break bean identity -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.member_resources.MagazinesController"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- MagazinesController endpoints reviewed: authorization is intentional -->
+    <Match>
+        <Class name="es.org.cxn.backapp.controller.entity.member_resources.MagazinesController"/>
+        <Bug pattern="SPRING_ENDPOINT"/>
+    </Match>
+    <!-- EnableUserRequestFilter sanitizes externally controlled values before logging -->
+    <Match>
+        <Class name="es.org.cxn.backapp.filter.EnableUserRequestFilter"/>
+        <Bug pattern="CRLF_INJECTION_LOGS"/>
+    </Match>
+    <!-- JWT filter: request URI and HTTP method are sanitized before logging -->
+    <Match>
+        <Class name="es.org.cxn.backapp.filter.JwtRequestFilter"/>
+        <Method name="shouldNotFilter"/>
+        <Bug pattern="CRLF_INJECTION_LOGS"/>
+    </Match>
+    <!-- Authorization header is intentionally client-provided and its JWT is validated -->
+    <Match>
+        <Class name="es.org.cxn.backapp.filter.JwtRequestFilter"/>
+        <Method name="doFilterInternal"/>
+        <Bug pattern="SERVLET_HEADER"/>
+    </Match>
+    <!-- ControllerLoggingAspect logs method names and result types, not user-controlled content -->
+    <Match>
+        <Class name="es.org.cxn.backapp.logging.aspect.ControllerLoggingAspect"/>
+        <Method name="logAfterReturning"/>
+        <Bug pattern="CRLF_INJECTION_LOGS"/>
+    </Match>
+    <!-- UserService sanitizes externally controlled values before logging -->
+    <Match>
+        <Class name="es.org.cxn.backapp.service.impl.DefaultUserService"/>
+        <Method name="acceptUserAsMember"/>
+        <Bug pattern="CRLF_INJECTION_LOGS"/>
+    </Match>
+    <Match>
+        <Class name="es.org.cxn.backapp.service.impl.DefaultUserService"/>
+        <Method name="processPostAcceptAsync"/>
+        <Bug pattern="CRLF_INJECTION_LOGS"/>
+    </Match>
+    <!-- Spring dependency injection: defensive copies would break bean identity -->
+    <Match>
+        <Class name="es.org.cxn.backapp.service.impl.DefaultUserService"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>    
+    <!-- FileLocation uses fixed enum directory keys; baseDirectory comes from application configuration -->
+    <Match>
+        <Class name="es.org.cxn.backapp.service.impl.storage.FileLocation"/>
+        <Bug pattern="PATH_TRAVERSAL_IN"/>
+    </Match>
+    <!-- Spring dependencies: defensive copies would break bean identity and dependency injection -->
+    <Match>
+        <Class name="es.org.cxn.backapp.service.impl.DefaultUserProfileImageService"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- Profile image paths are generated by the application storage service -->
+    <Match>
+        <Class name="es.org.cxn.backapp.service.impl.DefaultUserProfileImageService"/>
+        <Bug pattern="PATH_TRAVERSAL_IN"/>
+    </Match>
+    <!-- Spring dependency injection: defensive copies would break bean identity -->
+    <Match>
+        <Class name="es.org.cxn.backapp.service.impl.DefaultMagazineService"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- Spring dependency injection: defensive copies would break bean identity -->
+    <Match>
+        <Class name="es.org.cxn.backapp.service.impl.DefaultFederateStateService"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- Spring dependency injection: defensive copies would break bean identity -->
+    <Match>
+        <Class name="es.org.cxn.backapp.service.impl.DefaultBookService"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- Spring dependency injection: defensive copies would break bean identity -->
+    <Match>
+        <Class name="es.org.cxn.backapp.service.impl.DefaultActivitiesService"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- Spring dependency injection: defensive copies would break bean identity -->
+    <Match>
+        <Class name="es.org.cxn.backapp.service.impl.CustomOneTimeTokenService"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- Preserve null semantics for optional DNI images in the JSON API -->
+    <Match>
+        <Class name="es.org.cxn.backapp.service.dto.UserDniImagesDto"/>
+        <Bug pattern="PZLA_PREFER_ZERO_LENGTH_ARRAYS"/>
+    </Match>
+    <!-- Naming difference between equivalent Lichess DTO properties -->
+    <Match>
+        <Class name="es.org.cxn.backapp.model.form.responses.lichess.LichessProfileResponse"/>
+        <Bug pattern="NM_CONFUSING"/>
+    </Match>
+</FindBugsFilter>
+
+
+

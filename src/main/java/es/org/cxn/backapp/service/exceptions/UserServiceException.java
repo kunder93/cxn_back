@@ -30,36 +30,37 @@ import java.io.Serial;
  */
 
 /**
- * Exception thrown by user service.
+ * Exception thrown by the user service when a user operation or validation
+ * fails.
  *
- * @author Santiago Paz.
- *
+ * @author Santiago Paz
  */
 public final class UserServiceException extends Exception {
 
     /**
-     * Serial UID.
+     * Serialization version identifier.
      */
     @Serial
     private static final long serialVersionUID = 4621625583628223252L;
 
     /**
-     * Main constructor.
+     * Constructs a new {@code UserServiceException} with the specified detail
+     * message.
      *
-     * @param value exception message.
+     * @param value detail message describing the error
      */
     public UserServiceException(final String value) {
         super(value);
     }
 
     /**
-     * Constructor with message and cause.
+     * Constructs a new {@code UserServiceException} with the specified detail
+     * message and cause.
      *
-     * @param value exception message.
-     * @param cause the cause of the exception.
+     * @param value detail message describing the error
+     * @param cause underlying cause of the exception
      */
     public UserServiceException(final String value, final Throwable cause) {
         super(value, cause);
     }
-
 }

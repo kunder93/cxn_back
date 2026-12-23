@@ -44,6 +44,15 @@ import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
 
 /**
  * Unit tests for {@link PersistentFederateStateEntity}.
+ *
+ * <p>
+ * Verifies default and parameterized constructors, association and scalar
+ * getters and setters, {@link PersistentFederateStateEntity#equals(Object)},
+ * {@link PersistentFederateStateEntity#hashCode()}, and
+ * {@link PersistentFederateStateEntity#toString()}.
+ * </p>
+ *
+ * @see PersistentFederateStateEntity
  */
 class PersistentFederateStateEntityTest {
 
@@ -82,11 +91,26 @@ class PersistentFederateStateEntityTest {
      */
     private PersistentFederateStateEntity entity;
 
+    /**
+     * Default constructor for the test class.
+     */
+    PersistentFederateStateEntityTest() {
+        // Default constructor
+    }
+
+    /**
+     * Initializes a fresh {@link PersistentFederateStateEntity} before each test.
+     */
     @BeforeEach
     void setUp() {
         entity = new PersistentFederateStateEntity();
     }
 
+    /**
+     * Verifies setting and getting associated {@link PersistentUserEntity} and
+     * {@link PersistentPaymentsEntity} instances on
+     * {@link PersistentFederateStateEntity}.
+     */
     @Test
     void testAssociationSettersAndGetters() {
         // Arrange
@@ -102,6 +126,10 @@ class PersistentFederateStateEntityTest {
         assertEquals(payment, entity.getPayment(), "getPayment should return the associated payment.");
     }
 
+    /**
+     * Verifies that the default no-argument constructor leaves fields
+     * {@code null} and sets {@code automaticRenewal} to {@code false}.
+     */
     @Test
     void testDefaultConstructor() {
         // Verify default constructor initializes fields to default values
@@ -115,6 +143,10 @@ class PersistentFederateStateEntityTest {
         assertNull(entity.getPayment(), "Default payment should be null.");
     }
 
+    /**
+     * Verifies that two {@link PersistentFederateStateEntity} instances created
+     * with identical arguments are equal and have matching hash codes.
+     */
     @Test
     void testEqualsAndHashCode() {
         // Arrange
@@ -129,6 +161,10 @@ class PersistentFederateStateEntityTest {
         assertEquals(entity1.hashCode(), entity2.hashCode(), "Hash codes of equal entities should match.");
     }
 
+    /**
+     * Verifies that the all-arguments constructor populates all federate state
+     * fields accurately.
+     */
     @Test
     void testParameterizedConstructor() {
         // Act
@@ -146,6 +182,10 @@ class PersistentFederateStateEntityTest {
         assertEquals(STATE, paramEntity.getState(), "state should match the constructor value.");
     }
 
+    /**
+     * Verifies getter and setter methods for all scalar and date fields on
+     * {@link PersistentFederateStateEntity}.
+     */
     @Test
     void testSettersAndGetters() {
         final int dniUpdateYear = 2025;
@@ -169,6 +209,10 @@ class PersistentFederateStateEntityTest {
         assertEquals(FederateState.NO_FEDERATE, entity.getState(), "getState should return the set value.");
     }
 
+    /**
+     * Verifies that {@link PersistentFederateStateEntity#toString()} returns a
+     * non-null representation containing all populated field values.
+     */
     @Test
     void testToString() {
         // Act

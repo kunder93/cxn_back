@@ -54,6 +54,13 @@ class PersistentOAuthAuthorizationRequestEntityTest {
     private PersistentOAuthAuthorizationRequestEntity authRequestEntity;
 
     /**
+     * Default constructor for the integration test class.
+     */
+    PersistentOAuthAuthorizationRequestEntityTest() {
+        // Default constructor
+    }
+
+    /**
      * Initializes the test setup by creating a new
      * {@link PersistentOAuthAuthorizationRequestEntity} instance before each test.
      */

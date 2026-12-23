@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.response;
 
 /*-
@@ -40,7 +39,29 @@ import es.org.cxn.backapp.model.form.responses.user.address.SubCountryListRespon
 import es.org.cxn.backapp.model.form.responses.user.address.SubCountryResponse;
 import es.org.cxn.backapp.model.persistence.PersistentCountrySubdivisionEntity;
 
+/**
+ * Unit tests for {@link SubCountryListResponse}.
+ *
+ * <p>
+ * Verifies list construction and immutability as well as mapping from
+ * {@link CountryEntity} subdivisions, including empty subdivision lists.
+ * </p>
+ *
+ * @see SubCountryListResponse
+ */
 class SubCountryListResponseTest {
+
+    /**
+     * Default constructor for the test class.
+     */
+    SubCountryListResponseTest() {
+        // Default constructor
+    }
+
+    /**
+     * Verifies that {@link SubCountryListResponse} preserves the provided
+     * subdivisions and exposes an immutable list.
+     */
     @Test
     void testConstructorAndImmutability() {
         // Arrange
@@ -56,6 +77,11 @@ class SubCountryListResponseTest {
                 () -> response.subCountryList().add(new SubCountryResponse("Invalid", "InvalidKind", "InvalidCode")));
     }
 
+    /**
+     * Verifies {@link SubCountryListResponse#fromEntity(CountryEntity)} maps all
+     * subdivisions of a {@link CountryEntity} into {@link SubCountryResponse}
+     * items.
+     */
     @Test
     void testFromEntity() {
         // Arrange
@@ -82,6 +108,10 @@ class SubCountryListResponseTest {
         assertEquals(expected, response.subCountryList());
     }
 
+    /**
+     * Verifies {@link SubCountryListResponse#fromEntity(CountryEntity)} returns an
+     * empty list when the country entity has no subdivisions.
+     */
     @Test
     void testFromEntityWithEmptyList() {
         // Arrange
