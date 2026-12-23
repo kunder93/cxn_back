@@ -37,19 +37,19 @@ import java.time.LocalDateTime;
  * between the view and the controller.
  * </p>
  *
- * @param id The chess question identifier.
- * @param email The email of the person who sent the question.
+ * @param id       The chess question identifier.
+ * @param email    The email of the person who sent the question.
  * @param category The chess question category.
- * @param topic The chess question topic.
- * @param message The chess question message.
- * @param date The chess question date.
- * @param seen The chess question seen state.
+ * @param topic    The chess question topic.
+ * @param message  The chess question message.
+ * @param date     The chess question date.
+ * @param seen     The chess question seen state.
+ * @param archived The cheess question archived state.
  *
  * @author Santiago Paz.
  */
 public record ChessQuestionResponse(
-      int id, String email, String category, String topic, String message,
-      LocalDateTime date, boolean seen
-) {
+    int id, String email, String category, String topic, String message,
+    LocalDateTime date, boolean seen, boolean archived) {
   // No need for additional methods unless specific functionality is needed
 }

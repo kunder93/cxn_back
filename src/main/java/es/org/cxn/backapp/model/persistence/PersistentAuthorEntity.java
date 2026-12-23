@@ -31,7 +31,6 @@ import java.io.Serial;
 import java.util.HashSet;
 import java.util.Set;
 
-import es.org.cxn.backapp.model.AuthorEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -39,19 +38,20 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
+
+import es.org.cxn.backapp.model.AuthorEntity;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 /**
- * Book Entity.
+ * Book author entity.
+ *
  * <p>
- * This makes use of JPA annotations for the persistence configuration.
- * <p>
- * The default constructor is provided by Lombok's @NoArgsConstructor
- * annotation. This default constructor is required by JPA for entity
- * instantiation.
+ * This entity uses JPA annotations for persistence configuration.
+ * </p>
  *
  * @author Santiago Paz Perez.
  */
@@ -98,8 +98,7 @@ public class PersistentAuthorEntity implements AuthorEntity {
     /**
      * Default constructor for the PersistentAuthorEntity class.
      * <p>
-     * This constructor initializes the PersistentAuthorEntity class, which is used
-     * for the Spring Boot application.
+     * This constructor initializes the PersistentAuthorEntity class, which is used for the Spring Boot application.
      * </p>
      */
     public PersistentAuthorEntity() {

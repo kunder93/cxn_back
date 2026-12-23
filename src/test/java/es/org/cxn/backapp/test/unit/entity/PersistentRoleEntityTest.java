@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.entity;
 
 /*-
@@ -26,6 +25,7 @@ package es.org.cxn.backapp.test.unit.entity;
  * THE SOFTWARE.
  * #L%
  */
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -44,9 +44,15 @@ import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
 /**
  * Unit tests for {@link PersistentRoleEntity}.
  *
+ * <p>
  * This class contains unit tests to verify the functionality and behavior of
  * the {@link PersistentRoleEntity} class, which represents roles assigned to
- * users in the application.
+ * users in the application, including default values, role name constructor,
+ * getter/setter accessors, user collection immutability, and
+ * {@link PersistentRoleEntity#toString()}.
+ * </p>
+ *
+ * @see PersistentRoleEntity
  */
 class PersistentRoleEntityTest {
 
@@ -56,11 +62,25 @@ class PersistentRoleEntityTest {
      */
     private PersistentRoleEntity roleEntity;
 
+    /**
+     * Default constructor for the test class.
+     */
+    PersistentRoleEntityTest() {
+        // Default constructor
+    }
+
+    /**
+     * Initializes a fresh {@link PersistentRoleEntity} instance before each test.
+     */
     @BeforeEach
     void setUp() {
         roleEntity = new PersistentRoleEntity();
     }
 
+    /**
+     * Verifies that {@link PersistentRoleEntity#PersistentRoleEntity(UserRoleName)}
+     * initializes the role name as expected.
+     */
     @Test
     void testConstructorWithName() {
         PersistentRoleEntity customRole = new PersistentRoleEntity(UserRoleName.ROLE_ADMIN);
@@ -68,6 +88,10 @@ class PersistentRoleEntityTest {
                 "Role name should be initialized correctly by the constructor.");
     }
 
+    /**
+     * Verifies default field values on a newly instantiated
+     * {@link PersistentRoleEntity}.
+     */
     @Test
     void testDefaultValues() {
         assertNotNull(roleEntity);
@@ -77,6 +101,10 @@ class PersistentRoleEntityTest {
         assertTrue(roleEntity.getUsers().isEmpty(), "Default users set should be empty.");
     }
 
+    /**
+     * Verifies that the set returned by {@link PersistentRoleEntity#getUsers()} is
+     * unmodifiable.
+     */
     @Test
     void testGetUsersUnmodifiable() {
         Set<PersistentUserEntity> users = new HashSet<>();
@@ -89,6 +117,10 @@ class PersistentRoleEntityTest {
                 "Users set should be unmodifiable.");
     }
 
+    /**
+     * Verifies {@link PersistentRoleEntity#setIdentifier(Integer)} and
+     * {@link PersistentRoleEntity#getIdentifier()}.
+     */
     @Test
     void testSetAndGetIdentifier() {
         final int roleIdentifier = 100;
@@ -96,12 +128,20 @@ class PersistentRoleEntityTest {
         assertEquals(roleIdentifier, roleEntity.getIdentifier(), "Identifier should be updated correctly.");
     }
 
+    /**
+     * Verifies {@link PersistentRoleEntity#setName(UserRoleName)} and
+     * {@link PersistentRoleEntity#getName()}.
+     */
     @Test
     void testSetAndGetName() {
         roleEntity.setName(UserRoleName.ROLE_ADMIN);
         assertEquals(UserRoleName.ROLE_ADMIN, roleEntity.getName(), "Role name should be updated correctly.");
     }
 
+    /**
+     * Verifies {@link PersistentRoleEntity#setUsers(Set)} and
+     * {@link PersistentRoleEntity#getUsers()} with multiple users.
+     */
     @Test
     void testSetAndGetUsers() {
         Set<PersistentUserEntity> users = new HashSet<>();
@@ -119,6 +159,10 @@ class PersistentRoleEntityTest {
         assertTrue(roleEntity.getUsers().contains(user2), "Users set should contain user2.");
     }
 
+    /**
+     * Verifies that {@link PersistentRoleEntity#toString()} returns the expected
+     * string representation.
+     */
     @Test
     void testToString() {
         roleEntity.setIdentifier(1);

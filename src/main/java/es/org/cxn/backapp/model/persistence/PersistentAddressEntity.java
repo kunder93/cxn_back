@@ -1,6 +1,23 @@
 
 package es.org.cxn.backapp.model.persistence;
 
+import java.io.Serial;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapsId;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+
+import es.org.cxn.backapp.model.AddressEntity;
+import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
+
+import lombok.Data;
 /*-
  * #%L
  * back-app
@@ -27,28 +44,11 @@ package es.org.cxn.backapp.model.persistence;
  * #L%
  */
 
-import es.org.cxn.backapp.model.AddressEntity;
-import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.MapsId;
-import jakarta.persistence.OneToOne;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
-import lombok.Data;
-
-import java.io.Serial;
-
 /**
  * Entity representing an address in the system.
  * <p>
- * This class uses JPA annotations for mapping the entity to the database. It is
- * equipped with Lombok annotations to generate getters, setters, and other
- * boilerplate code.
+ * This class uses JPA annotations for mapping the entity to the database. It is equipped with Lombok annotations to
+ * generate getters, setters, and other boilerplate code.
  * </p>
  *
  * @author Santiago Paz Perez

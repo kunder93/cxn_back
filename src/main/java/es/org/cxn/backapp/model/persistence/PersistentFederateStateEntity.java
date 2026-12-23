@@ -30,10 +30,6 @@ package es.org.cxn.backapp.model.persistence;
 import java.io.Serial;
 import java.time.LocalDate;
 
-import es.org.cxn.backapp.model.FederateState;
-import es.org.cxn.backapp.model.FederateStateEntity;
-import es.org.cxn.backapp.model.persistence.payments.PersistentPaymentsEntity;
-import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -42,22 +38,25 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+
+import es.org.cxn.backapp.model.FederateState;
+import es.org.cxn.backapp.model.FederateStateEntity;
+import es.org.cxn.backapp.model.persistence.payments.PersistentPaymentsEntity;
+import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
+
 import lombok.Data;
 
 /**
  * Entity representing federative user data in the system.
  *
  * <p>
- * This class uses JPA annotations for mapping the entity to the database. It is
- * equipped with Lombok annotations to generate getters, setters, and other
- * boilerplate code.
+ * This class uses JPA annotations for mapping the entity to the database. It is equipped with Lombok annotations to
+ * generate getters, setters, and other boilerplate code.
  * </p>
  *
  * <p>
- * Each instance of this class corresponds to a record in the
- * "user_federative_data" table, storing information about a user's federate
- * state, including their DNI images, renewal status, last update date, and
- * associated user.
+ * Each instance of this class corresponds to a record in the "user_federative_data" table, storing information about a
+ * user's federate state, including their DNI images, renewal status, last update date, and associated user.
  * </p>
  *
  * @author Santiago Paz Perez
@@ -68,17 +67,16 @@ import lombok.Data;
 public class PersistentFederateStateEntity implements FederateStateEntity {
 
     /**
-     * The length of the user's DNI (Documento Nacional de Identidad). This constant
-     * is used to define the maximum allowed length for the user's DNI field in the
-     * database and throughout the application. The standard length for a DNI in
-     * this system is 10 characters.
+     * The length of the user's DNI (Documento Nacional de Identidad). This constant is used to define the maximum
+     * allowed length for the user's DNI field in the database and throughout the application. The standard length for a
+     * DNI in this system is 10 characters.
      */
     private static final int USER_DNI_LENGTH = 10;
+
     /**
-     * The maximum length allowed for the URL of the DNI images. This constant
-     * defines the maximum allowed length for the URLs of the front and back images
-     * of the user's DNI. These URLs are stored in the database and must conform to
-     * a standard length, which is set to 150 characters for this system.
+     * The maximum length allowed for the URL of the DNI images. This constant defines the maximum allowed length for
+     * the URLs of the front and back images of the user's DNI. These URLs are stored in the database and must conform
+     * to a standard length, which is set to 150 characters for this system.
      */
     private static final int IMAGE_URL_LENGTH = 150;
 
@@ -89,8 +87,7 @@ public class PersistentFederateStateEntity implements FederateStateEntity {
     private static final long serialVersionUID = 1L;
 
     /**
-     * The unique identifier for this federative user data, corresponding to the
-     * user's DNI.
+     * The unique identifier for this federative user data, corresponding to the user's DNI.
      *
      */
     @Id
@@ -157,14 +154,12 @@ public class PersistentFederateStateEntity implements FederateStateEntity {
     }
 
     /**
-     * Constructs a {@link PersistentFederateStateEntity} with the specified
-     * parameters.
+     * Constructs a {@link PersistentFederateStateEntity} with the specified parameters.
      *
      * @param usrDni             the unique identifier (DNI) for the user
      * @param frontImageUrl      the URL of the front side image of the user's DNI
      * @param backImageUrl       the URL of the back side image of the user's DNI
-     * @param isAutomaticRenewal whether the user's membership is automatically
-     *                           renewed
+     * @param isAutomaticRenewal whether the user's membership is automatically renewed
      * @param lastUpdate         the date when the user's DNI data was last updated
      * @param federateStatus     the current state of the user's federate status
      */

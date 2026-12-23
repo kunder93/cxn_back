@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.response;
 
 /*-
@@ -41,8 +40,28 @@ import es.org.cxn.backapp.model.form.responses.ChessQuestionResponse;
 import es.org.cxn.backapp.model.form.responses.ChessQuestionsListResponse;
 import es.org.cxn.backapp.model.persistence.PersistentChessQuestionEntity;
 
+/**
+ * Unit tests for {@link ChessQuestionsListResponse}.
+ *
+ * <p>
+ * Verifies constructor handling for {@code null} and valid collections,
+ * defensive copying (immutability), and mapping via the static factory method
+ * {@link ChessQuestionsListResponse#from(Collection)}.
+ * </p>
+ */
 class ChessQuestionListResponseTest {
 
+    /**
+     * Default constructor for the test class.
+     */
+    ChessQuestionListResponseTest() {
+        // Default constructor
+    }
+
+    /**
+     * Verifies that passing a {@code null} collection to the constructor results
+     * in an empty list instead of throwing an exception or storing {@code null}.
+     */
     @Test
     void testConstructorWithNullCollection() {
         // When
@@ -52,13 +71,18 @@ class ChessQuestionListResponseTest {
         assertEquals(Collections.emptyList(), response.chessQuestionList());
     }
 
+    /**
+     * Verifies that constructing a {@link ChessQuestionsListResponse} with a valid
+     * collection preserves all {@link ChessQuestionResponse} elements and their
+     * order.
+     */
     @Test
     void testConstructorWithValidCollection() {
         // Given
         ChessQuestionResponse question1 = new ChessQuestionResponse(1, "user1@example.com", "Tactics", "Forks",
-                "How to spot forks?", LocalDateTime.now(), true);
+                "How to spot forks?", LocalDateTime.now(), true, false);
         ChessQuestionResponse question2 = new ChessQuestionResponse(2, "user2@example.com", "Strategy",
-                "Pawn Structure", "Best pawn structures?", LocalDateTime.now(), false);
+                "Pawn Structure", "Best pawn structures?", LocalDateTime.now(), false, false);
 
         Collection<ChessQuestionResponse> chessQuestions = List.of(question1, question2);
 
@@ -70,11 +94,16 @@ class ChessQuestionListResponseTest {
         assertEquals(List.copyOf(chessQuestions), response.chessQuestionList());
     }
 
+    /**
+     * Verifies that {@link ChessQuestionsListResponse#chessQuestionList()} returns
+     * an unmodifiable defensive copy that throws
+     * {@link UnsupportedOperationException} when modified.
+     */
     @Test
     void testDefensiveCopy() {
         // Given
         ChessQuestionResponse question = new ChessQuestionResponse(1, "user@example.com", "Tactics", "Pins",
-                "What is a pin?", LocalDateTime.now(), false);
+                "What is a pin?", LocalDateTime.now(), false, false);
         Collection<ChessQuestionResponse> chessQuestions = List.of(question);
 
         // When
@@ -86,6 +115,10 @@ class ChessQuestionListResponseTest {
         });
     }
 
+    /**
+     * Verifies that {@link ChessQuestionsListResponse#from(Collection)} returns a
+     * response with an empty list when given an empty collection of entities.
+     */
     @Test
     void testStaticFactoryMethodWithEmptyEntities() {
         // When
@@ -95,13 +128,18 @@ class ChessQuestionListResponseTest {
         assertEquals(0, response.chessQuestionList().size());
     }
 
+    /**
+     * Verifies that {@link ChessQuestionsListResponse#from(Collection)} correctly
+     * maps a collection of {@link PersistentChessQuestionEntity} instances into
+     * {@link ChessQuestionResponse} elements.
+     */
     @Test
     void testStaticFactoryMethodWithValidEntities() {
         // Given
         PersistentChessQuestionEntity entity1 = new PersistentChessQuestionEntity(1, "Tactics", "Forks",
-                "How to spot forks?", "user1@example.com", LocalDateTime.now(), true);
+                "How to spot forks?", "user1@example.com", LocalDateTime.now(), true, false);
         PersistentChessQuestionEntity entity2 = new PersistentChessQuestionEntity(2, "Strategy", "Pawn Structure",
-                "Best pawn structures?", "user2@example.com", LocalDateTime.now(), false);
+                "Best pawn structures?", "user2@example.com", LocalDateTime.now(), false, false);
 
         Collection<PersistentChessQuestionEntity> entities = List.of(entity1, entity2);
 

@@ -32,21 +32,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Set;
 
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
-
-import es.org.cxn.backapp.model.form.requests.team.CreateTeamRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
 
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import es.org.cxn.backapp.model.form.requests.team.CreateTeamRequest;
+
 /**
  * Unit test class for {@link CreateTeamRequest}.
  *
- * This class verifies the validation constraints on the
- * {@code CreateTeamRequest} object, including non-null, non-blank, and maximum
- * length restrictions.
+ * This class verifies the validation constraints on the {@code CreateTeamRequest} object, including non-null,
+ * non-blank, and maximum length restrictions.
  */
 final class CreateTeamRequestTest {
 
@@ -54,6 +54,13 @@ final class CreateTeamRequestTest {
      * Validator instance.
      */
     private static Validator validator;
+
+    /**
+     * Default constructor for the test class.
+     */
+    CreateTeamRequestTest() {
+        // Default constructor
+    }
 
     /**
      * Sets up the validator before running the tests.
@@ -85,13 +92,13 @@ final class CreateTeamRequestTest {
     }
 
     /**
-     * Tests that a category exceeding the maximum length of 255 characters does not
-     * pass validation.
+     * Tests that a category exceeding the maximum length of 255 characters does not pass validation.
      */
     @Test
     void testCategoryTooLong() {
+        final int exceedingCategoryLength = 256;
 
-        String longCategory = "a".repeat(256);
+        String longCategory = "a".repeat(exceedingCategoryLength);
         CreateTeamRequest request = new CreateTeamRequest("Valid Name", "Valid Description", longCategory);
         Set<ConstraintViolation<CreateTeamRequest>> violations = validator.validate(request);
         assertFalse(violations.isEmpty(), "Expected validation error for category length");
@@ -118,8 +125,7 @@ final class CreateTeamRequestTest {
     }
 
     /**
-     * Tests that a description exceeding the maximum length of 255 characters does
-     * not pass validation.
+     * Tests that a description exceeding the maximum length of 255 characters does not pass validation.
      */
     @Test
     void testDescriptionTooLong() {
@@ -151,8 +157,7 @@ final class CreateTeamRequestTest {
     }
 
     /**
-     * Tests that a name exceeding the maximum length of 100 characters does not
-     * pass validation.
+     * Tests that a name exceeding the maximum length of 100 characters does not pass validation.
      */
     @Test
     void testNameTooLong() {
@@ -164,8 +169,7 @@ final class CreateTeamRequestTest {
     }
 
     /**
-     * Tests that a valid {@link CreateTeamRequest} object passes validation without
-     * any errors.
+     * Tests that a valid {@link CreateTeamRequest} object passes validation without any errors.
      */
     @Test
     void testValidRequest() {

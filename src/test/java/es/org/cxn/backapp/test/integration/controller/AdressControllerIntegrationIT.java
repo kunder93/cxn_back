@@ -33,8 +33,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.context.ActiveProfiles;
@@ -50,16 +50,14 @@ import es.org.cxn.backapp.service.impl.storage.DefaultImageStorageService;
 
 /**
  * Integration tests for the AddressController.
- *
+ * 
  * <p>
- * These tests verify that the REST endpoints related to address data retrieval
- * work as expected.
+ * These tests verify that the REST endpoints related to address data retrieval work as expected.
  * </p>
  *
  * <p>
- * It covers scenarios such as retrieving the list of countries, validating the
- * number of subdivisions for a specific country, and handling cases where a
- * non-existing country code is requested.
+ * It covers scenarios such as retrieving the list of countries, validating the number of subdivisions for a specific
+ * country, and handling cases where a non-existing country code is requested.
  * </p>
  *
  * @author Santiago Paz
@@ -72,8 +70,8 @@ class AdressControllerIntegrationIT {
      * The URL endpoint for retrieving the list of countries.
      *
      * <p>
-     * This constant is used in the test methods to send GET requests to the
-     * endpoint that returns the list of available countries.
+     * This constant is used in the test methods to send GET requests to the endpoint that returns the list of available
+     * countries.
      * </p>
      */
     private static final String GET_COUNTRIES_URL = "/api/address/getCountries";
@@ -82,17 +80,18 @@ class AdressControllerIntegrationIT {
      * The expected number of countries returned by the API.
      *
      * <p>
-     * This constant represents the number of countries that should be returned by
-     * the API when the {@code GET_COUNTRIES_URL} endpoint is called.
+     * This constant represents the number of countries that should be returned by the API when the
+     * {@code GET_COUNTRIES_URL} endpoint is called.
      * </p>
      */
     private static final int COUNTRIES_COUNT = 2;
+
     /**
      * The expected number of subdivisions for Spain.
      *
      * <p>
-     * This constant represents the number of subdivisions that should be returned
-     * by the API for Spain when its country code is used in a request.
+     * This constant represents the number of subdivisions that should be returned by the API for Spain when its country
+     * code is used in a request.
      * </p>
      */
     private static final int SPAIN_SUBDIVISIONS = 50;
@@ -116,12 +115,11 @@ class AdressControllerIntegrationIT {
     private JavaMailSender javaMailSender;
 
     /**
-     * Used to simulate HTTP requests and perform assertions on the results within
-     * the test cases.
+     * Used to simulate HTTP requests and perform assertions on the results within the test cases.
      *
      * <p>
-     * It allows the tests to be run in a way that simulates sending requests to the
-     * application's controllers without needing to start a full HTTP server.
+     * It allows the tests to be run in a way that simulates sending requests to the application's controllers without
+     * needing to start a full HTTP server.
      * </p>
      */
     @Autowired
@@ -134,6 +132,11 @@ class AdressControllerIntegrationIT {
         super();
     }
 
+    /**
+     * Registers dynamic Spring mail properties for integration tests before the application context is initialized.
+     *
+     * @param registry the dynamic property registry used to override mail properties
+     */
     @DynamicPropertySource
     static void setProperties(final DynamicPropertyRegistry registry) {
         registry.add("spring.mail.host", () -> "localhost");
@@ -146,8 +149,8 @@ class AdressControllerIntegrationIT {
      * Tests if the number of countries retrieved by the API is correct.
      *
      * <p>
-     * It sends a GET request to the endpoint that returns the list of countries and
-     * verifies that the size of the list matches the expected count.
+     * It sends a GET request to the endpoint that returns the list of countries and verifies that the size of the list
+     * matches the expected count.
      * </p>
      *
      * @throws Exception if the request fails.
@@ -164,9 +167,8 @@ class AdressControllerIntegrationIT {
      * Tests the API response when a non-existing country code is requested.
      *
      * <p>
-     * It sends a GET request to the endpoint that returns the list of subdivisions
-     * for a country, using a code that doesn't exist. The test verifies that a bad
-     * request response is returned.
+     * It sends a GET request to the endpoint that returns the list of subdivisions for a country, using a code that
+     * doesn't exist. The test verifies that a bad request response is returned.
      * </p>
      *
      * @throws Exception if the request fails.
@@ -186,8 +188,8 @@ class AdressControllerIntegrationIT {
      * Tests if the number of subdivisions for Spain is correct.
      *
      * <p>
-     * It sends a GET request to the endpoint that returns the list of subdivisions
-     * for Spain and verifies that the size of the list matches the expected count.
+     * It sends a GET request to the endpoint that returns the list of subdivisions for Spain and verifies that the size
+     * of the list matches the expected count.
      * </p>
      *
      * @throws Exception if the request fails.

@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.services;
 
 /*-
@@ -36,11 +35,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import es.org.cxn.backapp.model.persistence.PersistentChessQuestionEntity;
-import es.org.cxn.backapp.repository.ChessQuestionEntityRepository;
-import es.org.cxn.backapp.service.exceptions.ChessQuestionServiceException;
-import es.org.cxn.backapp.service.impl.DefaultChessQuestionService;
-
 import java.time.LocalDateTime;
 import java.util.Optional;
 
@@ -51,6 +45,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import es.org.cxn.backapp.model.persistence.PersistentChessQuestionEntity;
+import es.org.cxn.backapp.repository.ChessQuestionEntityRepository;
+import es.org.cxn.backapp.service.exceptions.ChessQuestionServiceException;
+import es.org.cxn.backapp.service.impl.DefaultChessQuestionService;
+
 /**
  * Unit tests for the {@link DefaultChessQuestionService} class.
  *
@@ -59,143 +58,170 @@ import org.mockito.junit.jupiter.MockitoExtension;
  * such as adding a chess question, changing the "seen" status of a chess
  * question, and handling cases where the chess question is not found.
  *
- * <p>Each test verifies that the service methods interact correctly with the
+ * <p>
+ * Each test verifies that the service methods interact correctly with the
  * {@link ChessQuestionEntityRepository} and that the service's behavior aligns
- * with the expected outcomes.</p>
+ * with the expected outcomes.
+ * </p>
  *
  * @author Santi
  */
 @ExtendWith(MockitoExtension.class)
 class ChessQuestionServiceTest {
-  /**
-   * Mock instance of {@link ChessQuestionEntityRepository} to simulate
-   * repository behavior for testing purposes.
-   */
-  @Mock
-  private ChessQuestionEntityRepository mockRepository;
 
-  /**
-   * Instance of {@link DefaultChessQuestionService} with mocks injected.
-   * This service is under test in this class.
-   */
-  @InjectMocks
-  private DefaultChessQuestionService chessQuestionService;
-  /**
-   * First chess question identifier.
-   */
-  private static final Integer CHESS_QUESTION_ID = 1;
+      /**
+       * First chess question identifier.
+       */
+      private static final Integer CHESS_QUESTION_ID = 1;
 
-  /**
-   * First chess question topic.
-   */
-  private static final String CHESS_QUESTION_TOPIC = "class test";
+      /**
+       * First chess question topic.
+       */
+      private static final String CHESS_QUESTION_TOPIC = "class test";
 
-  /**
-   * First chess question message content.
-   */
-  private static final String CHESS_QUESTION_MESSAGE =
-        "My son wanna get into class, where is located?";
+      /**
+       * First chess question message content.
+       */
+      private static final String CHESS_QUESTION_MESSAGE = "My son wanna get into class, where is located?";
 
-  /**
-   * First chess question category.
-   */
-  private static final String CHESS_QUESTION_CATEGORY = "Kids class";
+      /**
+       * First chess question category.
+       */
+      private static final String CHESS_QUESTION_CATEGORY = "Kids class";
 
-  /**
-   * First chess question email.
-   */
-  private static final String CHESS_QUESTION_EMAIL = "firstEmail@email.es";
+      /**
+       * First chess question email.
+       */
+      private static final String CHESS_QUESTION_EMAIL = "firstEmail@email.es";
 
-  /**
-   * Chess question date. When question was done.
-   */
-  private static final LocalDateTime CHESS_QUESTION_DATE = LocalDateTime.now();
+      /**
+       * Chess question date. When question was done.
+       */
+      private static final LocalDateTime CHESS_QUESTION_DATE = LocalDateTime.now();
 
-  /**
-   * State for check if question has been seen.
-   */
-  private static final boolean CHESS_QUESTION_SEEN = false;
+      /**
+       * State for check if question has been seen.
+       */
+      private static final boolean CHESS_QUESTION_SEEN = false;
 
-  private PersistentChessQuestionEntity createTestEntity() {
-    return PersistentChessQuestionEntity.builder().email(CHESS_QUESTION_EMAIL)
-          .category(CHESS_QUESTION_CATEGORY).topic(CHESS_QUESTION_TOPIC)
-          .date(CHESS_QUESTION_DATE).message(CHESS_QUESTION_MESSAGE)
-          .seen(CHESS_QUESTION_SEEN).build();
-  }
+      /**
+       * Mock instance of {@link ChessQuestionEntityRepository} to simulate
+       * repository behavior for testing purposes.
+       */
+      @Mock
+      private ChessQuestionEntityRepository mockRepository;
 
-  @Test
-  void testAdd() {
-    var expectedEntity = createTestEntity();
+      /**
+       * Instance of {@link DefaultChessQuestionService} with mocks injected.
+       * This service is under test in this class.
+       */
+      @InjectMocks
+      private DefaultChessQuestionService chessQuestionService;
 
-    when(mockRepository.save(any(PersistentChessQuestionEntity.class)))
-          .thenReturn(expectedEntity);
+      /**
+       * Default constructor for the test class.
+       */
+      ChessQuestionServiceTest() {
+            // Default constructor
+      }
 
-    var actualEntity = chessQuestionService.add(
-          CHESS_QUESTION_EMAIL, CHESS_QUESTION_CATEGORY, CHESS_QUESTION_TOPIC,
-          CHESS_QUESTION_MESSAGE
-    );
+      /**
+       * Creates a sample {@link PersistentChessQuestionEntity} populated with test
+       * constants.
+       *
+       * @return a sample chess question entity for test assertions and stubbing
+       */
+      private PersistentChessQuestionEntity createTestEntity() {
+            return PersistentChessQuestionEntity.builder().email(CHESS_QUESTION_EMAIL)
+                        .category(CHESS_QUESTION_CATEGORY).topic(CHESS_QUESTION_TOPIC)
+                        .date(CHESS_QUESTION_DATE).message(CHESS_QUESTION_MESSAGE)
+                        .seen(CHESS_QUESTION_SEEN).build();
+      }
 
-    assertThat(actualEntity).as(
-          "The returned entity should match the expected entity with "
-                + "email: %s, category: %s, topic: %s, and message: %s",
-          CHESS_QUESTION_EMAIL, CHESS_QUESTION_CATEGORY, CHESS_QUESTION_TOPIC,
-          CHESS_QUESTION_MESSAGE
-    ).isEqualTo(expectedEntity);
-    verify(mockRepository, times(1))
-          .save(
-                argThat(
-                      entity -> CHESS_QUESTION_EMAIL.equals(entity.getEmail())
-                            && CHESS_QUESTION_CATEGORY
-                                  .equals(entity.getCategory())
-                            && CHESS_QUESTION_TOPIC.equals(entity.getTopic())
-                            && CHESS_QUESTION_MESSAGE
-                                  .equals(entity.getMessage())
-                )
-          );
-  }
+      /**
+       * Verifies that {@link DefaultChessQuestionService#add} persists a new
+       * {@link PersistentChessQuestionEntity} with the supplied fields and returns
+       * the
+       * saved entity.
+       */
+      @Test
+      void testAdd() {
+            var expectedEntity = createTestEntity();
 
-  @Test
-  void testChangeChessQuestionSeen() throws ChessQuestionServiceException {
-    // Arrange
-    var mockEntity = new PersistentChessQuestionEntity();
-    mockEntity.setIdentifier(CHESS_QUESTION_ID);
-    mockEntity.setSeen(CHESS_QUESTION_SEEN); // Set the initial value as needed
+            when(mockRepository.save(any(PersistentChessQuestionEntity.class)))
+                        .thenReturn(expectedEntity);
 
-    when(mockRepository.findById(CHESS_QUESTION_ID))
-          .thenReturn(Optional.of(mockEntity));
-    when(mockRepository.save(any(PersistentChessQuestionEntity.class)))
-          .thenReturn(mockEntity);
+            var actualEntity = chessQuestionService.add(
+                        CHESS_QUESTION_EMAIL, CHESS_QUESTION_CATEGORY, CHESS_QUESTION_TOPIC,
+                        CHESS_QUESTION_MESSAGE);
 
-    // Act
-    var updatedEntity =
-          chessQuestionService.changeChessQuestionSeen(CHESS_QUESTION_ID);
+            assertThat(actualEntity).as(
+                        "The returned entity should match the expected entity with "
+                                    + "email: %s, category: %s, topic: %s, and message: %s",
+                        CHESS_QUESTION_EMAIL, CHESS_QUESTION_CATEGORY, CHESS_QUESTION_TOPIC,
+                        CHESS_QUESTION_MESSAGE).isEqualTo(expectedEntity);
+            verify(mockRepository, times(1))
+                        .save(
+                                    argThat(
+                                                entity -> CHESS_QUESTION_EMAIL.equals(entity.getEmail())
+                                                            && CHESS_QUESTION_CATEGORY
+                                                                        .equals(entity.getCategory())
+                                                            && CHESS_QUESTION_TOPIC.equals(entity.getTopic())
+                                                            && CHESS_QUESTION_MESSAGE
+                                                                        .equals(entity.getMessage())));
+      }
 
-    // Assert
-    Assertions.assertTrue(
-          updatedEntity.isSeen(),
-          "Expected the 'seen' property of the updated entity to be true"
-    );
+      /**
+       * Verifies that {@link DefaultChessQuestionService#changeChessQuestionSeen}
+       * toggles the seen flag to {@code true} and persists the updated entity when
+       * the question exists.
+       *
+       * @throws ChessQuestionServiceException if updating the chess question fails
+       */
+      @Test
+      void testChangeChessQuestionSeen() throws ChessQuestionServiceException {
+            // Arrange
+            var mockEntity = new PersistentChessQuestionEntity();
+            mockEntity.setIdentifier(CHESS_QUESTION_ID);
+            mockEntity.setSeen(CHESS_QUESTION_SEEN); // Set the initial value as needed
 
-    verify(mockRepository, times(1)).findById(CHESS_QUESTION_ID);
-    verify(mockRepository, times(1)).save(mockEntity);
-  }
+            when(mockRepository.findById(CHESS_QUESTION_ID))
+                        .thenReturn(Optional.of(mockEntity));
+            when(mockRepository.save(any(PersistentChessQuestionEntity.class)))
+                        .thenReturn(mockEntity);
 
-  @Test
-  void testChangeChessQuestionSeenQuestionNotFound() {
-    // Arrange
-    var chessQuestionId = CHESS_QUESTION_ID;
-    when(mockRepository.findById(chessQuestionId)).thenReturn(Optional.empty());
+            // Act
+            var updatedEntity = chessQuestionService.changeChessQuestionSeen(CHESS_QUESTION_ID);
 
-    // Act & Assert
-    assertThrows(
-          ChessQuestionServiceException.class,
-          () -> chessQuestionService.changeChessQuestionSeen(chessQuestionId),
-          "Expected changeChessQuestionSeen to throw "
-                + "ChessQuestionServiceException when the chess"
-                + " question is not found"
-    );
+            // Assert
+            Assertions.assertTrue(
+                        updatedEntity.isSeen(),
+                        "Expected the 'seen' property of the updated entity to be true");
 
-    verify(mockRepository, times(1)).findById(chessQuestionId);
-    verify(mockRepository, never()).save(any());
-  }
+            verify(mockRepository, times(1)).findById(CHESS_QUESTION_ID);
+            verify(mockRepository, times(1)).save(mockEntity);
+      }
+
+      /**
+       * Verifies that {@link DefaultChessQuestionService#changeChessQuestionSeen}
+       * throws {@link ChessQuestionServiceException} without saving when no question
+       * matches the given identifier.
+       */
+      @Test
+      void testChangeChessQuestionSeenQuestionNotFound() {
+            // Arrange
+            var chessQuestionId = CHESS_QUESTION_ID;
+            when(mockRepository.findById(chessQuestionId)).thenReturn(Optional.empty());
+
+            // Act & Assert
+            assertThrows(
+                        ChessQuestionServiceException.class,
+                        () -> chessQuestionService.changeChessQuestionSeen(chessQuestionId),
+                        "Expected changeChessQuestionSeen to throw "
+                                    + "ChessQuestionServiceException when the chess"
+                                    + " question is not found");
+
+            verify(mockRepository, times(1)).findById(chessQuestionId);
+            verify(mockRepository, never()).save(any());
+      }
 }

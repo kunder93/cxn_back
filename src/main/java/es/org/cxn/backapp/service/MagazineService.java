@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.service;
 
 /*-
@@ -46,13 +45,13 @@ public interface MagazineService {
     /**
      * Adds a new magazine.
      *
-     * @param magazineRequest The {@link AddMagazineRequestDto} containing the new
-     *                        magazine's data.
+     * @param magazineRequest The {@link AddMagazineRequestDto} containing the new magazine's data.
      * @param imageCover      The magazine image cover file.
      * @return The newly created {@link MagazineEntity}.
      * @throws MagazineServiceException If the magazine cannot be added.
      */
-    MagazineEntity add(AddMagazineRequestDto magazineRequest, MultipartFile imageCover) throws MagazineServiceException;
+    MagazineEntity add(AddMagazineRequestDto magazineRequest, MultipartFile imageCover)
+            throws MagazineServiceException;
 
     /**
      * Finds magazine using its ISSN number.
@@ -75,8 +74,7 @@ public interface MagazineService {
     /**
      * Retrieves a list of all magazines.
      *
-     * @return A list of all {@link MagazineDataImageDto} objects representing the
-     *         magazines in the library.
+     * @return A list of all {@link MagazineDataImageDto} objects representing the magazines in the library.
      */
     List<MagazineDataImageDto> getAll();
 

@@ -35,20 +35,17 @@ import es.org.cxn.backapp.model.persistence.payments.PaymentsCategory;
 import es.org.cxn.backapp.model.persistence.payments.PaymentsState;
 
 /**
- * The {@code PaymentsEntity} interface represents a contract for a payment
- * entity in the system. It defines the attributes associated with a payment
- * record that can be implemented by persistent entities.
+ * The {@code PaymentsEntity} interface represents a contract for a payment entity in the system. It defines the
+ * attributes associated with a payment record that can be implemented by persistent entities.
  *
  * <p>
- * Implementations of this interface should provide the necessary getters and
- * setters for the attributes. The attributes include unique identifiers,
- * descriptive metadata, timestamps, monetary amounts, and user associations.
+ * Implementations of this interface should provide the necessary getters and setters for the attributes. The attributes
+ * include unique identifiers, descriptive metadata, timestamps, monetary amounts, and user associations.
  * </p>
  *
  * <p>
- * This interface extends {@code Serializable} to ensure that payment objects
- * can be serialized and deserialized when needed, such as during distributed
- * transactions or caching.
+ * This interface extends {@code Serializable} to ensure that payment objects can be serialized and deserialized when
+ * needed, such as during distributed transactions or caching.
  * </p>
  *
  * <p>
@@ -62,9 +59,8 @@ import es.org.cxn.backapp.model.persistence.payments.PaymentsState;
  * </ul>
  *
  * <p>
- * All fields are expected to have corresponding database columns in persistent
- * implementations, ensuring consistency between the application layer and the
- * database schema.
+ * All fields are expected to have corresponding database columns in persistent implementations, ensuring consistency
+ * between the application layer and the database schema.
  * </p>
  *
  * @author Santiago

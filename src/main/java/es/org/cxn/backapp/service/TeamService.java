@@ -36,8 +36,8 @@ import es.org.cxn.backapp.service.exceptions.TeamServiceException;
 /**
  * Service interface for managing teams and their members.
  * <p>
- * This service provides methods to create, retrieve, update, and delete teams,
- * as well as add or remove members from a team.
+ * This service provides methods to create, retrieve, update, and delete teams, as well as add or remove members from a
+ * team.
  * </p>
  *
  * @author Santiago Paz
@@ -50,8 +50,7 @@ public interface TeamService {
      * @param teamName  the name of the team to which the user will be added.
      * @param userEmail the email of the user to add to the team.
      * @return a {@link TeamInfoDto} representing the updated team information.
-     * @throws TeamServiceException if the team or user does not exist, or if an
-     *                              error occurs while adding the member.
+     * @throws TeamServiceException if the team or user does not exist, or if an error occurs while adding the member.
      */
     TeamInfoDto addAssignedMember(String teamName, String userEmail) throws TeamServiceException;
 
@@ -60,10 +59,8 @@ public interface TeamService {
      *
      * @param userEmail the email of the user to assign the team preference.
      * @param teamName  the name of the team to set as preference.
-     * @return a {@link UserTeamInfoDto} representing the updated user-team
-     *         preference information.
-     * @throws TeamServiceException if the user or team does not exist or if the
-     *                              operation fails.
+     * @return a {@link UserTeamInfoDto} representing the updated user-team preference information.
+     * @throws TeamServiceException if the user or team does not exist or if the operation fails.
      */
     UserTeamInfoDto addOrRemoveTeamPreference(String userEmail, String teamName) throws TeamServiceException;
 
@@ -100,8 +97,7 @@ public interface TeamService {
      * @param teamName  the name of the team from which the user will be removed.
      * @param userEmail the email of the user to remove from the team.
      * @return a {@link TeamInfoDto} representing the updated team information.
-     * @throws TeamServiceException if the team or user does not exist, or if the
-     *                              user is not a member of the team.
+     * @throws TeamServiceException if the team or user does not exist, or if the user is not a member of the team.
      */
     TeamInfoDto removeAssignedMember(String teamName, String userEmail) throws TeamServiceException;
 
@@ -109,20 +105,16 @@ public interface TeamService {
      * Deletes a team and removes all its members.
      *
      * @param teamName the name of the team to delete.
-     * @throws TeamServiceException if the team does not exist or if an error occurs
-     *                              during deletion.
+     * @throws TeamServiceException if the team does not exist or if an error occurs during deletion.
      */
     void removeTeam(String teamName) throws TeamServiceException;
 
     /**
      * Removes the team preference for a specific user.
      *
-     * @param userEmail the email of the user whose team preference is to be
-     *                  removed.
-     * @return a {@link UserTeamInfoDto} representing the updated user-team
-     *         preference state.
-     * @throws TeamServiceException if the user does not exist or if the operation
-     *                              fails.
+     * @param userEmail the email of the user whose team preference is to be removed.
+     * @return a {@link UserTeamInfoDto} representing the updated user-team preference state.
+     * @throws TeamServiceException if the user does not exist or if the operation fails.
      */
     UserTeamInfoDto removeTeamPreference(String userEmail) throws TeamServiceException;
 }

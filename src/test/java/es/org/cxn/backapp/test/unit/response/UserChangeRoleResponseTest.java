@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.response;
 
 /*-
@@ -39,12 +38,32 @@ import org.junit.jupiter.api.Test;
 import es.org.cxn.backapp.model.UserRoleName;
 import es.org.cxn.backapp.model.form.responses.user.UserChangeRoleResponse;
 
+/**
+ * Unit tests for {@link UserChangeRoleResponse}.
+ *
+ * <p>
+ * Verifies constructor initialization with zero, one, two, or multiple
+ * {@link UserRoleName} entries, immutability of
+ * {@link UserChangeRoleResponse#userRoles()},
+ * and defensive copying behavior of {@link UserChangeRoleResponse#userRole()}.
+ * </p>
+ *
+ * @see UserChangeRoleResponse
+ * @see UserRoleName
+ */
 class UserChangeRoleResponseTest {
 
     /**
      * The user name.
      */
     private static final String USER_NAME = "john_doe";
+
+    /**
+     * Default constructor for the test class.
+     */
+    UserChangeRoleResponseTest() {
+        // Default constructor
+    }
 
     /**
      * Helper method to attempt adding a role, throwing an exception if the list is
@@ -56,6 +75,11 @@ class UserChangeRoleResponseTest {
         userRoles.add(UserRoleName.ROLE_PRESIDENTE);
     }
 
+    /**
+     * Verifies that {@link UserChangeRoleResponse} stores the user name and roles
+     * and that {@link UserChangeRoleResponse#userRoles()} returns an unmodifiable
+     * list.
+     */
     @Test
     void testConstructorAndImmutability() {
         final int sizeRolesList = 2;
@@ -77,6 +101,10 @@ class UserChangeRoleResponseTest {
         assertTrue(userRoles.contains(UserRoleName.ROLE_SOCIO));
     }
 
+    /**
+     * Verifies that {@link UserChangeRoleResponse} handles an empty role list while
+     * preserving the user name.
+     */
     @Test
     void testConstructorWithEmptyRoles() {
         final int sizeRolesList = 0;
@@ -91,6 +119,10 @@ class UserChangeRoleResponseTest {
         assertEquals(sizeRolesList, response.userRoles().size());
     }
 
+    /**
+     * Verifies that {@link UserChangeRoleResponse} stores multiple
+     * {@link UserRoleName} entries and preserves the user name.
+     */
     @Test
     void testConstructorWithMultipleRoles() {
         final int numberOfRoles = 3;
@@ -109,6 +141,10 @@ class UserChangeRoleResponseTest {
         assertTrue(response.userRoles().contains(UserRoleName.ROLE_ADMIN));
     }
 
+    /**
+     * Verifies that {@link UserChangeRoleResponse} stores a single
+     * {@link UserRoleName} entry and preserves the user name.
+     */
     @Test
     void testConstructorWithOneRole() {
         final int sizeRolesList = 1;
@@ -124,6 +160,11 @@ class UserChangeRoleResponseTest {
         assertTrue(response.userRoles().contains(UserRoleName.ROLE_ADMIN));
     }
 
+    /**
+     * Verifies that mutating the list returned by
+     * {@link UserChangeRoleResponse#userRole()} does not alter the roles exposed by
+     * {@link UserChangeRoleResponse#userRoles()}.
+     */
     @Test
     void testUserRoleModificationDoesNotAffectOriginal() {
         final int sizeNotModifiedRolesList = 2;
@@ -140,6 +181,10 @@ class UserChangeRoleResponseTest {
         assertFalse(response.userRoles().contains(UserRoleName.ROLE_ADMIN));
     }
 
+    /**
+     * Verifies that {@link UserChangeRoleResponse#userRole()} returns a separate
+     * mutable copy whose modifications do not affect the original role list.
+     */
     @Test
     void testUserRoleReturnsCopy() {
         final int sizeNotModifiedRolesList = 2;

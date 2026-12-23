@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.services;
 
 /*-
@@ -36,6 +35,11 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.util.Optional;
 
+import jakarta.mail.Message.RecipientType;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.internet.MimeMessage;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -44,11 +48,11 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.mail.javamail.JavaMailSender;
 
 import es.org.cxn.backapp.service.impl.DefaultEmailService;
-import jakarta.mail.Message.RecipientType;
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.InternetAddress;
-import jakarta.mail.internet.MimeMessage;
 
+/**
+ * Unit tests for {@link DefaultEmailService} verifying email composition, recipient assignment, and dispatch through
+ * {@link JavaMailSender}.
+ */
 class EmailServiceTest {
 
     /**
@@ -69,6 +73,17 @@ class EmailServiceTest {
     @InjectMocks
     private DefaultEmailService emailService;
 
+    /**
+     * Default constructor for the test class.
+     */
+    EmailServiceTest() {
+        // Default constructor
+    }
+
+    /**
+     * Initializes Mockito mocks and constructs {@link #emailService} with the mocked {@link JavaMailSender} before each
+     * test.
+     */
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
@@ -76,6 +91,13 @@ class EmailServiceTest {
         when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
     }
 
+    /**
+     * Verifies that {@link DefaultEmailService#sendChangeEmail} builds and sends notification messages to both the
+     * previous and new email addresses.
+     *
+     * @throws MessagingException if configuring or sending a MIME message fails
+     * @throws IOException        if an I/O error occurs while building the message
+     */
     @Test
     void testSendChangeEmail() throws MessagingException, IOException {
         // Given
@@ -102,6 +124,13 @@ class EmailServiceTest {
         verify(mailSender, times(2)).send(mimeMessage);
     }
 
+    /**
+     * Verifies that {@link DefaultEmailService#sendPaymentConfirmation} composes and sends a payment confirmation email
+     * with the expected subject and HTML content type.
+     *
+     * @throws MessagingException if configuring or sending the MIME message fails
+     * @throws IOException        if an I/O error occurs while building the message
+     */
     @Test
     void testSendPaymentConfirmation() throws MessagingException, IOException {
         // Given
@@ -123,6 +152,13 @@ class EmailServiceTest {
         verify(mailSender, times(1)).send(mimeMessage);
     }
 
+    /**
+     * Verifies that {@link DefaultEmailService#sendSignUp} creates an HTML email from the club sender address and
+     * dispatches it via {@link JavaMailSender}.
+     *
+     * @throws MessagingException if configuring or sending the MIME message fails
+     * @throws IOException        if an I/O error occurs while building the message
+     */
     @Test
     void testSendSignUpEmail() throws MessagingException, IOException {
         // Given
@@ -140,6 +176,13 @@ class EmailServiceTest {
         verify(mailSender, times(1)).send(mimeMessage);
     }
 
+    /**
+     * Verifies that {@link DefaultEmailService#sendWelcome} composes and sends a welcome email to a new member with the
+     * expected subject and HTML format.
+     *
+     * @throws MessagingException if configuring or sending the MIME message fails
+     * @throws IOException        if an I/O error occurs while building the message
+     */
     @Test
     void testSendWelcome() throws MessagingException, IOException {
         // Given

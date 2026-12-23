@@ -1,6 +1,10 @@
 
 package es.org.cxn.backapp.model.form.requests;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+
 /*-
  * #%L
  * back-app
@@ -28,16 +32,12 @@ package es.org.cxn.backapp.model.form.requests;
  */
 
 import es.org.cxn.backapp.model.persistence.user.UserType;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
 
 /**
  * Represents the form request used to add or remove roles from a user.
  * <p>
- * This is a DTO (Data Transfer Object) used for communication between the view
- * and the controller. The record is immutable and provides built-in
- * implementations for methods such as {@code equals()}, {@code hashCode()}, and
+ * This is a DTO (Data Transfer Object) used for communication between the view and the controller. The record is
+ * immutable and provides built-in implementations for methods such as {@code equals()}, {@code hashCode()}, and
  * {@code toString()}.
  * <p>
  * Includes fields for the user's email and their type (kind of member).
@@ -47,7 +47,11 @@ import jakarta.validation.constraints.NotNull;
  *
  * @author Santiago Paz Perez.
  */
-public record UserChangeKindMemberRequest(@NotEmpty
-@Email String email, @NotNull UserType kindMember) {
+public record UserChangeKindMemberRequest(
+        @NotEmpty
+        @Email
+        String email,
+        @NotNull
+        UserType kindMember) {
 
 }

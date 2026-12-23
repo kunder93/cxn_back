@@ -29,8 +29,7 @@ package es.org.cxn.backapp.model.form.responses.lichess;
 import java.time.LocalDateTime;
 
 /**
- * Represents the response for a Lichess profile, containing the user's general
- * information and game statistics.
+ * Represents the response for a Lichess profile, containing the user's general information and game statistics.
  *
  * @param userName        The user's name.
  * @param lichessUserName The user's nick on Lichess.
@@ -41,8 +40,15 @@ import java.time.LocalDateTime;
  * @param classicalGame   The game information for Classical games.
  * @param puzzleGame      The game information for Puzzle games.
  */
-public record LichessProfileResponse(String userName, String lichessUserName, LocalDateTime lastUpdate, Game blitzGame,
-        Game bulletGame, Game rapidGame, Game classicalGame, Game puzzleGame) {
+public record LichessProfileResponse(
+        String userName,
+        String lichessUserName,
+        LocalDateTime lastUpdate,
+        Game blitzGame,
+        Game bulletGame,
+        Game rapidGame,
+        Game classicalGame,
+        Game puzzleGame) {
 
     /**
      * Represents the game statistics for a specific game type.

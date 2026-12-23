@@ -34,8 +34,8 @@ import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
  * Represents a Team Entity in the application.
  *
  * <p>
- * This interface defines the contract for a team entity, which includes a name,
- * category, description, and a list of users associated with the team.
+ * This interface defines the contract for a team entity, which includes a name, category, description, and a list of
+ * users associated with the team.
  * </p>
  *
  * @see es.org.cxn.backapp.model.persistence.user.PersistentUserEntity
@@ -66,16 +66,14 @@ public interface TeamEntity extends java.io.Serializable {
     /**
      * Retrieves the list of users associated with the team.
      *
-     * @return a list of {@link PersistentUserEntity} objects representing the team
-     *         members.
+     * @return a list of {@link PersistentUserEntity} objects representing the team members.
      */
     List<PersistentUserEntity> getUsersAssigned();
 
     /**
      * Retrieves the list of users that have this team as preferred.
      *
-     * @return a list of {@link PersistentUserEntity} objects representing the team
-     *         members.
+     * @return a list of {@link PersistentUserEntity} objects representing the team members.
      */
     List<PersistentUserEntity> getUsersPreferred();
 
@@ -103,16 +101,14 @@ public interface TeamEntity extends java.io.Serializable {
     /**
      * Sets the list of users associated with the team.
      *
-     * @param users a list of {@link PersistentUserEntity} objects to be associated
-     *              with the team.
+     * @param users a list of {@link PersistentUserEntity} objects to be associated with the team.
      */
     void setUsersAssigned(List<PersistentUserEntity> users);
 
     /**
      * Sets the list of users that have this team as preferred.
      *
-     * @param users a list of {@link PersistentUserEntity} objects to be associated
-     *              with the team.
+     * @param users a list of {@link PersistentUserEntity} objects to be associated with the team.
      */
     void setUsersPreferred(List<PersistentUserEntity> users);
 }

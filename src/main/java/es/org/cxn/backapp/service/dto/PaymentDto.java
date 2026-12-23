@@ -38,26 +38,19 @@ import es.org.cxn.backapp.model.persistence.payments.PersistentPaymentsEntity;
  * Data Transfer Object (DTO) that encapsulates information about a payment.
  *
  * <p>
- * This record is used to expose payment data from the persistence layer to the
- * service and API layers. It provides a read-only projection of the underlying
- * {@link PersistentPaymentsEntity}.
+ * This record is used to expose payment data from the persistence layer to the service and API layers. It provides a
+ * read-only projection of the underlying {@link PersistentPaymentsEntity}.
  * </p>
  *
  * @param id          The unique identifier of the payment.
  * @param title       The title or concept of the payment.
- * @param description A detailed textual description of the payment. May contain
- *                    multi-line or long-form text.
- * @param state       The current processing state of the payment (e.g.,
- *                    PENDING, COMPLETED).
- * @param category    The category under which the payment is classified (e.g.,
- *                    FEE, DONATION).
- * @param paidAt      The timestamp indicating when the payment was made. May be
- *                    {@code null} if not yet paid.
+ * @param description A detailed textual description of the payment. May contain multi-line or long-form text.
+ * @param state       The current processing state of the payment (e.g., PENDING, COMPLETED).
+ * @param category    The category under which the payment is classified (e.g., FEE, DONATION).
+ * @param paidAt      The timestamp indicating when the payment was made. May be {@code null} if not yet paid.
  * @param amount      The monetary amount associated with the payment.
- * @param userDni     The DNI (Documento Nacional de Identidad) of the user
- *                    associated with the payment.
- * @param createdAt   The timestamp indicating when the payment record was
- *                    created.
+ * @param userDni     The DNI (Documento Nacional de Identidad) of the user associated with the payment.
+ * @param createdAt   The timestamp indicating when the payment record was created.
  *
  * @see PersistentPaymentsEntity
  * @see PaymentsCategory
@@ -67,21 +60,17 @@ public record PaymentDto(UUID id, String title, String description, PaymentsStat
         LocalDateTime paidAt, BigDecimal amount, String userDni, LocalDateTime createdAt) {
 
     /**
-     * Constructs a new {@link PaymentDto} instance from the specified
-     * {@link PersistentPaymentsEntity}.
+     * Constructs a new {@link PaymentDto} instance from the specified {@link PersistentPaymentsEntity}.
      *
      * <p>
-     * This constructor is intended to map all relevant fields from the JPA entity
-     * to a DTO suitable for external consumption. All values are directly extracted
-     * from the provided entity. It is expected to be used within a transactional
-     * context, especially when accessing {@code @Lob} fields like
-     * {@code description}.
+     * This constructor is intended to map all relevant fields from the JPA entity to a DTO suitable for external
+     * consumption. All values are directly extracted from the provided entity. It is expected to be used within a
+     * transactional context, especially when accessing {@code @Lob} fields like {@code description}.
      * </p>
      *
-     * @param entity The {@link PersistentPaymentsEntity} to map from. Must not be
-     *               {@code null}.
+     * @param entity The {@link PersistentPaymentsEntity} to map from. Must not be {@code null}.
      */
-    public PaymentDto(PersistentPaymentsEntity entity) {
+    public PaymentDto(final PersistentPaymentsEntity entity) {
         this(entity.getId(), entity.getTitle(), entity.getDescription(), entity.getState(), entity.getCategory(),
                 entity.getPaidAt(), entity.getAmount(), entity.getUserDni(), entity.getCreatedAt());
     }

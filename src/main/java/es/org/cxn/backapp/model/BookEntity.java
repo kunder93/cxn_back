@@ -34,9 +34,8 @@ import java.util.Set;
 import es.org.cxn.backapp.model.persistence.PersistentAuthorEntity;
 
 /**
- * Interface representing a book entity in the library. This interface provides
- * methods to access various details about a book, such as its ISBN number,
- * title, genre, publication year, language, and associated authors.
+ * Interface representing a book entity in the library. This interface provides methods to access various details about
+ * a book, such as its ISBN number, title, genre, publication year, language, and associated authors.
  *
  * @author Santiago Paz.
  */
@@ -45,8 +44,7 @@ public interface BookEntity extends Serializable {
     /**
      * Gets the set of authors associated with the book.
      *
-     * @return A set of {@link PersistentAuthorEntity} representing the authors of
-     *         the book.
+     * @return A set of {@link PersistentAuthorEntity} representing the authors of the book.
      */
     Set<PersistentAuthorEntity> getAuthors();
 

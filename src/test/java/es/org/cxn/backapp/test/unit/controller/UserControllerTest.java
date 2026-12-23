@@ -44,9 +44,10 @@ import java.time.LocalDate;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -61,175 +62,230 @@ import es.org.cxn.backapp.service.exceptions.UserServiceException;
 import es.org.cxn.backapp.service.impl.DefaultUserService;
 
 /**
- * Unit test class for {@link UserController}. This class tests the behavior of
- * the delete user endpoint in the UserController class.
+ * Unit test class for {@link UserController}. This class tests the behavior of the delete user endpoint in the
+ * UserController class.
  */
 @WebMvcTest(UserController.class)
 @AutoConfigureMockMvc(addFilters = false)
 class UserControllerTest {
 
-    /**
-     * The {@link MockMvc} instance used for performing HTTP requests and verifying
-     * the responses.
-     * <p>
-     * {@link MockMvc} is an essential part of Spring's testing framework. It allows
-     * you to perform mock HTTP requests and check the results without needing to
-     * spin up a full server.
-     * </p>
-     */
-    @Autowired
-    private MockMvc mockMvc;
+        /**
+         * JSON payload representing an invalid user update request with a malformed birth date.
+         */
+        private static final String INVALID_USER_JSON = "{\"name\":\"John\",\"firstSurname\":\"Doe\","
+                        + "\"secondSurname\":\"Smith\",\"birthDate\":\"invalid-date\",\"gender\":\"M\"}";
 
-    /**
-     * The {@link UserService} mock bean used to simulate the behavior of the user
-     * service in tests.
-     * <p>
-     * This field is annotated with {@link MockitoBean}, which creates a mock
-     * implementation of {@link UserService} that can be injected into the
-     * controller being tested. It allows us to simulate interactions with the
-     * service layer, such as calling the delete method, without invoking real
-     * logic.
-     * </p>
-     */
-    @MockitoBean
-    private UserService userService;
+        /**
+         * The {@link MockMvc} instance used for performing HTTP requests and verifying the responses.
+         * <p>
+         * {@link MockMvc} is an essential part of Spring's testing framework. It allows you to perform mock HTTP
+         * requests and check the results without needing to spin up a full server.
+         * </p>
+         */
+        @Autowired
+        private MockMvc mockMvc;
 
-    /**
-     * Mock user profile image service for build userController.
-     */
-    @MockitoBean
-    private UserProfileImageService userProfileImageService;
+        /**
+         * The {@link UserService} mock bean used to simulate the behavior of the user service in tests.
+         * <p>
+         * This field is annotated with {@link MockitoBean}, which creates a mock implementation of {@link UserService}
+         * that can be injected into the controller being tested. It allows us to simulate interactions with the service
+         * layer, such as calling the delete method, without invoking real logic.
+         * </p>
+         */
+        @MockitoBean
+        private UserService userService;
 
-    /**
-     * Test case to verify the successful deletion of a user when the user exists.
-     *
-     * <p>
-     * This test mocks the delete operation to perform successfully. It then ensures
-     * that the response status is 200 OK and that the correct success message is
-     * returned.
-     * </p>
-     *
-     * @throws Exception if the mockMvc request fails
-     */
-    @Test
-    @DisplayName("Should permanently delete a user when user exists")
-    @WithMockUser
-    void deleteUserUserExistsReturnsSuccessMessage() throws Exception {
-        // Arrange
-        String userEmail = "testuser@example.com";
-        doNothing().when(userService).delete(userEmail);
+        /**
+         * Mocked {@link UserDetailsService} required by security filters in the {@code @WebMvcTest} slice when service
+         * beans are not loaded.
+         */
+        @MockitoBean
+        private UserDetailsService userDetailsService;
 
-        // Act & Assert
-        mockMvc.perform(delete("/api/user/{userEmail}", userEmail)).andExpect(status().isOk())
-                .andExpect(content().string("User with email " + userEmail + " has been permanently deleted."));
+        /**
+         * Mock user profile image service for build userController.
+         */
+        @MockitoBean
+        private UserProfileImageService userProfileImageService;
 
-        // Verify that the delete method was called
-        verify(userService).delete(userEmail);
-    }
+        /**
+         * Default constructor for the integration test class.
+         */
+        UserControllerTest() {
+                // Default constructor
+        }
 
-    /**
-     * Test case to verify the behavior when attempting to delete a non-existent
-     * user.
-     *
-     * <p>
-     * This test mocks the delete operation to throw a {@link UserServiceException}
-     * with a message indicating that the user was not found. It then ensures that
-     * the response status is 404 Not Found and that the correct error message is
-     * returned.
-     * </p>
-     *
-     * @throws Exception if the mockMvc request fails
-     */
-    @Test
-    @DisplayName("Should return 404 when attempting to delete non-existent user")
-    @WithMockUser
-    void deleteUserUserNotFoundReturns404() throws Exception {
-        // Arrange
-        String userEmail = "nonexistent@example.com";
-        doThrow(new UserServiceException(DefaultUserService.USER_NOT_FOUND_MESSAGE)).when(userService)
-                .delete(userEmail);
+        /**
+         * Test case to verify the successful deletion of a user when the user exists.
+         *
+         * <p>
+         * This test mocks the delete operation to perform successfully. It then ensures that the response status is 200
+         * OK and that the correct success message is returned.
+         * </p>
+         *
+         * @throws Exception if the mockMvc request fails
+         */
+        @Test
+        @DisplayName("Should permanently delete a user when user exists")
+        @WithMockUser
+        void deleteUserUserExistsReturnsSuccessMessage() throws Exception {
+                // Arrange
+                String userEmail = "testuser@example.com";
+                doNothing().when(userService).delete(userEmail);
 
-        // Act & Assert
-        mockMvc.perform(delete("/api/user/{userEmail}", userEmail)).andExpect(status().isNotFound())
-                // Adjust content check to match JSON response
-                .andExpect(jsonPath("$.content").value("404 NOT_FOUND \"User not found.\""))
-                .andExpect(jsonPath("$.status").value("failure"));
-    }
+                // Act & Assert
+                mockMvc.perform(delete("/api/user/{userEmail}", userEmail)).andExpect(status().isOk())
+                                .andExpect(content().string(
+                                                "User with email " + userEmail + " has been permanently deleted."));
 
-    @Test
-    @DisplayName("Should return 400 when invalid data is provided")
-    @WithMockUser
-    void updateUserDataInvalidDataReturnsBadRequest() throws Exception {
-        // Arrange
-        String invalidJson = "{\"name\":\"John\",\"firstSurname\":\"Doe\",\"secondSurname\":\"Smith\",\"birthDate\""
-                + ":\"invalid-date\",\"gender\":\"M\"}";
+                // Verify that the delete method was called
+                verify(userService).delete(userEmail);
+        }
 
-        // Act & Assert
-        mockMvc.perform(post("/api/user").contentType(MediaType.APPLICATION_JSON).content(invalidJson))
-                .andExpect(status().isBadRequest());
+        /**
+         * Test case to verify the behavior when attempting to delete a non-existent user.
+         *
+         * <p>
+         * This test mocks the delete operation to throw a {@link UserServiceException} with a message indicating that
+         * the user was not found. It then ensures that the response status is 404 Not Found and that the correct error
+         * message is returned.
+         * </p>
+         *
+         * @throws Exception if the mockMvc request fails
+         */
+        @Test
+        @DisplayName("Should return 404 when attempting to delete non-existent user")
+        @WithMockUser
+        void deleteUserUserNotFoundReturns404() throws Exception {
+                // Arrange
+                String userEmail = "nonexistent@example.com";
+                doThrow(new UserServiceException(DefaultUserService.USER_NOT_FOUND_MESSAGE)).when(userService)
+                                .delete(userEmail);
 
-    }
+                // Act & Assert
+                mockMvc.perform(delete("/api/user/{userEmail}", userEmail)).andExpect(status().isNotFound())
+                                // Adjust content check to match JSON response
+                                .andExpect(jsonPath("$.content").value("404 NOT_FOUND \"User not found.\""))
+                                .andExpect(jsonPath("$.status").value("failure"));
+        }
 
-    @Test
-    @DisplayName("Should return 400 when user update fails due to service exception")
-    @WithMockUser
-    void updateUserDataServiceExceptionReturnsBadRequest() throws Exception {
-        // Arrange
-        // Mock the service to throw an exception when the update method is called
-        when(userService.update(any(UserServiceUpdateDto.class), anyString()))
-                .thenThrow(new UserServiceException("User update failed"));
+        /**
+         * Verifies that {@code POST /api/user} returns HTTP 400 Bad Request when invalid request payload data is
+         * submitted.
+         *
+         * @throws Exception if performing or asserting the MockMvc request fails
+         */
+        @Test
+        @DisplayName("Should return 400 when invalid data is provided")
+        @WithMockUser
+        void updateUserDataInvalidDataReturnsBadRequest() throws Exception {
+                mockMvc.perform(post("/api/user")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(INVALID_USER_JSON))
+                                .andExpect(status().isBadRequest());
+        }
 
-        final var jsonContent = "{\"name\":\"John\",\"firstSurname\":\"Doe\","
-                + "\"secondSurname\":\"Smith\",\"birthDate\":\"2000-01-01\",\"gender\":\"M\"}";
+        /**
+         * Verifies that {@code POST /api/user} returns HTTP 400 Bad Request and an error payload when
+         * {@link UserService#update} throws a {@link UserServiceException}.
+         *
+         * @throws Exception if performing or asserting the MockMvc request fails
+         */
+        @Test
+        @DisplayName("Should return 400 when user update fails due to service exception")
+        @WithMockUser
+        void updateUserDataServiceExceptionReturnsBadRequest() throws Exception {
+                final String endpoint = "/api/user";
+                final String expectedErrorJson
+                                = "{\"content\":\"400 BAD_REQUEST \\\"User update failed\\\"\",\"status\":\"failure\"}";
 
-        // Act & Assert
-        mockMvc.perform(post("/api/user").contentType(MediaType.APPLICATION_JSON).content(jsonContent))
-                .andExpect(status().isBadRequest()).andExpect(content()
-                        .json("{\"content\":\"400 BAD_REQUEST \\\"User update failed\\\"\",\"status\":\"failure\"}"));
+                // Arrange
+                // Mock the service to throw an exception when the update method is called
+                when(userService.update(any(UserServiceUpdateDto.class), anyString()))
+                                .thenThrow(new UserServiceException("User update failed"));
 
-        // Verify that the update method was called
-        verify(userService).update(any(UserServiceUpdateDto.class), anyString());
-    }
+                final var jsonContent = "{\"name\":\"John\",\"firstSurname\":\"Doe\","
+                                + "\"secondSurname\":\"Smith\",\"birthDate\":\"2000-01-01\",\"gender\":\"M\"}";
 
-    @Test
-    @DisplayName("Should update user data successfully when valid data is provided")
-    @WithMockUser
-    void updateUserDataValidDataReturnsSuccess() throws Exception {
-        // Arrange
-        String userName = "testuser@example.com";
-        final int yearOfBirth = 2000;
-        final int monthOfBirth = 1;
-        final int dayOfBirth = 1;
+                // Act & Assert
+                mockMvc.perform(post(endpoint)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(jsonContent))
+                                .andExpect(status().isBadRequest())
+                                .andExpect(content().json(expectedErrorJson));
 
-        // Create a mock UserEntity to return from the update method
-        PersistentUserEntity userEntity = new PersistentUserEntity();
-        userEntity.setEmail(userName); // Assuming userName is the email
-        UserProfile profile = new UserProfile();
-        profile.setName("John");
-        profile.setFirstSurname("Doe");
-        profile.setSecondSurname("Smith");
-        profile.setBirthDate(LocalDate.of(yearOfBirth, monthOfBirth, dayOfBirth));
-        profile.setGender("M");
-        userEntity.setProfile(profile);
+                // Verify that the update method was called
+                verify(userService).update(any(UserServiceUpdateDto.class), anyString());
+        }
 
-        // Mock the service method to return the userEntity
-        when(userService.update(any(UserServiceUpdateDto.class), anyString())).thenReturn(userEntity);
+        /**
+         * Verifies that {@code POST /api/user} returns HTTP 200 OK, updates the profile via {@link UserService#update},
+         * and returns the serialized user profile when valid data is provided.
+         *
+         * @throws Exception if performing or asserting the MockMvc request fails
+         */
+        @Test
+        @DisplayName("Should update user data successfully when valid data is provided")
+        @WithMockUser
+        void updateUserDataValidDataReturnsSuccess() throws Exception {
+                // Arrange
+                final String userName = "testuser@example.com";
+                final String name = "John";
+                final String firstSurname = "Doe";
+                final String secondSurname = "Smith";
+                final String gender = "M";
+                final LocalDate birthDate = LocalDate.of(2000, 1, 1);
 
-        final var jsonContent = "{\"name\":\"John\",\"firstSurname\":\"Doe\",\"secondSurname\":\"Smith\","
-                + "\"birthDate\":\"2000-01-01\",\"gender\":\"M\"}";
+                final PersistentUserEntity userEntity = new PersistentUserEntity();
+                userEntity.setEmail(userName);
 
-        final var jsonResponse = "{\"name\":\"John\",\"firstSurname\":\"Doe\",\"secondSurname\":\"Smith\",\"birthDate\""
-                + ":\"2000-01-01\",\"gender\":\"M\"}";
+                final UserProfile profile = new UserProfile();
+                profile.setName(name);
+                profile.setFirstSurname(firstSurname);
+                profile.setSecondSurname(secondSurname);
+                profile.setBirthDate(birthDate);
+                profile.setGender(gender);
+                userEntity.setProfile(profile);
 
-        // Act & Assert
-        mockMvc.perform(post("/api/user").contentType(MediaType.APPLICATION_JSON).content(jsonContent))
-                .andExpect(status().isOk()).andExpect(content().json(jsonResponse));
+                when(userService.update(any(UserServiceUpdateDto.class), anyString()))
+                                .thenReturn(userEntity);
 
-        // Verify that the update method was called with the expected parameters
-        verify(userService).update(argThat(dto -> dto.name().equals("John") && dto.firstSurname().equals("Doe")
-                && dto.secondSurname().equals("Smith")
-                && dto.birthDate().equals(LocalDate.of(yearOfBirth, monthOfBirth, dayOfBirth))
-                && dto.gender().equals("M")), anyString());
-    }
+                final String jsonContent = """
+                                {
+                                    "name": "%s",
+                                    "firstSurname": "%s",
+                                    "secondSurname": "%s",
+                                    "birthDate": "%s",
+                                    "gender": "%s"
+                                }
+                                """.formatted(name, firstSurname, secondSurname, birthDate, gender);
+
+                final String jsonResponse = """
+                                {
+                                    "name": "%s",
+                                    "firstSurname": "%s",
+                                    "secondSurname": "%s",
+                                    "birthDate": "%s",
+                                    "gender": "%s"
+                                }
+                                """.formatted(name, firstSurname, secondSurname, birthDate, gender);
+
+                // Act
+                mockMvc.perform(post("/api/user")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(jsonContent))
+                                .andExpect(status().isOk())
+                                .andExpect(content().json(jsonResponse));
+
+                // Assert
+                verify(userService).update(
+                                argThat(dto -> dto.name().equals(name)
+                                                && dto.firstSurname().equals(firstSurname)
+                                                && dto.secondSurname().equals(secondSurname)
+                                                && dto.birthDate().equals(birthDate)
+                                                && dto.gender().equals(gender)),
+                                anyString());
+        }
 
 }

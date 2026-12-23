@@ -28,16 +28,16 @@ package es.org.cxn.backapp.model.persistence;
 
 import java.time.LocalDateTime;
 
-import es.org.cxn.backapp.model.LichessProfileEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import es.org.cxn.backapp.model.LichessProfileEntity;
+
 /**
- * Persistent entity representing a Lichess profile in the database. Contains
- * various game statistics such as Blitz, Bullet, Classical, Rapid, and Puzzle.
- * Implements the {@link LichessProfileEntity} interface.
+ * Persistent entity representing a Lichess profile in the database. Contains various game statistics such as Blitz,
+ * Bullet, Classical, Rapid, and Puzzle. Implements the {@link LichessProfileEntity} interface.
  */
 @Entity
 @Table(name = "lichess_profile")
@@ -141,8 +141,7 @@ public class PersistentLichessProfileEntity implements LichessProfileEntity {
     private Integer classicalRating;
 
     /**
-     * The classical rating deviation (RD), which indicates the accuracy of the
-     * rating.
+     * The classical rating deviation (RD), which indicates the accuracy of the rating.
      */
     @Column(name = "classical_rd")
     private Integer classicalRd;
@@ -212,8 +211,7 @@ public class PersistentLichessProfileEntity implements LichessProfileEntity {
     private Integer puzzleRd;
 
     /**
-     * The puzzle progress, which indicates the user's rating progression in solving
-     * puzzles.
+     * The puzzle progress, which indicates the user's rating progression in solving puzzles.
      */
     @Column(name = "puzzle_prog")
     private Integer puzzleProg;
@@ -233,9 +231,8 @@ public class PersistentLichessProfileEntity implements LichessProfileEntity {
     /**
      * Default constructor for the PersistentLichessProfileEntity class.
      * <p>
-     * This constructor initializes a new instance of the
-     * PersistentLichessProfileEntity class. It is required by JPA and other
-     * frameworks that use reflection for object creation.
+     * This constructor initializes a new instance of the PersistentLichessProfileEntity class. It is required by JPA
+     * and other frameworks that use reflection for object creation.
      * </p>
      */
     public PersistentLichessProfileEntity() {

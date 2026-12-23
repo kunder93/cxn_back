@@ -28,7 +28,6 @@ package es.org.cxn.backapp.service.impl;
  */
 
 import java.util.List;
-import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 
@@ -60,7 +59,7 @@ public final class DefaultAddressService implements AddressService {
     public DefaultAddressService(final CountryEntityRepository repoCountry) {
         super();
 
-        countryRepository = Objects.requireNonNull(repoCountry, "Received a null pointer as country repository");
+        countryRepository = repoCountry;
     }
 
     @Override

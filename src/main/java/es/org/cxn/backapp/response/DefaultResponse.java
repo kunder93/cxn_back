@@ -118,8 +118,9 @@ public class DefaultResponse<T> implements Response<T> {
      */
     @Override
     public final String toString() {
-        StringBuilder sb = new StringBuilder();
+        final StringBuilder sb = new StringBuilder(32);
         sb.append("status=").append(status).append(", content=").append(content);
+
         return sb.toString();
     }
 

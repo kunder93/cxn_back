@@ -1,31 +1,3 @@
-/**
- * Contains unit test classes for response-related components of the
- *  application.
- * <p>
- * This package includes tests for various response classes to ensure that they
- * behave correctly and adhere to the expected format. The classes in
- *  this package typically test the serialization, deserialization, and
- *  the integrity of response data structures.
- * </p>
- *
- * <p>
- * Specifically, this package includes:
- * <ul>
- *     <li>{@link ChessQuestionResponseTest} - Tests for the ChessQuestion
- *     response class.</li>
- *     <li>{@link InvoiceListResponseTest} - Tests for the InvoiceList
- *     response class.</li>
- * </ul>
- * </p>
- *
- * <p>
- * These tests are part of the unit testing suite to validate the response
- * structures in isolation from other components of the application.
- * </p>
- */
-
-package es.org.cxn.backapp.test.unit.response;
-
 /*-
  * #%L
  * back-app
@@ -38,10 +10,10 @@ package es.org.cxn.backapp.test.unit.response;
  * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -51,3 +23,22 @@ package es.org.cxn.backapp.test.unit.response;
  * THE SOFTWARE.
  * #L%
  */
+
+/**
+ * Contains unit test classes for response-related components of the
+ * application.
+ *
+ * <p>
+ * This package includes tests for various response classes to ensure that they
+ * behave correctly and adhere to the expected format. The classes in
+ * this package typically test the serialization, deserialization, and
+ * the integrity of response data structures.
+ * </p>
+ *
+ *
+ * <p>
+ * These tests are part of the unit testing suite to validate the response
+ * structures in isolation from other components of the application.
+ * </p>
+ */
+package es.org.cxn.backapp.test.unit.response;

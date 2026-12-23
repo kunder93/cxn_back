@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.integration.services;
 
 /*-
@@ -58,6 +57,14 @@ import es.org.cxn.backapp.service.exceptions.BookServiceException;
 import es.org.cxn.backapp.service.impl.DefaultBookService;
 import es.org.cxn.backapp.service.impl.storage.DefaultImageStorageService;
 
+/**
+ * Integration tests for {@link DefaultBookService} with a Spring Boot test context and mocked repository and author
+ * dependencies.
+ *
+ * <p>
+ * Verifies book retrieval, removal, and invalid input handling through the {@link BookService} implementation.
+ * </p>
+ */
 @SpringBootTest(classes = { BookEntityRepository.class, BookService.class, DefaultBookService.class,
         ImageStorageService.class, DefaultImageStorageService.class })
 @ActiveProfiles("test")
@@ -66,8 +73,8 @@ final class DefaultBookServiceIT {
     /**
      * ISBN number used for adding a new book in test cases.
      * <p>
-     * This ISBN is used to test the addition of a new book to the repository and to
-     * verify that the service handles book creation correctly.
+     * This ISBN is used to test the addition of a new book to the repository and to verify that the service handles
+     * book creation correctly.
      * </p>
      */
     private static final String ADD_BOOK_ISBN = "3213213214";
@@ -75,9 +82,8 @@ final class DefaultBookServiceIT {
     /**
      * ISBN number for a non-existing book used in test cases.
      * <p>
-     * This ISBN is used to simulate a scenario where a book with the specified
-     * identifier does not exist in the repository, allowing tests to verify how the
-     * service handles the removal or retrieval of non-existing books.
+     * This ISBN is used to simulate a scenario where a book with the specified identifier does not exist in the
+     * repository, allowing tests to verify how the service handles the removal or retrieval of non-existing books.
      * </p>
      */
     private static final String NON_EXISTING_BOOK_ISBN = "1112223331";
@@ -96,8 +102,7 @@ final class DefaultBookServiceIT {
     /**
      * The {@link BookService} bean used in the tests.
      * <p>
-     * This bean is injected into the test class and is used to call service methods
-     * to be tested.
+     * This bean is injected into the test class and is used to call service methods to be tested.
      * </p>
      */
     @Autowired
@@ -106,8 +111,8 @@ final class DefaultBookServiceIT {
     /**
      * Mock of the {@link BookEntityRepository}.
      * <p>
-     * This mock is used to simulate interactions with the book repository without
-     * invoking the actual data access layer.
+     * This mock is used to simulate interactions with the book repository without invoking the actual data access
+     * layer.
      * </p>
      */
     @MockitoBean
@@ -116,18 +121,24 @@ final class DefaultBookServiceIT {
     /**
      * Mock of the {@link AuthorEntityRepository}.
      * <p>
-     * This mock is used to simulate interactions with the author repository without
-     * invoking the actual data access layer.
+     * This mock is used to simulate interactions with the author repository without invoking the actual data access
+     * layer.
      * </p>
      */
     @MockitoBean
     private AuthorEntityRepository authorRepository;
 
     /**
+     * Default constructor for the integration test class.
+     */
+    DefaultBookServiceIT() {
+        // Default constructor
+    }
+
+    /**
      * Initializes the mocks before each test.
      * <p>
-     * This method is called before each test method to set up the mocks and prepare
-     * the test environment.
+     * This method is called before each test method to set up the mocks and prepare the test environment.
      */
     @BeforeEach
     void setUp() {
@@ -136,6 +147,10 @@ final class DefaultBookServiceIT {
 
     }
 
+    /**
+     * Verifies that calling {@link BookService#add} with a {@code null} {@link AddBookRequestDto} throws
+     * {@link NullPointerException}.
+     */
     @Test
     void testAddNullBookRaisesServiceException() {
 
@@ -147,6 +162,12 @@ final class DefaultBookServiceIT {
                 "Null book should raise NullPointerException.");
     }
 
+    /**
+     * Verifies that {@link BookService#find(String)} returns the expected {@link PersistentBookEntity} when the ISBN
+     * exists in the repository.
+     *
+     * @throws BookServiceException if retrieving the book fails
+     */
     @Test
     void testFindBookByISBN() throws BookServiceException {
         var bookOptional = Optional.of(PersistentBookEntity.builder().isbn(ADD_BOOK_ISBN).title("Book 1").build());
@@ -159,6 +180,10 @@ final class DefaultBookServiceIT {
         Assertions.assertEquals(bookFound, bookOptional.get(), "Returned book should match the expected book.");
     }
 
+    /**
+     * Verifies that {@link BookService#find(String)} throws {@link BookServiceException} when given an empty ISBN
+     * string.
+     */
     @Test
     void testFindByIsbnWithNullValue() {
         // Arrange: Prepare the test scenario
@@ -170,6 +195,9 @@ final class DefaultBookServiceIT {
         }, "Null ISBN should raise BookServiceException.");
     }
 
+    /**
+     * Verifies that {@link BookService#remove(String)} deletes an existing book by ISBN from the repository.
+     */
     @Test
     void testRemoveBookWithIsbn() {
         // Arrange
@@ -187,6 +215,10 @@ final class DefaultBookServiceIT {
         verify(libraryRepository, times(1)).deleteById(ADD_BOOK_ISBN);
     }
 
+    /**
+     * Verifies that {@link BookService#remove(String)} throws {@link BookServiceException} when given a {@code null}
+     * ISBN and does not invoke repository deletion.
+     */
     @Test
     void testRemoveBookWithNullIsbn() {
         // Arrange
@@ -201,6 +233,10 @@ final class DefaultBookServiceIT {
         verify(libraryRepository, never()).deleteById(anyString());
     }
 
+    /**
+     * Verifies that {@link BookService#remove(String)} throws {@link BookServiceException} when the target book does
+     * not exist in the repository.
+     */
     @Test
     void testRemoveNonExistingBookByIsbn() {
         // Arrange

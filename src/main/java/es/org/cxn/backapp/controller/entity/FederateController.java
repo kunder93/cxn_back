@@ -1,8 +1,6 @@
 
 package es.org.cxn.backapp.controller.entity;
 
-import java.util.Objects;
-
 /*-
  * #%L
  * back-app
@@ -32,6 +30,8 @@ import java.util.Objects;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -57,22 +57,19 @@ import es.org.cxn.backapp.service.exceptions.PaymentsServiceException;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
 
 /**
- * The FederateController class handles HTTP requests related to federate state
- * management. It provides endpoints for confirming a federate state, federate a
- * member, retrieving federate state data for the authenticated user, updating
+ * The FederateController class handles HTTP requests related to federate state management. It provides endpoints for
+ * confirming a federate state, federate a member, retrieving federate state data for the authenticated user, updating
  * DNI information, and fetching federate state data for all users.
  *
  * <p>
- * This controller supports methods for confirming federate status, federate
- * members with DNI document uploads, and retrieving federate state information.
- * It uses the {@link FederateStateService} to interact with the federate state
+ * This controller supports methods for confirming federate status, federate members with DNI document uploads, and
+ * retrieving federate state information. It uses the {@link FederateStateService} to interact with the federate state
  * business logic.
  * </p>
  *
  * <p>
- * Access control is enforced via {@code @PreAuthorize} annotations to allow
- * only specific roles to confirm federate status or manage auto-renewal
- * settings.
+ * Access control is enforced via {@code @PreAuthorize} annotations to allow only specific roles to confirm federate
+ * status or manage auto-renewal settings.
  * </p>
  *
  * <p>
@@ -86,8 +83,8 @@ import es.org.cxn.backapp.service.exceptions.UserServiceException;
  * </ul>
  *
  * <p>
- * All methods handle exceptions and return appropriate HTTP status codes in
- * case of errors, such as bad requests or access violations.
+ * All methods handle exceptions and return appropriate HTTP status codes in case of errors, such as bad requests or
+ * access violations.
  *
  * @see FederateStateService
  * @see ResponseEntity
@@ -99,14 +96,13 @@ import es.org.cxn.backapp.service.exceptions.UserServiceException;
 public class FederateController {
 
     /**
-     * A service that handles federate state-related operations for users, including
-     * actions such as toggling auto-renewal, confirming or canceling federate
-     * status, federating members with document uploads, and retrieving federate
-     * state information.
+     * A service that handles federate state-related operations for users, including actions such as toggling
+     * auto-renewal, confirming or canceling federate status, federating members with document uploads, and retrieving
+     * federate state information.
      *
      * <p>
-     * FederateStateService provides the main business logic for managing federate
-     * state data in conjunction with this controller.
+     * FederateStateService provides the main business logic for managing federate state data in conjunction with this
+     * controller.
      * </p>
      *
      * @see FederateStateService
@@ -114,12 +110,12 @@ public class FederateController {
     private final FederateStateService federateStateService;
 
     /**
-     * The user service that provides user-related operations such as loading user
-     * data, updating profiles, and managing user roles.
+     * The user service that provides user-related operations such as loading user data, updating profiles, and managing
+     * user roles.
      *
      * <p>
-     * UserService is used to interact with user-related data, including retrieving
-     * user details and performing actions like updating or deleting user profiles.
+     * UserService is used to interact with user-related data, including retrieving user details and performing actions
+     * like updating or deleting user profiles.
      * </p>
      *
      * @see UserService Service responsible for handling user data and operations
@@ -134,27 +130,42 @@ public class FederateController {
      * @throws NullPointerException if the federate state service is null
      */
     public FederateController(final FederateStateService federateStateServ, final UserService userServ) {
-        federateStateService = Objects.requireNonNull(federateStateServ,
-                "Received a null pointer as federate state service");
-        userService = Objects.requireNonNull(userServ, "Received a null pointer as user service.");
+        federateStateService = federateStateServ;
+        userService = userServ;
+    }
+
+    /**
+     * Retrieves the email of the currently authenticated user.
+     *
+     * @return the email associated with the authenticated user.
+     * @throws ResponseStatusException if no valid authenticated user is available.
+     */
+    private String getAuthenticatedUserEmail() {
+        final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()
+                || authentication instanceof AnonymousAuthenticationToken) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User is not authenticated");
+        }
+
+        return authentication.getName();
     }
 
     /**
      * Changes the auto-renewal property of the current user's federate state.
      *
      * <p>
-     * This endpoint allows users to toggle the auto-renewal setting of their
-     * federate state. It retrieves the user's email from the security context,
-     * fetches the federate state, and changes the auto-renew property.
+     * This endpoint allows users to toggle the auto-renewal setting of their federate state. It retrieves the user's
+     * email from the security context, fetches the federate state, and changes the auto-renew property.
      * </p>
      *
      * @return a ResponseEntity containing the updated federate state response
-     * @throws ResponseStatusException if there is an error during the update
-     *                                 process
+     * @throws ResponseStatusException if there is an error during the update process
      */
+    @PreAuthorize("isAuthenticated()")
     @PatchMapping("/changeAutoRenew")
     public ResponseEntity<FederateStateResponse> changeAutoRenew() {
-        final var userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        final var userEmail = getAuthenticatedUserEmail();
         try {
             final var entity = federateStateService.changeAutoRenew(userEmail);
             return new ResponseEntity<>(new FederateStateResponse(entity), HttpStatus.OK);
@@ -164,21 +175,19 @@ public class FederateController {
     }
 
     /**
-     * Confirms or cancels the federate status of a user identified by the given
-     * DNI.
+     * Confirms or cancels the federate status of a user identified by the given DNI.
      *
      * <p>
-     * This endpoint is restricted to users with roles 'ADMIN', 'PRESIDENTE', or
-     * 'SECRETARIO'. It accepts the user's DNI as input and uses the service to
-     * update their federate status.
+     * This endpoint is restricted to users with roles 'ADMIN', 'PRESIDENTE', or 'SECRETARIO'. It accepts the user's DNI
+     * as input and uses the service to update their federate status.
      * </p>
      *
      * @param request the request containing the user's DNI
      * @return a ResponseEntity containing the updated federate state response
      * @throws PaymentsServiceException if associated payment cannot be deleted.
-     * @throws ResponseStatusException  if there is an error during the confirmation
-     *                                  process
+     * @throws ResponseStatusException  if there is an error during the confirmation process
      */
+
     @PatchMapping()
     @PreAuthorize("hasRole('ADMIN') or hasRole('PRESIDENTE') or hasRole('SECRETARIO')")
     public ResponseEntity<FederateStateExtendedResponse> confirmCancelFederate(
@@ -192,26 +201,24 @@ public class FederateController {
     }
 
     /**
-     * Federate a member by uploading their DNI documents and enabling or disabling
-     * auto-renewal.
+     * Federate a member by uploading their DNI documents and enabling or disabling auto-renewal.
      *
      * <p>
-     * This endpoint accepts the front and back images of the user's DNI documents
-     * along with the auto-renewal flag. It uses the current user's email from the
-     * security context to federate the member and store their federate state.
+     * This endpoint accepts the front and back images of the user's DNI documents along with the auto-renewal flag. It
+     * uses the current user's email from the security context to federate the member and store their federate state.
      * </p>
      *
      * @param frontDni    the front image of the DNI document
      * @param backDni     the back image of the DNI document
      * @param autoRenewal flag indicating whether automatic renewal is enabled
      * @return a ResponseEntity containing the federate state response
-     * @throws ResponseStatusException if there is an error during the federate
-     *                                 operation
+     * @throws ResponseStatusException if there is an error during the federate operation
      */
+    @PreAuthorize("isAuthenticated()")
     @PostMapping()
     public ResponseEntity<FederateStateResponse> federateMember(@RequestParam final MultipartFile frontDni,
             @RequestParam final MultipartFile backDni, final boolean autoRenewal) {
-        final var userEmail = SecurityContextHolder.getContext().getAuthentication().getName(); // UserName = UserEmail
+        final var userEmail = getAuthenticatedUserEmail();
 
         try {
             final var federateStateEntity = federateStateService.federateMember(userEmail, frontDni, backDni,
@@ -227,17 +234,16 @@ public class FederateController {
      * Retrieves the federate state data for the currently authenticated user.
      *
      * <p>
-     * This endpoint fetches the federate state for the user based on their email
-     * obtained from the security context.
+     * This endpoint fetches the federate state for the user based on their email obtained from the security context.
      * </p>
      *
      * @return a ResponseEntity containing the federate state response
-     * @throws ResponseStatusException if there is an error retrieving the federate
-     *                                 state
+     * @throws ResponseStatusException if there is an error retrieving the federate state
      */
+    @PreAuthorize("isAuthenticated()")
     @GetMapping()
     public ResponseEntity<FederateStateResponse> getFederateState() {
-        final var userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        final var userEmail = getAuthenticatedUserEmail();
         try {
             final var result = federateStateService.getFederateDataByEmail(userEmail);
             return new ResponseEntity<>(new FederateStateResponse(result), HttpStatus.OK);
@@ -250,8 +256,7 @@ public class FederateController {
      * Retrieves federate state data for all users.
      *
      * <p>
-     * This endpoint fetches the federate state for all members and returns the data
-     * in a list.
+     * This endpoint fetches the federate state for all members and returns the data in a list.
      * </p>
      *
      * @return a ResponseEntity containing the federate state data for all users
@@ -275,8 +280,7 @@ public class FederateController {
      *
      * @param userDni The user identifier for locating their info.
      * @return a ResponseEntity containing the federate state response
-     * @throws ResponseStatusException if there is an error retrieving the federate
-     *                                 state
+     * @throws ResponseStatusException if there is an error retrieving the federate state
      */
     @GetMapping("/{userDni}")
     @PreAuthorize("hasRole('ADMIN') or hasRole('PRESIDENTE') or hasRole('SECRETARIO')")
@@ -292,14 +296,13 @@ public class FederateController {
     /**
      * Retrieves the authenticated user's DNI images.
      *
-     * @return ResponseEntity containing the front and back images of the user's
-     *         DNI.
-     * @throws ResponseStatusException if the user is not found or an error occurs
-     *                                 while retrieving the images.
+     * @return ResponseEntity containing the front and back images of the user's DNI.
+     * @throws ResponseStatusException if the user is not found or an error occurs while retrieving the images.
      */
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/dni")
     public ResponseEntity<DniImagesResponse> getOwnDniImage() {
-        final var authName = SecurityContextHolder.getContext().getAuthentication().getName();
+        final var authName = getAuthenticatedUserEmail();
         try {
             final var userEntity = userService.findByEmail(authName);
             final String userDni = userEntity.getDni();
@@ -316,10 +319,8 @@ public class FederateController {
      * Retrieves the DNI images of a user based on the provided DNI.
      *
      * @param userDni The DNI of the user whose images are to be retrieved.
-     * @return ResponseEntity containing the front and back images of the specified
-     *         user's DNI.
-     * @throws ResponseStatusException if an error occurs while retrieving the
-     *                                 images.
+     * @return ResponseEntity containing the front and back images of the specified user's DNI.
+     * @throws ResponseStatusException if an error occurs while retrieving the images.
      */
     @PreAuthorize("hasRole('ADMIN') or hasRole('PRESIDENTE') or " + "hasRole('SECRETARIO')")
     @GetMapping("/dni/{userDni}")
@@ -335,24 +336,23 @@ public class FederateController {
     }
 
     /**
-     * Updates the DNI documents (front and back) for the currently authenticated
-     * user.
+     * Updates the DNI documents (front and back) for the currently authenticated user.
      *
      * <p>
-     * This endpoint accepts new front and back images for the user's DNI, validates
-     * them, and updates the user's federate state accordingly.
+     * This endpoint accepts new front and back images for the user's DNI, validates them, and updates the user's
+     * federate state accordingly.
      * </p>
      *
      * @param frontDni the front image of the DNI document
      * @param backDni  the back image of the DNI document
      * @return a ResponseEntity containing the updated federate state response
-     * @throws ResponseStatusException if there is an error updating the DNI
-     *                                 documents
+     * @throws ResponseStatusException if there is an error updating the DNI documents
      */
+    @PreAuthorize("isAuthenticated()")
     @PatchMapping("/updateDni")
     public ResponseEntity<FederateStateResponse> updateDni(@RequestParam final MultipartFile frontDni,
             @RequestParam final MultipartFile backDni) {
-        final var userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        final var userEmail = getAuthenticatedUserEmail();
         try {
             final var entity = federateStateService.updateDni(userEmail, frontDni, backDni);
             return new ResponseEntity<>(new FederateStateResponse(entity), HttpStatus.OK);

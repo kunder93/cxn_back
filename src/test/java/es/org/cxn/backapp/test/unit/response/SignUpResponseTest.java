@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.response;
 
 /*-
@@ -47,9 +46,16 @@ import es.org.cxn.backapp.model.persistence.user.UserProfile;
 import es.org.cxn.backapp.model.persistence.user.UserType;
 
 /**
- * Unit tests for the SignUpResponse class. This test class validates the
- * behavior and functionality of the SignUpResponse object, ensuring it meets
- * the expected requirements.
+ * Unit tests for {@link SignUpResponseForm}.
+ *
+ * <p>
+ * Verifies canonical construction, entity mapping via
+ * {@link SignUpResponseForm#fromEntity(PersistentUserEntity)}, empty role
+ * handling, and immutability of the exposed role set.
+ * </p>
+ *
+ * @see SignUpResponseForm
+ * @see PersistentUserEntity
  */
 class SignUpResponseTest {
 
@@ -95,6 +101,17 @@ class SignUpResponseTest {
      */
     private static final String USER_GENDER = "Male";
 
+    /**
+     * Default constructor for the test class.
+     */
+    SignUpResponseTest() {
+        // Default constructor
+    }
+
+    /**
+     * Verifies that constructing a {@link SignUpResponseForm} populates all
+     * fields accurately and keeps {@code userRoles} immutable.
+     */
     @Test
     void testConstructor() {
         // Arrange
@@ -121,6 +138,10 @@ class SignUpResponseTest {
                 "userRoles should be immutable");
     }
 
+    /**
+     * Verifies that {@link SignUpResponseForm#fromEntity(PersistentUserEntity)}
+     * produces an empty immutable role set when the source entity has no roles.
+     */
     @Test
     void testEmptyRolesInEntity() {
         // Arrange
@@ -137,6 +158,11 @@ class SignUpResponseTest {
         assertTrue(form.userRoles().isEmpty(), "userRoles should be empty if no roles are present in the entity");
     }
 
+    /**
+     * Verifies that {@link SignUpResponseForm#fromEntity(PersistentUserEntity)}
+     * maps profile, account, membership type, and role attributes from a
+     * {@link PersistentUserEntity}.
+     */
     @Test
     void testFromEntity() {
         // Arrange
@@ -180,6 +206,10 @@ class SignUpResponseTest {
                 "userRoles should be immutable");
     }
 
+    /**
+     * Verifies that mutating {@code userRoles} on a {@link SignUpResponseForm}
+     * throws {@link UnsupportedOperationException}.
+     */
     @Test
     void testImmutabilityOfUserRoles() {
         // Arrange

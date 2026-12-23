@@ -28,7 +28,8 @@ package es.org.cxn.backapp.controller.entity;
  */
 
 import java.util.List;
-import java.util.Objects;
+
+import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -40,15 +41,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.org.cxn.backapp.model.form.requests.AddTournamentParticipantRequest;
 import es.org.cxn.backapp.model.form.responses.TournamentParticipantResponse;
-import es.org.cxn.backapp.model.persistence.PersistentTournamentParticipantEntity;
 import es.org.cxn.backapp.service.TournamentParticipantService;
-import jakarta.validation.Valid;
 
 /**
  * Rest controller for tournament participants.
  *
- * This controller provides endpoints to manage tournament participants,
- * including adding new participants and retrieving all participants.
+ * This controller provides endpoints to manage tournament participants, including adding new participants and
+ * retrieving all participants.
  *
  * @author Santiago Paz
  */
@@ -68,7 +67,7 @@ public class TournamentParticipantController {
      */
     public TournamentParticipantController(final TournamentParticipantService service) {
         super();
-        this.tournamentParticipantService = Objects.requireNonNull(service, "Received a null pointer as service");
+        this.tournamentParticipantService = service;
     }
 
     /**
@@ -95,8 +94,20 @@ public class TournamentParticipantController {
      * @return A list of all participants.
      */
     @GetMapping
-    public ResponseEntity<List<PersistentTournamentParticipantEntity>> getAllParticipants() {
+    public ResponseEntity<List<TournamentParticipantResponse>> getAllParticipants() {
         final var participants = tournamentParticipantService.getAllParticipants();
-        return ResponseEntity.ok(participants);
+
+        final var response = participants.stream()
+                .map(participant -> new TournamentParticipantResponse(
+                        participant.getFideId(),
+                        participant.getName(),
+                        participant.getClub(),
+                        participant.getBirthDate(),
+                        participant.getCategory(),
+                        participant.getByes()))
+                .toList();
+
+        return ResponseEntity.ok(response);
     }
+
 }

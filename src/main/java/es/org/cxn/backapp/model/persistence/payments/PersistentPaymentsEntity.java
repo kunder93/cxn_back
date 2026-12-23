@@ -31,7 +31,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-import es.org.cxn.backapp.model.PaymentsEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -42,22 +41,23 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
+
+import es.org.cxn.backapp.model.PaymentsEntity;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
 /**
- * PersistentPaymentsEntity is a JPA entity representing a payment record in the
- * database. This class implements the PaymentsEntity interface and maps to the
- * "payments" table.
+ * PersistentPaymentsEntity is a JPA entity representing a payment record in the database. This class implements the
+ * PaymentsEntity interface and maps to the "payments" table.
  *
  * <p>
- * Attributes of this entity include an identifier, title, description, amount,
- * and more. Each attribute corresponds to a column in the database table.
+ * Attributes of this entity include an identifier, title, description, amount, and more. Each attribute corresponds to
+ * a column in the database table.
  *
  * <p>
- * This class is annotated with the {@code @Entity} annotation and managed by
- * the JPA persistence provider. It uses Lombok's {@code @Data} to automatically
- * generate getters, setters, and other common methods.
+ * This class is annotated with the {@code @Entity} annotation and managed by the JPA persistence provider. It uses
+ * Lombok's {@code @Data} to automatically generate getters, setters, and other common methods.
  *
  * <p>
  * This class is licensed under the MIT License.
@@ -71,28 +71,26 @@ import lombok.Data;
 public class PersistentPaymentsEntity implements PaymentsEntity {
 
     /**
-     * The maximum allowed length for the title of the payment. This corresponds to
-     * the {@code title} column in the database.
+     * The maximum allowed length for the title of the payment. This corresponds to the {@code title} column in the
+     * database.
      */
     private static final int TITLE_MAX_LENGTH = 80;
 
     /**
-     * The maximum allowed length for the user DNI (identifier). This corresponds to
-     * the {@code user_dni} column in the database.
+     * The maximum allowed length for the user DNI (identifier). This corresponds to the {@code user_dni} column in the
+     * database.
      */
     private static final int USER_DNI_MAX_LENGTH = 20;
 
     /**
-     * The precision of the amount field, representing the total number of digits
-     * that can be stored, both to the left and right of the decimal point. This
-     * corresponds to the {@code amount} column in the database.
+     * The precision of the amount field, representing the total number of digits that can be stored, both to the left
+     * and right of the decimal point. This corresponds to the {@code amount} column in the database.
      */
     private static final int AMOUNT_PRECISION = 10;
 
     /**
-     * The scale of the amount field, representing the number of digits to the right
-     * of the decimal point. This corresponds to the {@code amount} column in the
-     * database.
+     * The scale of the amount field, representing the number of digits to the right of the decimal point. This
+     * corresponds to the {@code amount} column in the database.
      */
     private static final int AMOUNT_SCALE = 2;
 
@@ -165,9 +163,8 @@ public class PersistentPaymentsEntity implements PaymentsEntity {
     /**
      * Default constructor for PersistentPaymentsEntity.
      * <p>
-     * This constructor initializes a new instance of the PersistentPaymentsEntity
-     * class. It is required by JPA and other frameworks that use reflection for
-     * object creation.
+     * This constructor initializes a new instance of the PersistentPaymentsEntity class. It is required by JPA and
+     * other frameworks that use reflection for object creation.
      * </p>
      */
     public PersistentPaymentsEntity() {

@@ -1,5 +1,5 @@
 # Use Maven base image to compile the application
-FROM maven:3.9.9-eclipse-temurin-23-alpine AS builder
+FROM maven:3.10.2-eclipse-temurin-25-alpine AS builder
 
 # Set the working directory
 WORKDIR /usr/src/app
@@ -25,7 +25,7 @@ COPY . .
 RUN mvn clean install -P${BUILD_PROFILE}
 
 # Use a lightweight Java runtime image for running the application
-FROM eclipse-temurin:23-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 
 ENV SPRING_UID=1000
 ENV SPRING_GID=1000

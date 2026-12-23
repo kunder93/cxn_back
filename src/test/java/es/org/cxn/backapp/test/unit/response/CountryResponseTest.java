@@ -1,4 +1,3 @@
-
 package es.org.cxn.backapp.test.unit.response;
 
 /*-
@@ -40,24 +39,38 @@ import es.org.cxn.backapp.model.form.responses.user.address.CountryResponse;
 import es.org.cxn.backapp.model.persistence.PersistentCountryEntity;
 
 /**
- * Unit tests for the CountryResponse class. This test class ensures that the
- * CountryResponse object accurately represents the country data retrieved from
- * the persistence layer.
+ * Unit tests for {@link CountryResponse}.
+ *
+ * <p>
+ * Verifies mapping from {@link PersistentCountryEntity} as well as record value
+ * semantics ({@code equals}, {@code hashCode}, and {@code toString}) and edge
+ * cases such as {@code null} or empty field values.
+ * </p>
  */
 class CountryResponseTest {
 
     /**
-     * Constant representing the numeric code for Spain. Used in tests to validate
-     * the proper handling of country numeric codes in the response.
+     * Numeric ISO country code used as test data for Spain.
      */
     private static final int SPAIN_COUNTRY_NUMERIC_CODE = 724;
 
     /**
-     * Mock object for the PersistentCountryEntity class. Used to simulate the
-     * behavior of the persistence layer and to verify response creation.
+     * Mocked {@link PersistentCountryEntity} providing country attributes for
+     * tests.
      */
     private PersistentCountryEntity mockCountryEntity;
 
+    /**
+     * Default constructor for the test class.
+     */
+    CountryResponseTest() {
+        // Default constructor
+    }
+
+    /**
+     * Initializes the mocked {@link PersistentCountryEntity} with default sample
+     * values before each test.
+     */
     @BeforeEach
     void setUp() {
         mockCountryEntity = mock(PersistentCountryEntity.class);
@@ -69,6 +82,10 @@ class CountryResponseTest {
         when(mockCountryEntity.getAlpha3Code()).thenReturn("ESP");
     }
 
+    /**
+     * Verifies that two {@link CountryResponse} instances built from equal entity
+     * data satisfy {@code equals} and produce matching {@code hashCode} values.
+     */
     @Test
     void testCountryResponseEqualsAndHashCode() {
         // Arrange
@@ -80,6 +97,10 @@ class CountryResponseTest {
         assertEquals(response1.hashCode(), response2.hashCode(), "Hash codes should match for equal instances");
     }
 
+    /**
+     * Verifies that constructing a {@link CountryResponse} from a populated
+     * {@link PersistentCountryEntity} maps all expected fields accurately.
+     */
     @Test
     void testCountryResponseFromEntity() {
         // Act
@@ -94,6 +115,10 @@ class CountryResponseTest {
         assertEquals("ESP", response.alpha3Code(), "Alpha3 code should match");
     }
 
+    /**
+     * Verifies that {@link CountryResponse} handles {@code null} values returned by
+     * the underlying {@link PersistentCountryEntity} without throwing exceptions.
+     */
     @Test
     void testCountryResponseHandlesNullValues() {
         // Arrange
@@ -115,6 +140,10 @@ class CountryResponseTest {
         assertNull(response.alpha3Code(), "Alpha3 code should be null");
     }
 
+    /**
+     * Verifies that {@link CountryResponse#toString()} returns the expected
+     * formatted representation for the test entity data.
+     */
     @Test
     void testCountryResponseToString() {
         // Act
@@ -127,6 +156,10 @@ class CountryResponseTest {
                 "The toString() representation should match the expected format");
     }
 
+    /**
+     * Verifies that constructing a {@link CountryResponse} from an entity with
+     * empty strings and a zero numeric code preserves those empty/zero values.
+     */
     @Test
     void testCountryResponseWithEmptyEntity() {
         // Arrange

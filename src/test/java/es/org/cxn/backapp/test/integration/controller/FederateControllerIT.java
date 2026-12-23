@@ -33,6 +33,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import jakarta.mail.internet.MimeMessage;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,8 +42,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mock.web.MockMultipartFile;
@@ -63,14 +65,12 @@ import es.org.cxn.backapp.service.UserService;
 import es.org.cxn.backapp.service.impl.DefaultEmailService;
 import es.org.cxn.backapp.service.impl.storage.DefaultImageStorageService;
 import es.org.cxn.backapp.test.utils.UsersControllerFactory;
-import jakarta.mail.internet.MimeMessage;
 
 /**
  * Integration tests for the FederateController.
  *
  * <p>
- * These tests verify that the REST endpoints related to address data retrieval
- * work as expected.
+ * These tests verify that the REST endpoints related to address data retrieval work as expected.
  * </p>
  *
  *
@@ -82,20 +82,20 @@ import jakarta.mail.internet.MimeMessage;
 class FederateControllerIT {
 
     /**
-     * Gson instance used for converting Java objects to JSON and vice versa. This
-     * static instance is used for serializing and deserializing request and
-     * response payloads in the tests.
+     * Gson instance used for converting Java objects to JSON and vice versa. This static instance is used for
+     * serializing and deserializing request and response payloads in the tests.
      */
     private static Gson gson;
 
     /**
-     * The URL endpoint for user sign-up. This static final string represents the
-     * URL used for user registration in the authentication process.
+     * The URL endpoint for user sign-up. This static final string represents the URL used for user registration in the
+     * authentication process.
      */
     private static final String SIGN_UP_URL = "/api/auth/signup";
+
     /**
-     * URL endpoint for user sign-in. This static final string represents the URL
-     * used for user authentication and generating JWT tokens.
+     * URL endpoint for user sign-in. This static final string represents the URL used for user authentication and
+     * generating JWT tokens.
      */
     private static final String SIGN_IN_URL = "/api/auth/signinn";
 
@@ -112,15 +112,15 @@ class FederateControllerIT {
     private DefaultEmailService defaultEmailService;
 
     /**
-     * The MockMvc instance used for performing HTTP requests and testing the
-     * response in the FederateController integration tests.
+     * The MockMvc instance used for performing HTTP requests and testing the response in the FederateController
+     * integration tests.
      */
     @Autowired
     private MockMvc mockMvc;
 
     /**
-     * The FederateStateService mock used in the integration test to simulate the
-     * service layer and avoid calling the actual business logic.
+     * The FederateStateService mock used in the integration test to simulate the service layer and avoid calling the
+     * actual business logic.
      */
     @Mock
     private FederateStateService federateStateService;
@@ -132,29 +132,35 @@ class FederateControllerIT {
     private UserService userService;
 
     /**
-     * The FederateController mock injected into the test. It contains the methods
-     * that will be tested in the integration test.
+     * The FederateController mock injected into the test. It contains the methods that will be tested in the
+     * integration test.
      */
     @InjectMocks
     private FederateController federateController;
 
     /**
-     * The JavaMailSender mock used to mock email-related functionality in the
-     * integration tests.
+     * The JavaMailSender mock used to mock email-related functionality in the integration tests.
      */
     @MockitoBean
     private JavaMailSender javaMailSender;
 
     /**
-     * The JWT token generated for a user that will be used in testing the sign-in
-     * functionality in subsequent requests.
+     * The JWT token generated for a user that will be used in testing the sign-in functionality in subsequent requests.
      */
     private String userAJwtToken;
 
+    /**
+     * Default constructor for the integration test class.
+     */
     FederateControllerIT() {
         super();
     }
 
+    /**
+     * Registers test mail properties in the Spring environment.
+     *
+     * @param registry the dynamic property registry used during test startup
+     */
     @DynamicPropertySource
     static void setProperties(final DynamicPropertyRegistry registry) {
         registry.add("spring.mail.host", () -> "localhost");
@@ -163,11 +169,22 @@ class FederateControllerIT {
         registry.add("spring.mail.password", () -> "testpassword");
     }
 
+    /**
+     * Initializes shared test utilities before any test methods run.
+     */
     @BeforeAll
     static void setup() {
         gson = UsersControllerFactory.GSON;
     }
 
+    /**
+     * Authenticates a user with the given credentials and returns the JWT token.
+     *
+     * @param email    the user's email address
+     * @param password the user's raw password
+     * @return the JWT token issued by the authentication endpoint
+     * @throws Exception if performing the sign-in request or parsing the response fails
+     */
     private String authenticateAndGetToken(final String email, final String password) throws Exception {
         var authRequest = new AuthenticationRequest(email, password);
         var authRequestJson = gson.toJson(authRequest);
@@ -180,6 +197,12 @@ class FederateControllerIT {
         return authResponse.jwt();
     }
 
+    /**
+     * Initializes mocks, configures mail stubs, registers a test member, and obtains an authentication JWT token before
+     * each test.
+     *
+     * @throws Exception if user registration or authentication fails
+     */
     @BeforeEach
     void setupEach() throws Exception {
         MockitoAnnotations.openMocks(this);
@@ -191,12 +214,18 @@ class FederateControllerIT {
         var userARequest = UsersControllerFactory.getSignUpRequestFormUserA();
         var userARequestJson = gson.toJson(userARequest);
         mockMvc.perform(post(SIGN_UP_URL).contentType(MediaType.APPLICATION_JSON).content(userARequestJson))
-                .andExpect(MockMvcResultMatchers.status().isCreated());
+                .andExpect(status().isCreated());
         userAJwtToken = authenticateAndGetToken(UsersControllerFactory.USER_A_EMAIL,
                 UsersControllerFactory.USER_A_PASSWORD);
 
     }
 
+    /**
+     * Verifies that submitting a federation multipart request without the {@code backDni} part returns
+     * {@code 400 Bad Request} with the expected error message.
+     *
+     * @throws Exception if performing the multipart request fails
+     */
     @Test
     @Transactional
     void testFederateMemberNoDniImageBadRequest() throws Exception {

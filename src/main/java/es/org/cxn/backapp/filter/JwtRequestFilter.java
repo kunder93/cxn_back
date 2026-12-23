@@ -26,8 +26,16 @@ package es.org.cxn.backapp.filter;
  * #L%
  */
 
+import static es.org.cxn.backapp.util.LogUtils.sanitizeForLog;
+
 import java.io.IOException;
 
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -37,14 +45,10 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import es.org.cxn.backapp.AppURL;
 import es.org.cxn.backapp.security.DefaultJwtUtils;
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * JWT Authentication Filter that processes incoming requests and establishes
- * security context for valid JWT tokens. This filter:
+ * JWT Authentication Filter that processes incoming requests and establishes security context for valid JWT tokens.
+ * This filter:
  * <ul>
  * <li>Intercepts requests with Authorization headers</li>
  * <li>Validates JWT tokens using {@link DefaultJwtUtils}</li>
@@ -75,14 +79,12 @@ public class JwtRequestFilter extends OncePerRequestFilter {
     private static final int BEARER_PREFIX_LENGTH = 7;
 
     /**
-     * Utility class for working with JWT tokens. Provides methods for token
-     * validation and user extraction.
+     * Utility class for working with JWT tokens. Provides methods for token validation and user extraction.
      */
     private final DefaultJwtUtils jwtUtils;
 
     /**
-     * Service to load user details based on the username from the authentication
-     * request.
+     * Service to load user details based on the username from the authentication request.
      */
     private final UserDetailsService userDetailsService;
 
@@ -90,8 +92,7 @@ public class JwtRequestFilter extends OncePerRequestFilter {
      * Constructs a JWT authentication filter with required dependencies.
      *
      * @param jwtUtils           JWT utilities for token validation and processing
-     * @param userDetailsService User details service for loading security
-     *                           principals
+     * @param userDetailsService User details service for loading security principals
      */
     public JwtRequestFilter(final DefaultJwtUtils jwtUtils, final UserDetailsService userDetailsService) {
         super();
@@ -112,15 +113,11 @@ public class JwtRequestFilter extends OncePerRequestFilter {
      *                          The filter:
      *                          </p>
      *                          <ul>
-     *                          <li>Extracts Bearer token from Authorization
-     *                          header</li>
-     *                          <li>Validates token using
-     *                          {@link DefaultJwtUtils#isTokenValid(String)}</li>
+     *                          <li>Extracts Bearer token from Authorization header</li>
+     *                          <li>Validates token using {@link DefaultJwtUtils#isTokenValid(String)}</li>
      *                          <li>Loads user details if token is valid</li>
-     *                          <li>Sets authentication context using
-     *                          {@link SecurityContextHolder}</li>
-     *                          <li>Continues filter chain regardless of
-     *                          authentication success</li>
+     *                          <li>Sets authentication context using {@link SecurityContextHolder}</li>
+     *                          <li>Continues filter chain regardless of authentication success</li>
      *                          </ul>
      */
     @Override
@@ -128,24 +125,31 @@ public class JwtRequestFilter extends OncePerRequestFilter {
             final FilterChain chain) throws ServletException, IOException {
 
         final String authorizationHeader = request.getHeader("Authorization");
+        if (HttpMethod.OPTIONS.matches(request.getMethod())) {
+            chain.doFilter(request, response);
+            return;
+        }
 
         if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
             final String jwt = authorizationHeader.substring(BEARER_PREFIX_LENGTH);
 
             if (jwtUtils.isTokenValid(jwt)) {
                 final String username = jwtUtils.extractUsername(jwt);
-
-                if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                final var existingAuth = SecurityContextHolder.getContext().getAuthentication();
+                if (username != null && existingAuth == null) {
                     final UserDetails userDetails = this.userDetailsService.loadUserByUsername(username);
+                    final boolean validForUser = jwtUtils.validateToken(jwt, userDetails);
 
-                    if (jwtUtils.validateToken(jwt, userDetails)) {
-                        final UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                                userDetails, null, userDetails.getAuthorities());
+                    if (validForUser) {
+                        final UsernamePasswordAuthenticationToken authentication
+                                = new UsernamePasswordAuthenticationToken(
+                                        userDetails, null, userDetails.getAuthorities());
                         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                         SecurityContextHolder.getContext().setAuthentication(authentication);
                     }
                 }
             }
+
         }
         chain.doFilter(request, response);
     }
@@ -158,9 +162,9 @@ public class JwtRequestFilter extends OncePerRequestFilter {
      * @return {@code true} if the method is unprotected; {@code false} otherwise.
      */
     private boolean isUnprotectedMethod(final String requestURI, final String httpMethod) {
-        return (AppURL.CHESS_QUESTION_URL.equals(requestURI) && "POST".equals(httpMethod))
-                || (requestURI.matches("/api/[^/]+/lichessAuth") && "GET".equals(httpMethod))
-                || (AppURL.PARTICIPANTS_URL.equals(requestURI) && "POST".equals(httpMethod));
+        return AppURL.CHESS_QUESTION_URL.equals(requestURI) && "POST".equals(httpMethod)
+                || requestURI.matches("/api/[^/]+/lichessAuth") && "GET".equals(httpMethod)
+                || AppURL.PARTICIPANTS_URL.equals(requestURI) && "POST".equals(httpMethod);
     }
 
     /**
@@ -182,16 +186,23 @@ public class JwtRequestFilter extends OncePerRequestFilter {
      * </p>
      *
      * @param request the HTTP request.
-     * @return {@code true} if the filter should be bypassed; {@code false}
-     *         otherwise.
+     * @return {@code true} if the filter should be bypassed; {@code false} otherwise.
      */
     @Override
     protected boolean shouldNotFilter(final HttpServletRequest request) {
+        if (HttpMethod.OPTIONS.matches(request.getMethod())) {
+            return true;
+        }
         final String requestURI = request.getRequestURI();
         final String httpMethod = request.getMethod();
 
         final boolean shouldSkip = isUnprotectedUri(requestURI) || isUnprotectedMethod(requestURI, httpMethod);
-        logger.debug("Skipping JWT filter: ");
+        logger.debug("Skipping JWT filter for "
+                + sanitizeForLog(httpMethod)
+                + " "
+                + sanitizeForLog(requestURI)
+                + ": "
+                + shouldSkip);
         return shouldSkip;
     }
 

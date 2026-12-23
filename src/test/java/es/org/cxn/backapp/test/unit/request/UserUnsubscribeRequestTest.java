@@ -29,23 +29,22 @@ package es.org.cxn.backapp.test.unit.request;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import es.org.cxn.backapp.model.form.requests.UserUnsubscribeRequest;
+import java.util.Set;
 
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 
-import java.util.Set;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import es.org.cxn.backapp.model.form.requests.UserUnsubscribeRequest;
+
 /**
  * Unit test for {@link UserUnsubscribeRequest}.
  * <p>
- * This test class verifies the validation of the
- * {@link UserUnsubscribeRequest} record using parameterized tests with
+ * This test class verifies the validation of the {@link UserUnsubscribeRequest} record using parameterized tests with
  * various valid and invalid values for email and password.
  * </p>
  */
@@ -57,18 +56,23 @@ public class UserUnsubscribeRequestTest {
   private static Validator validator;
 
   /**
-   * Sets up the validator factory and initializes the {@link Validator}
-   * instance to be used for validating {@link UserUnsubscribeRequest} objects
-   *  in the tests.
+   * Default constructor for the test class.
+   */
+  UserUnsubscribeRequestTest() {
+    // Default constructor
+  }
+
+  /**
+   * Sets up the validator factory and initializes the {@link Validator} instance to be used for validating
+   * {@link UserUnsubscribeRequest} objects in the tests.
    * <p>
-   * This method is annotated with {@link BeforeAll}, which means it will be
-   * executed once before any of the test methods in this class are run.
-   * It initializes the {@code validator} field using the default validator
-   * factory provided by Jakarta Bean Validation (formerly known as JSR 380).
+   * This method is annotated with {@link BeforeAll}, which means it will be executed once before any of the test
+   * methods in this class are run. It initializes the {@code validator} field using the default validator factory
+   * provided by Jakarta Bean Validation (formerly known as JSR 380).
    * </p>
    * <p>
-   * The validator is used to ensure that the objects being tested adhere to the
-   * validation constraints defined in the {@link UserUnsubscribeRequest} class.
+   * The validator is used to ensure that the objects being tested adhere to the validation constraints defined in the
+   * {@link UserUnsubscribeRequest} class.
    * </p>
    */
   @BeforeAll
@@ -78,35 +82,29 @@ public class UserUnsubscribeRequestTest {
   }
 
   /**
-   * Tests the validation of {@link UserUnsubscribeRequest} with various
-   * email addresses and password values.
+   * Tests the validation of {@link UserUnsubscribeRequest} with various email addresses and password values.
    *
-   * @param email       The email address to be tested.
-   * @param password    The password to be tested.
+   * @param email              The email address to be tested.
+   * @param password           The password to be tested.
    * @param expectedViolations The expected number of validation violations.
    */
   @ParameterizedTest(name = "email={0}, password={1}, expectedViolations={2}")
-  @CsvSource(
-    { "'valid.email@example.com', 'validPass1', 0", // Valid case
-        "'invalid-email', 'validPass1', 1", // Invalid email
-        "'valid.email@example.com', , 1", // Password is blank
-        "'valid.email@example.com', 'short', 1", // Password too short
-        "'valid.email@example.com', thisIsALongPasswordww, 1",
-        // Password too long
-        "   , 'validPass1', 1" // Email is blank.
-    }
-  )
+  @CsvSource({ "'valid.email@example.com', 'validPass1', 0", // Valid case
+      "'invalid-email', 'validPass1', 1", // Invalid email
+      "'valid.email@example.com', , 1", // Password is blank
+      "'valid.email@example.com', 'short', 1", // Password too short
+      "'valid.email@example.com', thisIsALongPasswordww, 1",
+      // Password too long
+      "   , 'validPass1', 1" // Email is blank.
+  })
   void testUserUnsubscribeRequestValidation(
-        final String email, final String password, final int expectedViolations
-  ) {
+      final String email, final String password, final int expectedViolations) {
     var request = new UserUnsubscribeRequest(email, password);
 
-    Set<ConstraintViolation<UserUnsubscribeRequest>> violations =
-          validator.validate(request);
+    Set<ConstraintViolation<UserUnsubscribeRequest>> violations = validator.validate(request);
 
     assertEquals(
-          expectedViolations, violations.size(),
-          "The number of violations should match the expected number."
-    );
+        expectedViolations, violations.size(),
+        "The number of violations should match the expected number.");
   }
 }

@@ -37,8 +37,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  *
  * @author Santi
  */
-@SpringBootApplication(exclude = { org.springframework.boot.autoconfigure.mail.MailSenderAutoConfiguration.class,
-        org.springframework.boot.autoconfigure.mail.MailSenderValidatorAutoConfiguration.class })
+@SpringBootApplication(exclude = {
+        org.springframework.boot.mail.autoconfigure.MailSenderAutoConfiguration.class,
+        org.springframework.boot.mail.autoconfigure.MailSenderValidatorAutoConfiguration.class })
 public class BackAppApplication {
 
     /**

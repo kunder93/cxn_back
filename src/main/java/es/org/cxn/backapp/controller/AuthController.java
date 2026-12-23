@@ -29,15 +29,16 @@ package es.org.cxn.backapp.controller;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Objects;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -60,6 +61,7 @@ import es.org.cxn.backapp.service.RoleService;
 import es.org.cxn.backapp.service.UserService;
 import es.org.cxn.backapp.service.dto.AddressRegistrationDetailsDto;
 import es.org.cxn.backapp.service.dto.UserRegistrationDetailsDto;
+import es.org.cxn.backapp.service.exceptions.PaymentsServiceException;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
 import es.org.cxn.backapp.service.impl.DefaultEmailService;
 import jakarta.mail.MessagingException;
@@ -133,13 +135,32 @@ public class AuthController {
             final UserDetailsService userDetailsServ, final DefaultJwtUtils jwtUtils,
             final DefaultEmailService emailServ, final RoleService roleServ) {
         super();
-        this.jwtUtils = Objects.requireNonNull(jwtUtils, "Received a null pointer as jwtUtils");
-        this.userService = Objects.requireNonNull(serviceUser, "Received a null pointer as userService");
-        this.authManager = Objects.requireNonNull(authManag, "Received a null pointer as authenticationManager");
-        this.usrDtlsSrv = Objects.requireNonNull(userDetailsServ, "Received a null pointer as userDetailsService");
-        this.emailService = Objects.requireNonNull(emailServ, "Received a null pointer as email service.");
-        this.roleService = Objects.requireNonNull(roleServ, "Received a null pointer as role service.");
+        this.jwtUtils = jwtUtils;
+        this.userService = serviceUser;
+        this.authManager = authManag;
+        this.usrDtlsSrv = userDetailsServ;
+        this.emailService = emailServ;
+        this.roleService = roleServ;
 
+    }
+
+    /**
+     * Retrieves the username of the currently authenticated user.
+     *
+     * @return the username associated with the current authentication.
+     * @throws ResponseStatusException if no valid authenticated user is available,
+     *                                 or the current authentication is
+     *                                 anonymous.
+     */
+    private String getAuthenticatedUsername() {
+        final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()
+                || authentication instanceof AnonymousAuthenticationToken) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User is not authenticated");
+        }
+
+        return authentication.getName();
     }
 
     /**
@@ -162,15 +183,16 @@ public class AuthController {
      * @param signUpRequestForm the sign-up request form containing user
      *                          information.
      * @param addressDetails    the address details for the user.
-     * @return a {@link UserRegistrationDetailsDto} containing user and address
-     *         details.
+     * @return a {@link UserRegistrationDetailsDto} containing user, address, and
+     *         dependent family member details.
      */
     private static UserRegistrationDetailsDto createUserDetails(final SignUpRequestForm signUpRequestForm,
             final AddressRegistrationDetailsDto addressDetails) {
         return new UserRegistrationDetailsDto(signUpRequestForm.dni(), signUpRequestForm.name(),
                 signUpRequestForm.firstSurname(), signUpRequestForm.secondSurname(), signUpRequestForm.birthDate(),
                 signUpRequestForm.gender(), signUpRequestForm.password(), signUpRequestForm.email(), addressDetails,
-                signUpRequestForm.kindMember());
+                signUpRequestForm.kindMember(), signUpRequestForm.isDependentFamilyMember(),
+                signUpRequestForm.dependentSponsorFullName());
     }
 
     /**
@@ -179,14 +201,15 @@ public class AuthController {
      * @param loginRequest the form containing user email and password for
      *                     authentication.
      * @return a {@link ResponseEntity} containing the authentication response with
-     *         JWT token and HTTP status code {@code 200 OK}.
+     *         JWT token and HTTP status code
+     *         {@code 200 OK}.
      * @throws ResponseStatusException if authentication fails due to incorrect
-     *                                 credentials, disabled account, or account
-     *                                 locked.
+     *                                 credentials, disabled account, or
+     *                                 account locked.
      */
     @PostMapping("/signinn")
-    public ResponseEntity<AuthenticationResponse> authenticateUser(final @Valid
-    @RequestBody AuthenticationRequest loginRequest) {
+    public ResponseEntity<AuthenticationResponse> authenticateUser(
+            final @Valid @RequestBody AuthenticationRequest loginRequest) {
         final var email = loginRequest.email();
         final var password = loginRequest.password();
         try {
@@ -211,13 +234,14 @@ public class AuthController {
      *
      * @param signUpRequestForm the form containing user data for registration.
      * @return a {@link ResponseEntity} containing the response form with the
-     *         created user data and HTTP status code {@code 201 Created}.
+     *         created user data and HTTP status code
+     *         {@code 201 Created}.
      * @throws IOException             When cannot load message template.
      * @throws ResponseStatusException if there is a problem with user registration.
      */
     @PostMapping("/signup")
-    public ResponseEntity<SignUpResponseForm> registerUser(@Valid
-    @RequestBody final SignUpRequestForm signUpRequestForm) throws IOException {
+    public ResponseEntity<SignUpResponseForm> registerUser(
+            @Valid @RequestBody final SignUpRequestForm signUpRequestForm) throws IOException {
 
         final var defaultUserRole = UserRoleName.ROLE_CANDIDATO_SOCIO;
         final var initialUserRolesSet = new ArrayList<UserRoleName>();
@@ -239,6 +263,8 @@ public class AuthController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
         } catch (MessagingException e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage(), e);
+        } catch (PaymentsServiceException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
         }
     }
 
@@ -246,8 +272,9 @@ public class AuthController {
      * Unsubscribe existent user.
      * <p>
      * This endpoint allows an authenticated user to unsubscribe. It retrieves the
-     * user's email or username from the authentication context and invokes the user
-     * service to handle the unsubscription logic.
+     * user's email or username from the
+     * authentication context and invokes the user service to handle the
+     * unsubscription logic.
      * </p>
      *
      * @param unsubscribeRequest The dto for receive controller data validation
@@ -256,8 +283,8 @@ public class AuthController {
      * @return ResponseEntity indicating the result of the operation.
      */
     @PatchMapping("/unsubscribe")
-    public ResponseEntity<String> unsubscribe(@RequestBody final UnsubscribeRequest unsubscribeRequest) {
-        final var authName = SecurityContextHolder.getContext().getAuthentication().getName();
+    public ResponseEntity<String> unsubscribe(@Valid @RequestBody final UnsubscribeRequest unsubscribeRequest) {
+        final var authName = getAuthenticatedUsername();
         final String validationPassword = unsubscribeRequest.password();
 
         try {

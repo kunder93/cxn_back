@@ -114,11 +114,18 @@ public class PersistentChessQuestionEntity implements ChessQuestionEntity {
     private boolean seen;
 
     /**
+     * Chess question archived state.
+     *
+     */
+    @Column(name = "archived", nullable = false)
+    private boolean archived;
+
+    /**
      * Default constructor for the PersistentChessQuestionEntity class.
      * <p>
      * This constructor initializes a new instance of the
-     * PersistentChessQuestionEntity class. It is required for frameworks like JPA
-     * that rely on reflection to create objects.
+     * PersistentChessQuestionEntity class. It is required for
+     * frameworks like JPA that rely on reflection to create objects.
      * </p>
      */
     public PersistentChessQuestionEntity() {

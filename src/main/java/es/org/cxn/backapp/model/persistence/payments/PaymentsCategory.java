@@ -39,20 +39,22 @@ public enum PaymentsCategory {
 
     /**
      * Payment related to a membership fee. This category represents payments made
-     * for membership fees, such as a subscription or dues.
+     * for membership fees, such as a
+     * subscription or dues.
      */
     MEMBERSHIP_PAYMENT("member_payment"),
 
     /**
      * Payment related to federating a user. This category represents payments made
-     * for federating a user in a federation or similar structure.
+     * for federating a user in a
+     * federation or similar structure.
      */
     FEDERATE_PAYMENT("federate_payment"),
 
     /**
      * Payment for any other type not covered by the defined categories. This
-     * category represents payments that don't fall under the member or federate
-     * categories.
+     * category represents payments that don't
+     * fall under the member or federate categories.
      */
     OTHER_PAYMENT("other_payment");
 
@@ -60,8 +62,8 @@ public enum PaymentsCategory {
      * The string value associated with the payment category.
      * <p>
      * This field holds a unique identifier for each payment category, which can be
-     * used for storage or retrieval operations where a string representation of the
-     * category is required.
+     * used for storage or retrieval
+     * operations where a string representation of the category is required.
      * </p>
      */
     private final String value;
@@ -70,14 +72,44 @@ public enum PaymentsCategory {
      * Constructs a {@link PaymentsCategory} with the specified string value.
      * <p>
      * This constructor initializes the payment category with a unique string value
-     * that identifies the category. It is used internally to set up the predefined
-     * constants of the enum.
+     * that identifies the category. It is
+     * used internally to set up the predefined constants of the enum.
      * </p>
      *
      * @param val the string value associated with the payment category.
      */
     PaymentsCategory(final String val) {
         this.value = val;
+    }
+
+    /**
+     * Compares two strings ignoring ASCII letter case.
+     *
+     * @param first  the first string to compare.
+     * @param second the second string to compare.
+     * @return {@code true} if both strings are equal ignoring ASCII letter case;
+     *         {@code false} otherwise.
+     */
+    private static boolean equalsIgnoreAsciiCase(final String first, final String second) {
+        if (first == null || second == null || first.length() != second.length()) {
+            return false;
+        }
+
+        boolean equals = true;
+
+        for (int i = 0; equals && i < first.length(); i++) {
+            final char firstChar = first.charAt(i);
+            final char secondChar = second.charAt(i);
+
+            final boolean sameCharacter = firstChar == secondChar;
+            final boolean firstIsUppercase = firstChar >= 'A' && firstChar <= 'Z';
+            final boolean secondIsUppercase = secondChar >= 'A' && secondChar <= 'Z';
+
+            equals = sameCharacter || (firstIsUppercase && firstChar + ('a' - 'A') == secondChar)
+                    || (secondIsUppercase && secondChar + ('a' - 'A') == firstChar);
+        }
+
+        return equals;
     }
 
     /**
@@ -88,11 +120,12 @@ public enum PaymentsCategory {
      * @throws IllegalArgumentException if the value does not match any category.
      */
     public static PaymentsCategory fromValue(final String value) {
-        for (final PaymentsCategory category : values()) { // No need for PaymentsCategory.values()
-            if (category.value.equalsIgnoreCase(value)) {
+        for (final PaymentsCategory category : values()) {
+            if (equalsIgnoreAsciiCase(category.value, value)) {
                 return category;
             }
         }
+
         throw new IllegalArgumentException("Unexpected value: " + value);
     }
 

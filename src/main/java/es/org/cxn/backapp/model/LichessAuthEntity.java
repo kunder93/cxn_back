@@ -34,9 +34,8 @@ import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
 /**
  * Interface for Lichess Authentication Entity.
  * <p>
- * This interface provides methods to access and modify the Lichess
- * authentication data such as access token, expiration time, scope, state, and
- * token type.
+ * This interface provides methods to access and modify the Lichess authentication data such as access token, expiration
+ * time, scope, state, and token type.
  * </p>
  */
 public interface LichessAuthEntity extends Serializable {

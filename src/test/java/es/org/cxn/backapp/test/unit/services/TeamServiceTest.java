@@ -136,6 +136,13 @@ class TeamServiceTest {
     private PersistentUserEntity userEntity;
 
     /**
+     * Default constructor for the test class.
+     */
+    TeamServiceTest() {
+        // Default constructor
+    }
+
+    /**
      * Test case to verify that an exception is thrown when trying to add a member
      * to a team that does not exist.
      * <p>
@@ -144,7 +151,6 @@ class TeamServiceTest {
      * "Team with name: {teamName} not found.".
      * </p>
      *
-     * @throws TeamServiceException if an exception occurs during the process
      */
     @Test
     void addMemberShouldThrowExceptionWhenTeamNotFound() {
@@ -169,7 +175,6 @@ class TeamServiceTest {
      * provided email: {userEmail} not found.".
      * </p>
      *
-     * @throws TeamServiceException if an exception occurs during the process
      */
     @Test
     void addMemberShouldThrowExceptionWhenUserNotFound() {
@@ -186,13 +191,24 @@ class TeamServiceTest {
         assertEquals("User with provided email: " + userEmail + " not found.", exception.getMessage());
     }
 
+    /**
+     * Creates a sample {@link PersistentUserEntity} populated with default profile
+     * attributes and the given email address.
+     *
+     * @param email the email address to assign to the created user
+     * @return a newly created {@link UserEntity} instance
+     */
     private UserEntity createUser(String email) {
+        final int birthYear = 1990;
+        final int birthMonth = 1;
+        final int birthDay = 1;
+
         UserProfile profile = new UserProfile();
         profile.setName("John");
         profile.setFirstSurname("Doe");
         profile.setSecondSurname("Smith");
         profile.setGender("M");
-        profile.setBirthDate(LocalDate.of(1990, 1, 1));
+        profile.setBirthDate(LocalDate.of(birthYear, birthMonth, birthDay));
 
         UserEntity user = new PersistentUserEntity();
         user.setEmail(email);
@@ -202,6 +218,9 @@ class TeamServiceTest {
         return user;
     }
 
+    /**
+     * Initializes test fixtures for the team and user entities before each test.
+     */
     @BeforeEach
     void setUp() {
 
@@ -308,7 +327,7 @@ class TeamServiceTest {
      * Test case to verify that removing a team with multiple members works
      * correctly.
      *
-     * @throws TeamServiceException if any exception occurs during the process
+     * @throws TeamServiceException if removing the team fails unexpectedly
      */
     @Test
     void shouldRemoveTeamWithSeveralMembers() throws TeamServiceException {
@@ -376,7 +395,6 @@ class TeamServiceTest {
      * "User with provided email: {userEmail} not found.".
      * </p>
      *
-     * @throws TeamServiceException if an exception occurs during the process
      */
     @Test
     void shouldThrowExceptionWhenUserNotFound() {
@@ -402,7 +420,6 @@ class TeamServiceTest {
      * "Team with name: {teamName} not found.".
      * </p>
      *
-     * @throws TeamServiceException if an exception occurs during the process
      */
     @Test
     void shouldThrowWhenRemovingNonExistentTeam() {
@@ -455,8 +472,12 @@ class TeamServiceTest {
                 .hasMessage("Team with name: " + TEAM_NAME + " not found.");
     }
 
+    /**
+     * Verifies that calling {@code addOrRemoveTeamPreference} throws
+     * {@link TeamServiceException} when the requested team does not exist.
+     */
     @Test
-    void testAddTeamPreference_TeamNotFound() {
+    void testAddTeamPreferenceTeamNotFound() {
         String userEmail = "user@example.com";
         String teamName = "Nonexistent Team";
 
@@ -467,8 +488,12 @@ class TeamServiceTest {
         });
     }
 
+    /**
+     * Verifies that calling {@code addOrRemoveTeamPreference} throws
+     * {@link TeamServiceException} when the user is not found by email.
+     */
     @Test
-    void testAddTeamPreference_UserNotFound() {
+    void testAddTeamPreferenceUserNotFound() {
         String userEmail = "nonexistent@example.com";
         String teamName = "Team A";
 
@@ -481,8 +506,15 @@ class TeamServiceTest {
         });
     }
 
+    /**
+     * Verifies that calling {@code addOrRemoveTeamPreference} for a valid federate
+     * user and existing {@link PersistentTeamEntity} sets the preferred team,
+     * persists both entities, and returns the updated {@link UserTeamInfoDto}.
+     *
+     * @throws TeamServiceException if adding the team preference fails unexpectedly
+     */
     @Test
-    void testAddTeamPreference_Valid() throws TeamServiceException {
+    void testAddTeamPreferenceValid() throws TeamServiceException {
         String userEmail = "user@example.com";
         String teamName = "Team A";
 
@@ -504,8 +536,12 @@ class TeamServiceTest {
         verify(teamEntityRepository, times(1)).save(team);
     }
 
+    /**
+     * Verifies that {@code getAllTeams} returns an empty collection when no
+     * {@link PersistentTeamEntity} records exist in the repository.
+     */
     @Test
-    void testGetAllTeams_NoTeams() {
+    void testGetAllTeamsNoTeams() {
         when(teamEntityRepository.findAll()).thenReturn(Collections.emptyList());
 
         var result = teamService.getAllTeams();
@@ -513,8 +549,12 @@ class TeamServiceTest {
         assertTrue(result.isEmpty());
     }
 
+    /**
+     * Verifies that {@code getAllTeams} maps and returns all persisted
+     * {@link PersistentTeamEntity} entries in order.
+     */
     @Test
-    void testGetAllTeams_WithTeams() {
+    void testGetAllTeamsWithTeams() {
         PersistentTeamEntity team1 = new PersistentTeamEntity("Team A", "Category A", "Description A");
         PersistentTeamEntity team2 = new PersistentTeamEntity("Team B", "Category B", "Description B");
 
@@ -527,8 +567,12 @@ class TeamServiceTest {
         assertEquals("Team B", result.get(1).name());
     }
 
+    /**
+     * Verifies that {@code removeTeamPreference} throws
+     * {@link TeamServiceException} when the user has no preferred team assigned.
+     */
     @Test
-    void testRemoveTeamPreference_NoPreference() {
+    void testRemoveTeamPreferenceNoPreference() {
         String userEmail = "user@example.com";
 
         PersistentUserEntity user = (PersistentUserEntity) createUser(userEmail);
@@ -541,8 +585,12 @@ class TeamServiceTest {
         });
     }
 
+    /**
+     * Verifies that {@code removeTeamPreference} throws
+     * {@link TeamServiceException} when no user matches the given email.
+     */
     @Test
-    void testRemoveTeamPreference_UserNotFound() {
+    void testRemoveTeamPreferenceUserNotFound() {
         String userEmail = "nonexistent@example.com";
 
         when(userRepository.findByEmail(userEmail)).thenReturn(Optional.empty());
@@ -552,8 +600,16 @@ class TeamServiceTest {
         });
     }
 
+    /**
+     * Verifies that {@code removeTeamPreference} clears the user's preferred team,
+     * saves the updated user and {@link PersistentTeamEntity}, and returns a
+     * {@link UserTeamInfoDto} with a {@code null} preferred team.
+     *
+     * @throws TeamServiceException if removing the team preference fails
+     *                              unexpectedly
+     */
     @Test
-    void testRemoveTeamPreference_Valid() throws TeamServiceException {
+    void testRemoveTeamPreferenceValid() throws TeamServiceException {
         String userEmail = "user@example.com";
         String teamName = "Team A";
 

@@ -39,12 +39,11 @@ import es.org.cxn.backapp.service.exceptions.activity.ActivityNotFoundException;
 import es.org.cxn.backapp.service.exceptions.activity.ActivityServiceException;
 
 /**
- * ActivitiesService defines the contract for operations related to managing
- * activity entities in the application.
+ * ActivitiesService defines the contract for operations related to managing activity entities in the application.
  *
  * <p>
- * This service provides methods to add a new activity, retrieve an activity by
- * its identifier, and fetch all available activities.
+ * This service provides methods to add a new activity, retrieve an activity by its identifier, and fetch all available
+ * activities.
  * </p>
  *
  * <p>
@@ -55,65 +54,59 @@ import es.org.cxn.backapp.service.exceptions.activity.ActivityServiceException;
  */
 public interface ActivitiesService {
 
-    /**
-     * Creates and adds a new activity to the system with the provided details.
-     *
-     * @param title       the title of the activity
-     * @param description a detailed description of the activity
-     * @param startDate   the start date and time of the activity
-     * @param endDate     the end date and time of the activity
-     * @param category    the category of the activity (e.g., "TORNEO",
-     *                    "ENTRENAMIENTO")
-     * @param imageFile   the image multipart file.
-     * @return the created PersistentActivityEntity instance representing the new
-     *         activity
-     * @throws ActivityServiceException when cannot store image.
-     */
-    PersistentActivityEntity addActivity(String title, String description, LocalDateTime startDate,
-            LocalDateTime endDate, String category, MultipartFile imageFile) throws ActivityServiceException;
+        /**
+         * Creates and adds a new activity to the system with the provided details.
+         *
+         * @param title       the title of the activity
+         * @param description a detailed description of the activity
+         * @param startDate   the start date and time of the activity
+         * @param endDate     the end date and time of the activity
+         * @param category    the category of the activity (e.g., "TORNEO", "ENTRENAMIENTO")
+         * @param imageFile   the image multipart file.
+         * @return the created PersistentActivityEntity instance representing the new activity
+         * @throws ActivityServiceException when cannot store image.
+         */
+        PersistentActivityEntity addActivity(String title, String description, LocalDateTime startDate,
+                        LocalDateTime endDate, String category, MultipartFile imageFile)
+                        throws ActivityServiceException;
 
-    /**
-     * Retrieves an activity by its unique identifier.
-     *
-     * @param title the activity title, unique identifier of the activity to
-     *              retrieve
-     * @return the PersistentActivityEntity instance representing the found activity
-     * @throws ActivityServiceException When no activity found.
-     */
-    ActivityDto getActivity(String title) throws ActivityServiceException;
+        /**
+         * Retrieves an activity by its unique identifier.
+         *
+         * @param title the activity title, unique identifier of the activity to retrieve
+         * @return the PersistentActivityEntity instance representing the found activity
+         * @throws ActivityServiceException When no activity found.
+         */
+        ActivityDto getActivity(String title) throws ActivityServiceException;
 
-    /**
-     * Retrieves the image associated with a specified activity.
-     *
-     * @param title the unique title of the activity whose image is to be retrieved
-     * @return a byte array representing the image data
-     * @throws ActivityServiceException       Image loading error (I/O, etc.)
-     * @throws ActivityImageNotFoundException Activity exists but no image is
-     *                                        assigned
-     * @throws ActivityNotFoundException      Activity does not exist
-     */
-    byte[] getActivityImage(String title)
-            throws ActivityServiceException, ActivityNotFoundException, ActivityImageNotFoundException;
+        /**
+         * Retrieves the image associated with a specified activity.
+         *
+         * @param title the unique title of the activity whose image is to be retrieved
+         * @return a byte array representing the image data
+         * @throws ActivityServiceException       Image loading error (I/O, etc.)
+         * @throws ActivityImageNotFoundException Activity exists but no image is assigned
+         * @throws ActivityNotFoundException      Activity does not exist
+         */
+        byte[] getActivityImage(String title)
+                        throws ActivityServiceException, ActivityNotFoundException, ActivityImageNotFoundException;
 
-    /**
-     * Retrieves all activities available in the system as a Stream.
-     *
-     * @return a Stream of PersistentActivityEntity instances representing all
-     *         activities
-     */
-    Stream<ActivityDto> getAllActivities();
+        /**
+         * Retrieves all activities available in the system as a Stream.
+         *
+         * @return a Stream of PersistentActivityEntity instances representing all activities
+         */
+        Stream<ActivityDto> getAllActivities();
 
-    /**
-     * Removes an activity from the system by its title.
-     *
-     * <p>
-     * If no activity exists with the specified title, an
-     * {@link ActivityNotFoundException} is thrown.
-     * </p>
-     *
-     * @param title the title of the activity to remove; must not be null or empty
-     * @throws ActivityNotFoundException if no activity is found with the specified
-     *                                   title
-     */
-    void remove(String title) throws ActivityNotFoundException;
+        /**
+         * Removes an activity from the system by its title.
+         *
+         * <p>
+         * If no activity exists with the specified title, an {@link ActivityNotFoundException} is thrown.
+         * </p>
+         *
+         * @param title the title of the activity to remove; must not be null or empty
+         * @throws ActivityNotFoundException if no activity is found with the specified title
+         */
+        void remove(String title) throws ActivityNotFoundException;
 }

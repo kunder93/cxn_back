@@ -28,8 +28,7 @@ package es.org.cxn.backapp.model.persistence;
  */
 
 /**
- * Enum representing the various image extensions that can be used for profile
- * images.
+ * Enum representing the various image extensions that can be used for profile images.
  * <p>
  * The available extensions include:
  * <ul>
@@ -38,8 +37,7 @@ package es.org.cxn.backapp.model.persistence;
  * <li>{@link #JPEG} - JPEG image format</li>
  * <li>{@link #JPG} - JPG image format</li>
  * <li>{@link #PNG} - PNG image format</li>
- * <li>{@link #PROVIDED} - A placeholder for images provided by the
- * application</li>
+ * <li>{@link #PROVIDED} - A placeholder for images provided by the application</li>
  * </ul>
  */
 public enum ImageExtension {
@@ -77,9 +75,8 @@ public enum ImageExtension {
     /**
      * The string representation of the image extension.
      * <p>
-     * This field stores the specific file extension associated with each image
-     * format in the enum. It is used to provide a standardized way to refer to
-     * image types across the application.
+     * This field stores the specific file extension associated with each image format in the enum. It is used to
+     * provide a standardized way to refer to image types across the application.
      * </p>
      */
     private final String extension;
@@ -94,20 +91,56 @@ public enum ImageExtension {
     }
 
     /**
+     * Compares two strings ignoring ASCII letter case.
+     *
+     * <p>
+     * Only the uppercase ASCII characters {@code A-Z} are considered equivalent to their lowercase counterparts
+     * {@code a-z}. Other characters, including Unicode characters, must match exactly.
+     * </p>
+     *
+     * @param first  the first string to compare.
+     * @param second the second string to compare.
+     * @return {@code true} if both strings are equal ignoring ASCII letter case; {@code false} otherwise.
+     */
+    private static boolean equalsIgnoreAsciiCase(final String first, final String second) {
+        boolean equals = false;
+
+        if (first != null && second != null && first.length() == second.length()) {
+            equals = true;
+
+            for (int i = 0; equals && i < first.length(); i++) {
+                final char firstChar = first.charAt(i);
+                final char secondChar = second.charAt(i);
+
+                final boolean sameCharacter = firstChar == secondChar;
+                final boolean firstIsUppercase = firstChar >= 'A' && firstChar <= 'Z';
+                final boolean secondIsUppercase = secondChar >= 'A' && secondChar <= 'Z';
+
+                equals = sameCharacter || firstIsUppercase && firstChar + 'a' - 'A' == secondChar
+                        || secondIsUppercase && secondChar + 'a' - 'A' == firstChar;
+            }
+        }
+
+        return equals;
+    }
+
+    /**
      * Get the ImageExtension corresponding to a given string.
      *
      * @param extension the extension string to convert.
      * @return the corresponding ImageExtension, or null if invalid.
      */
     public static ImageExtension fromString(final String extension) {
-        ImageExtension result = null; // Initialize result with null
+        ImageExtension result = null;
+
         for (final ImageExtension imgExt : values()) {
-            if (imgExt.getExtension().equalsIgnoreCase(extension)) {
+            if (equalsIgnoreAsciiCase(imgExt.getExtension(), extension)) {
                 result = imgExt;
-                break; // Exit the loop once a match is found
+                break;
             }
         }
-        return result; // Return result at the end
+
+        return result;
     }
 
     /**
@@ -117,14 +150,7 @@ public enum ImageExtension {
      * @return true if the extension is valid, false otherwise.
      */
     public static boolean isValidExtension(final String extension) {
-        boolean isValid = false; // Initialize the result as false
-        for (final ImageExtension imgExt : values()) {
-            if (imgExt.getExtension().equalsIgnoreCase(extension)) {
-                isValid = true; // Update the result if a match is found
-                break; // Exit the loop early
-            }
-        }
-        return isValid; // Return the result at the end
+        return fromString(extension) != null;
     }
 
     /**

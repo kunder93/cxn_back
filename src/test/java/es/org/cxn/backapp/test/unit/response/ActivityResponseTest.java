@@ -1,7 +1,4 @@
-
 package es.org.cxn.backapp.test.unit.response;
-
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 /*-
  * #%L
@@ -29,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
  * #L%
  */
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -52,158 +50,204 @@ import es.org.cxn.backapp.model.persistence.PersistentActivityEntity;
  */
 class ActivityResponseTest {
 
-    /**
-     * The start date and time of the activity. This date represents the beginning
-     * of the activity and is used in the tests to validate the start time.
-     */
-    private static final LocalDateTime ACTIVITY_START_DATE = LocalDateTime.of(2025, 1, 16, 10, 0);
+        /**
+         * The start date and time of the activity. This date represents the beginning
+         * of the activity and is used in the tests to validate the start time.
+         */
+        private static final LocalDateTime ACTIVITY_START_DATE = LocalDateTime.of(2025, 1, 16, 10, 0);
 
-    /**
-     * The end date and time of the activity. This date represents the conclusion of
-     * the activity and is used in the tests to validate the end time.
-     */
-    private static final LocalDateTime ACTIVITY_END_DATE = LocalDateTime.of(2025, 1, 16, 12, 0);
+        /**
+         * The end date and time of the activity. This date represents the conclusion of
+         * the activity and is used in the tests to validate the end time.
+         */
+        private static final LocalDateTime ACTIVITY_END_DATE = LocalDateTime.of(2025, 1, 16, 12, 0);
 
-    /**
-     * The title of the activity. This string is used in the tests to ensure that
-     * the activity has the correct title.
-     */
-    private static final String ACTIVITY_TITLE = "Activity 1";
+        /**
+         * The title of the activity. This string is used in the tests to ensure that
+         * the activity has the correct title.
+         */
+        private static final String ACTIVITY_TITLE = "Activity 1";
 
-    /**
-     * The activity image representation file.
-     */
-    private static final byte[] ACTIVITY_IMAGE = { 1, 2, 3, 4 };
+        /**
+         * The activity image representation file.
+         */
+        private static final byte[] ACTIVITY_IMAGE = { 1, 2, 3, 4 };
 
-    /**
-     * The activity description.
-     */
-    private static final String ACTIVITY_DESCRIPTION = "Description of Activity 1";
+        /**
+         * The activity description.
+         */
+        private static final String ACTIVITY_DESCRIPTION = "Description of Activity 1";
 
-    /**
-     * The activity category.
-     */
-    private static final String ACTIVITY_CATEGORY = "Sports";
+        /**
+         * The activity category.
+         */
+        private static final String ACTIVITY_CATEGORY = "Sports";
 
-    // Test the constructor with all fields
-    @Test
-    void testConstructorWithAllFields() {
-        // Arrange
+        /**
+         * Default constructor for the test class.
+         */
+        ActivityResponseTest() {
+                // Default constructor
+        }
 
-        ActivityResponse response = new ActivityResponse(ACTIVITY_TITLE, ACTIVITY_DESCRIPTION, ACTIVITY_START_DATE,
-                ACTIVITY_END_DATE, ACTIVITY_CATEGORY, ACTIVITY_IMAGE);
+        /**
+         * Verifies that constructing an {@link ActivityResponse} with all explicit
+         * fields preserves every property and image byte.
+         */
+        @Test
+        void testConstructorWithAllFields() {
+                // Arrange
 
-        // Act & Assert
-        assertNotNull(response);
-        assertEquals(ACTIVITY_TITLE, response.title());
-        assertEquals(ACTIVITY_DESCRIPTION, response.description());
-        assertEquals(ACTIVITY_START_DATE, response.startDate());
-        assertEquals(ACTIVITY_END_DATE, response.endDate());
-        assertEquals(ACTIVITY_CATEGORY, response.category());
-        assertArrayEquals(ACTIVITY_IMAGE, response.image()); // Ensure that the image is cloned
-    }
+                ActivityResponse response = new ActivityResponse(ACTIVITY_TITLE, ACTIVITY_DESCRIPTION,
+                                ACTIVITY_START_DATE,
+                                ACTIVITY_END_DATE, ACTIVITY_CATEGORY, ACTIVITY_IMAGE);
 
-    // Test the constructor with an ActivityEntity and an image byte array
-    @Test
-    void testConstructorWithEntityAndImage() {
-        // Arrange
+                // Act & Assert
+                assertNotNull(response);
+                assertEquals(ACTIVITY_TITLE, response.title());
+                assertEquals(ACTIVITY_DESCRIPTION, response.description());
+                assertEquals(ACTIVITY_START_DATE, response.startDate());
+                assertEquals(ACTIVITY_END_DATE, response.endDate());
+                assertEquals(ACTIVITY_CATEGORY, response.category());
+                assertArrayEquals(ACTIVITY_IMAGE, response.image()); // Ensure that the image is cloned
+        }
 
-        PersistentActivityEntity entity = new PersistentActivityEntity();
-        entity.setTitle(ACTIVITY_TITLE);
-        entity.setDescription(ACTIVITY_DESCRIPTION);
-        entity.setStartDate(ACTIVITY_START_DATE);
-        entity.setEndDate(ACTIVITY_END_DATE);
-        entity.setCategory(ACTIVITY_CATEGORY);
+        /**
+         * Verifies that constructing an {@link ActivityResponse} from a
+         * {@link PersistentActivityEntity} and an image byte array maps all fields and
+         * image bytes accurately.
+         */
+        @Test
+        void testConstructorWithEntityAndImage() {
+                // Arrange
 
-        ActivityResponse response = new ActivityResponse(entity, ACTIVITY_IMAGE);
+                PersistentActivityEntity entity = new PersistentActivityEntity();
+                entity.setTitle(ACTIVITY_TITLE);
+                entity.setDescription(ACTIVITY_DESCRIPTION);
+                entity.setStartDate(ACTIVITY_START_DATE);
+                entity.setEndDate(ACTIVITY_END_DATE);
+                entity.setCategory(ACTIVITY_CATEGORY);
 
-        // Act & Assert
-        assertNotNull(response);
-        assertEquals(ACTIVITY_TITLE, response.title());
-        assertEquals(ACTIVITY_DESCRIPTION, response.description());
-        assertEquals(ACTIVITY_START_DATE, response.startDate());
-        assertEquals(ACTIVITY_END_DATE, response.endDate());
-        assertEquals(ACTIVITY_CATEGORY, response.category());
-        assertArrayEquals(ACTIVITY_IMAGE, response.image()); // Ensure that the image is cloned
-    }
+                ActivityResponse response = new ActivityResponse(entity, ACTIVITY_IMAGE);
 
-    // Test the equality of two different ActivityResponse objects
-    @Test
-    void testEqualsWithDifferentObjects() {
-        // Arrange
+                // Act & Assert
+                assertNotNull(response);
+                assertEquals(ACTIVITY_TITLE, response.title());
+                assertEquals(ACTIVITY_DESCRIPTION, response.description());
+                assertEquals(ACTIVITY_START_DATE, response.startDate());
+                assertEquals(ACTIVITY_END_DATE, response.endDate());
+                assertEquals(ACTIVITY_CATEGORY, response.category());
+                assertArrayEquals(ACTIVITY_IMAGE, response.image()); // Ensure that the image is cloned
+        }
 
-        ActivityResponse response1 = new ActivityResponse(ACTIVITY_TITLE, ACTIVITY_DESCRIPTION, ACTIVITY_START_DATE,
-                ACTIVITY_END_DATE, ACTIVITY_CATEGORY, ACTIVITY_IMAGE);
-        ActivityResponse response2 = new ActivityResponse("Different Title", ACTIVITY_DESCRIPTION, ACTIVITY_START_DATE,
-                ACTIVITY_END_DATE, ACTIVITY_CATEGORY, ACTIVITY_IMAGE);
+        /**
+         * Verifies that two {@link ActivityResponse} instances with different titles
+         * are
+         * not considered equal.
+         */
+        @Test
+        void testEqualsWithDifferentObjects() {
+                // Arrange
 
-        // Act & Assert
-        assertNotEquals(response1, response2); // Should not be equal due to different titles
-    }
+                ActivityResponse response1 = new ActivityResponse(ACTIVITY_TITLE, ACTIVITY_DESCRIPTION,
+                                ACTIVITY_START_DATE,
+                                ACTIVITY_END_DATE, ACTIVITY_CATEGORY, ACTIVITY_IMAGE);
+                ActivityResponse response2 = new ActivityResponse("Different Title", ACTIVITY_DESCRIPTION,
+                                ACTIVITY_START_DATE,
+                                ACTIVITY_END_DATE, ACTIVITY_CATEGORY, ACTIVITY_IMAGE);
 
-    // Test the equality of two identical ActivityResponse objects
-    @Test
-    void testEqualsWithIdenticalObjects() {
-        // Arrange
+                // Act & Assert
+                assertNotEquals(response1, response2); // Should not be equal due to different titles
+        }
 
-        ActivityResponse response1 = new ActivityResponse(ACTIVITY_TITLE, ACTIVITY_DESCRIPTION, ACTIVITY_START_DATE,
-                ACTIVITY_END_DATE, ACTIVITY_CATEGORY, ACTIVITY_IMAGE);
-        ActivityResponse response2 = new ActivityResponse(ACTIVITY_TITLE, ACTIVITY_DESCRIPTION, ACTIVITY_START_DATE,
-                ACTIVITY_END_DATE, ACTIVITY_CATEGORY, ACTIVITY_IMAGE);
+        /**
+         * Verifies that two {@link ActivityResponse} instances with identical field
+         * values are considered equal.
+         */
+        @Test
+        void testEqualsWithIdenticalObjects() {
+                // Arrange
 
-        // Act & Assert
-        assertEquals(response1, response2); // Should be equal
-    }
+                ActivityResponse response1 = new ActivityResponse(ACTIVITY_TITLE, ACTIVITY_DESCRIPTION,
+                                ACTIVITY_START_DATE,
+                                ACTIVITY_END_DATE, ACTIVITY_CATEGORY, ACTIVITY_IMAGE);
+                ActivityResponse response2 = new ActivityResponse(ACTIVITY_TITLE, ACTIVITY_DESCRIPTION,
+                                ACTIVITY_START_DATE,
+                                ACTIVITY_END_DATE, ACTIVITY_CATEGORY, ACTIVITY_IMAGE);
 
-    // Test hashCode consistency with equal objects
-    @Test
-    void testHashCodeConsistency() {
-        // Arrange
+                // Act & Assert
+                assertEquals(response1, response2); // Should be equal
+        }
 
-        ActivityResponse response1 = new ActivityResponse(ACTIVITY_TITLE, ACTIVITY_DESCRIPTION, ACTIVITY_START_DATE,
-                ACTIVITY_END_DATE, ACTIVITY_CATEGORY, ACTIVITY_IMAGE);
-        ActivityResponse response2 = new ActivityResponse(ACTIVITY_TITLE, ACTIVITY_DESCRIPTION, ACTIVITY_START_DATE,
-                ACTIVITY_END_DATE, ACTIVITY_CATEGORY, ACTIVITY_IMAGE);
+        /**
+         * Verifies that equal {@link ActivityResponse} instances produce identical
+         * {@code hashCode} values.
+         */
+        @Test
+        void testHashCodeConsistency() {
+                // Arrange
 
-        // Act & Assert
-        assertEquals(response1.hashCode(), response2.hashCode()); // Hash codes should be equal for identical objects
-    }
+                ActivityResponse response1 = new ActivityResponse(ACTIVITY_TITLE, ACTIVITY_DESCRIPTION,
+                                ACTIVITY_START_DATE,
+                                ACTIVITY_END_DATE, ACTIVITY_CATEGORY, ACTIVITY_IMAGE);
+                ActivityResponse response2 = new ActivityResponse(ACTIVITY_TITLE, ACTIVITY_DESCRIPTION,
+                                ACTIVITY_START_DATE,
+                                ACTIVITY_END_DATE, ACTIVITY_CATEGORY, ACTIVITY_IMAGE);
 
-    // Test the defensive copy of the image
-    @Test
-    void testImageDefensiveCopy() {
-        // Arrange
+                // Act & Assert
+                assertEquals(response1.hashCode(), response2.hashCode()); // Hash codes should be equal for identical
+                                                                          // objects
+        }
 
-        ActivityResponse response = new ActivityResponse(ACTIVITY_TITLE, "Description", ACTIVITY_START_DATE,
-                ACTIVITY_END_DATE, "Sports", ACTIVITY_IMAGE);
+        /**
+         * Verifies that mutating the byte array returned by
+         * {@link ActivityResponse#image()} does not alter the internal state or the
+         * original constant array.
+         */
+        @Test
+        void testImageDefensiveCopy() {
+                // Arrange
+                final byte modifiedByte = 99;
+                final byte expectedOriginalByte = 1;
 
-        // Act
-        byte[] responseImage = response.image(); // Get a defensive copy of the image
-        responseImage[0] = 99; // Modify the response image
+                ActivityResponse response = new ActivityResponse(
+                                ACTIVITY_TITLE,
+                                "Description",
+                                ACTIVITY_START_DATE,
+                                ACTIVITY_END_DATE,
+                                "Sports",
+                                ACTIVITY_IMAGE);
 
-        // Assert
-        // The original image should not be modified, so the first byte should still be
-        // 1
-        assertNotEquals(ACTIVITY_IMAGE[0], responseImage[0]); // The original image should not be modified
-        assertEquals(1, ACTIVITY_IMAGE[0]); // The original image should remain unchanged
-    }
+                // Act
+                byte[] responseImage = response.image();
+                responseImage[0] = modifiedByte;
 
-    // Test the toString method
-    @Test
-    void testToString() {
-        // Arrange
+                // Assert
+                assertNotEquals(ACTIVITY_IMAGE[0], responseImage[0]);
+                assertEquals(expectedOriginalByte, ACTIVITY_IMAGE[0]);
+        }
 
-        ActivityResponse response = new ActivityResponse(ACTIVITY_TITLE, ACTIVITY_DESCRIPTION, ACTIVITY_START_DATE,
-                ACTIVITY_END_DATE, ACTIVITY_CATEGORY, ACTIVITY_IMAGE);
+        /**
+         * Verifies that {@link ActivityResponse#toString()} includes the activity
+         * title,
+         * description, start and end dates, and category.
+         */
+        @Test
+        void testToString() {
+                // Arrange
 
-        // Act
-        String toStringValue = response.toString();
+                ActivityResponse response = new ActivityResponse(ACTIVITY_TITLE, ACTIVITY_DESCRIPTION,
+                                ACTIVITY_START_DATE,
+                                ACTIVITY_END_DATE, ACTIVITY_CATEGORY, ACTIVITY_IMAGE);
 
-        // Assert
-        assertTrue(toStringValue.contains(ACTIVITY_TITLE));
-        assertTrue(toStringValue.contains(ACTIVITY_DESCRIPTION));
-        assertTrue(toStringValue.contains(ACTIVITY_START_DATE.toString()));
-        assertTrue(toStringValue.contains(ACTIVITY_END_DATE.toString()));
-        assertTrue(toStringValue.contains(ACTIVITY_CATEGORY));
-    }
+                // Act
+                String toStringValue = response.toString();
+
+                // Assert
+                assertTrue(toStringValue.contains(ACTIVITY_TITLE));
+                assertTrue(toStringValue.contains(ACTIVITY_DESCRIPTION));
+                assertTrue(toStringValue.contains(ACTIVITY_START_DATE.toString()));
+                assertTrue(toStringValue.contains(ACTIVITY_END_DATE.toString()));
+                assertTrue(toStringValue.contains(ACTIVITY_CATEGORY));
+        }
 }

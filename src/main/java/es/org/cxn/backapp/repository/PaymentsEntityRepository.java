@@ -35,18 +35,15 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import es.org.cxn.backapp.model.persistence.payments.PersistentPaymentsEntity;
 
 /**
- * Repository interface for {@link PersistentPaymentsEntity} entities. This
- * interface extends {@link JpaRepository}, providing CRUD operations and
- * database access methods for the activities table.
+ * Repository interface for {@link PersistentPaymentsEntity} entities. This interface extends {@link JpaRepository},
+ * providing CRUD operations and database access methods for the activities table.
  *
  * <p>
- * Additional query methods can be defined here, allowing for custom queries and
- * operations on the activity data.
+ * Additional query methods can be defined here, allowing for custom queries and operations on the activity data.
  *
  * <p>
- * This repository is marked with the {@code @Repository} annotation, which
- * makes it a Spring Data JPA repository and enables exception translation to
- * Spring's DataAccessException.
+ * This repository is marked with the {@code @Repository} annotation, which makes it a Spring Data JPA repository and
+ * enables exception translation to Spring's DataAccessException.
  *
  * @see PersistentPaymentsEntity
  */

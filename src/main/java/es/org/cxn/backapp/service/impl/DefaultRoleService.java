@@ -80,8 +80,8 @@ public final class DefaultRoleService implements RoleService {
     public DefaultRoleService(final RoleEntityRepository roleRepo, final UserEntityRepository usrRepo) {
         super();
 
-        roleRepository = Objects.requireNonNull(roleRepo, "Received a null pointer as repository");
-        userRepository = Objects.requireNonNull(usrRepo, "Received a null pointer as repository");
+        roleRepository = roleRepo;
+        userRepository = usrRepo;
     }
 
     @Override
@@ -126,8 +126,7 @@ public final class DefaultRoleService implements RoleService {
     /**
      * Returns an entity with the given id.
      * <p>
-     * If no instance exists with that id then an entity with a negative id is
-     * returned.
+     * If no instance exists with that id then an entity with a negative id is returned.
      *
      * @param identifier identifier of the entity to find
      * @return the entity for the given id
