@@ -119,7 +119,7 @@ class PersistentChessQuestionEntityTest {
 
     var expectedToString = "PersistentChessQuestionEntity(identifier=1, topic=Chess,"
         + " message=How to checkmate?, category=Strategy,"
-        + " email=example@example.com, date=" + dateNow + ", seen=false"
+        + " email=example@example.com, date=" + dateNow + ", seen=false, archived=false"
         + ")";
     assertEquals(
         expectedToString, entity.toString(),

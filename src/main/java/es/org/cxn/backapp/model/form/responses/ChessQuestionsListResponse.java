@@ -65,7 +65,7 @@ public record ChessQuestionsListResponse(Collection<ChessQuestionResponse> chess
     public static ChessQuestionsListResponse from(final Collection<PersistentChessQuestionEntity> value) {
         final Collection<ChessQuestionResponse> responses = value.stream()
                 .map(e -> new ChessQuestionResponse(e.getIdentifier(), e.getEmail(), e.getCategory(), e.getTopic(),
-                        e.getMessage(), e.getDate(), e.isSeen()))
+                        e.getMessage(), e.getDate(), e.isSeen(), e.isArchived()))
                 .toList();
         return new ChessQuestionsListResponse(responses);
     }

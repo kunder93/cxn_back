@@ -29,8 +29,6 @@ package es.org.cxn.backapp.controller.entity;
 
 import java.util.Collection;
 
-import jakarta.validation.Valid;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -43,6 +41,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import es.org.cxn.backapp.model.form.requests.ChangeChessQuestionArchivedRequest;
 import es.org.cxn.backapp.model.form.requests.ChangeChessQuestionHasSeenRequest;
 import es.org.cxn.backapp.model.form.requests.CreateChessQuestionRequest;
 import es.org.cxn.backapp.model.form.responses.ChessQuestionResponse;
@@ -50,6 +49,7 @@ import es.org.cxn.backapp.model.form.responses.ChessQuestionsListResponse;
 import es.org.cxn.backapp.model.persistence.PersistentChessQuestionEntity;
 import es.org.cxn.backapp.service.ChessQuestionsService;
 import es.org.cxn.backapp.service.exceptions.ChessQuestionServiceException;
+import jakarta.validation.Valid;
 
 /**
  * Rest controller for chess questions.
@@ -85,12 +85,13 @@ public class ChessQuestionsController {
      */
     @PostMapping("/changeChessQuestionHasSeen")
     @PreAuthorize("hasRole('ADMIN') or hasRole('PRESIDENTE') or hasRole('TESORERO') or" + " hasRole('SECRETARIO')")
-    public ResponseEntity<ChessQuestionResponse> changeChessQuestionHasSeen(@RequestBody
-    @Valid final ChangeChessQuestionHasSeenRequest chessQuestionHasSeenRequestForm) {
+    public ResponseEntity<ChessQuestionResponse> changeChessQuestionHasSeen(
+            @RequestBody @Valid final ChangeChessQuestionHasSeenRequest chessQuestionHasSeenRequestForm) {
         try {
             final var result = chessQuestionsService.changeChessQuestionSeen(chessQuestionHasSeenRequestForm.id());
             final var response = new ChessQuestionResponse(result.getIdentifier(), result.getEmail(),
-                    result.getCategory(), result.getTopic(), result.getMessage(), result.getDate(), result.isSeen());
+                    result.getCategory(), result.getTopic(), result.getMessage(), result.getDate(), result.isSeen(),
+                    result.isArchived());
             return new ResponseEntity<>(response, HttpStatus.CREATED);
         } catch (ChessQuestionServiceException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
@@ -100,18 +101,20 @@ public class ChessQuestionsController {
     /**
      * Create a new chess question.
      *
-     * @param createChessQuestionRequestForm form with data to create a chess question.
+     * @param createChessQuestionRequestForm form with data to create a chess
+     *                                       question.
      *                                       {@link CreateChessQuestionRequest}.
      * @return form with the created chess question data.
      */
     @PostMapping()
-    public ResponseEntity<ChessQuestionResponse> createChessQuestion(@RequestBody
-    @Valid final CreateChessQuestionRequest createChessQuestionRequestForm) {
+    public ResponseEntity<ChessQuestionResponse> createChessQuestion(
+            @RequestBody @Valid final CreateChessQuestionRequest createChessQuestionRequestForm) {
         final var result = chessQuestionsService.add(createChessQuestionRequestForm.email(),
                 createChessQuestionRequestForm.category(), createChessQuestionRequestForm.topic(),
                 createChessQuestionRequestForm.message());
         final var response = new ChessQuestionResponse(result.getIdentifier(), result.getEmail(),
-                result.getCategory(), result.getTopic(), result.getMessage(), result.getDate(), result.isSeen());
+                result.getCategory(), result.getTopic(), result.getMessage(), result.getDate(), result.isSeen(),
+                result.isArchived());
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
@@ -149,6 +152,34 @@ public class ChessQuestionsController {
 
         // Return the response wrapped in a ResponseEntity with HttpStatus.OK
         return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    /**
+     * Changes the archived state of a chess question.
+     *
+     * @param request form with the chess question identifier.
+     * @return the modified chess question.
+     */
+    @PostMapping("/changeChessQuestionArchived")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('PRESIDENTE') or hasRole('TESORERO') or hasRole('SECRETARIO')")
+    public ResponseEntity<ChessQuestionResponse> changeChessQuestionArchived(
+            @RequestBody @Valid final ChangeChessQuestionArchivedRequest request) {
+        try {
+            final var result = chessQuestionsService.changeChessQuestionArchived(request.id());
+            final var response = new ChessQuestionResponse(
+                    result.getIdentifier(),
+                    result.getEmail(),
+                    result.getCategory(),
+                    result.getTopic(),
+                    result.getMessage(),
+                    result.getDate(),
+                    result.isSeen(),
+                    result.isArchived());
+
+            return new ResponseEntity<>(response, HttpStatus.OK);
+        } catch (ChessQuestionServiceException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
+        }
     }
 
 }
