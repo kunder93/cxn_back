@@ -3,9 +3,9 @@ package es.org.cxn.backapp.controller;
 
 /*-
  * #%L
- * back-app
+ * CXN-back-app
  * %%
- * Copyright (C) 2022 - 2025 Circulo Xadrez Naron
+ * Copyright (C) 2022 - 2026 Círculo Xadrez Narón
  * %%
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -13,10 +13,10 @@ package es.org.cxn.backapp.controller;
  * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
- *
+ * 
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- *
+ * 
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -27,7 +27,6 @@ package es.org.cxn.backapp.controller;
  * #L%
  */
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -69,7 +68,6 @@ import es.org.cxn.backapp.service.dto.AddressRegistrationDetailsDto;
 import es.org.cxn.backapp.service.dto.UserRegistrationDetailsDto;
 import es.org.cxn.backapp.service.exceptions.PaymentsServiceException;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
-import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
 
 /**
@@ -124,24 +122,21 @@ public class AuthController {
      * @param signUpRequestForm the registration details of the new user.
      */
     private void sendNewUserNotification(final SignUpRequestForm signUpRequestForm) {
-        try {
-            final List<String> recipients = organizationNotificationEmailService.getAll()
-                    .stream()
-                    .map(OrganizationNotificationEmailEntity::getEmail)
-                    .toList();
+        LOGGER.info("Starting organization notification for new user {}.", signUpRequestForm.email());
 
-            if (recipients.isEmpty()) {
-                return;
-            }
+        final List<String> recipients = organizationNotificationEmailService.getAll()
+                .stream()
+                .map(OrganizationNotificationEmailEntity::getEmail)
+                .toList();
 
-            emailService.sendNewUserNotification(
-                    recipients,
-                    signUpRequestForm.name(),
-                    signUpRequestForm.email());
-
-        } catch (MessagingException | IOException | RuntimeException e) {
-            LOGGER.error("Failed to send new user organization notification.", e);
+        if (recipients.isEmpty()) {
+            return;
         }
+
+        emailService.sendNewUserNotification(
+                recipients,
+                signUpRequestForm.name(),
+                signUpRequestForm.email());
     }
 
     /**
@@ -278,12 +273,11 @@ public class AuthController {
      * @return a {@link ResponseEntity} containing the response form with the
      *         created user data and HTTP status code
      *         {@code 201 Created}.
-     * @throws IOException             When cannot load message template.
      * @throws ResponseStatusException if there is a problem with user registration.
      */
     @PostMapping("/signup")
     public ResponseEntity<SignUpResponseForm> registerUser(
-            @Valid @RequestBody final SignUpRequestForm signUpRequestForm) throws IOException {
+            @Valid @RequestBody final SignUpRequestForm signUpRequestForm) {
 
         final var defaultUserRole = UserRoleName.ROLE_CANDIDATO_SOCIO;
         final var initialUserRolesSet = new ArrayList<UserRoleName>();
@@ -294,19 +288,26 @@ public class AuthController {
 
         try {
             userService.add(userDetails);
-            final var createdUser = roleService.changeUserRoles(signUpRequestForm.email(), initialUserRolesSet);
+
+            final var createdUser = roleService.changeUserRoles(
+                    signUpRequestForm.email(),
+                    initialUserRolesSet);
+
             final var signUpRspnsFrm = SignUpResponseForm.fromEntity(createdUser);
 
-            emailService.sendSignUp(signUpRequestForm.email(), signUpRequestForm.name(),
+            emailService.sendSignUp(
+                    signUpRequestForm.email(),
+                    signUpRequestForm.name(),
                     "Te damos la bienvenida a Círculo Xadrez Narón.");
 
             sendNewUserNotification(signUpRequestForm);
 
+            LOGGER.info("New user registration completed successfully for {}.", signUpRequestForm.email());
+
             return new ResponseEntity<>(signUpRspnsFrm, HttpStatus.CREATED);
+
         } catch (UserServiceException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
-        } catch (MessagingException e) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage(), e);
         } catch (PaymentsServiceException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
         }

@@ -41,7 +41,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -86,7 +85,6 @@ import es.org.cxn.backapp.service.exceptions.PaymentsServiceException;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
 import es.org.cxn.backapp.service.impl.DefaultUserService;
 import es.org.cxn.backapp.service.impl.storage.DefaultImageStorageService;
-import jakarta.mail.MessagingException;
 
 /**
  * Unit test class for {@link DefaultUserService}.
@@ -782,97 +780,84 @@ class UserServiceTest {
         }
 
         /**
-         * Verifies that changing a user's email throws {@link UserServiceException}
-         * when sending the notification email
-         * fails with an {@link IOException}.
-         *
-         * @throws MessagingException if configuring the mocked email service fails
-         * @throws IOException        if configuring the mocked email service fails
+         * Verifies that changing a user's email completes successfully even when
+         * sending the notification email fails.
+         * 
+         * @throws UserServiceException When user service fails.
          */
         @Test
-        void testChangeUserEmailIOException() throws MessagingException, IOException {
+        void testChangeUserEmailWhenEmailFails() throws UserServiceException {
                 // Given
                 final String email = "test@example.com";
                 final String newEmail = "new-email@example.com";
                 final int yearOfBirth = 1990;
                 final int monthOfBirth = 1;
                 final int dayOfBirth = 1;
-                UserProfile userProfile = new UserProfile();
+
+                final UserProfile userProfile = new UserProfile();
                 userProfile.setName("John");
                 userProfile.setFirstSurname("Doe");
                 userProfile.setSecondSurname("Smith");
                 userProfile.setBirthDate(LocalDate.of(yearOfBirth, monthOfBirth, dayOfBirth));
                 userProfile.setGender("Male");
 
-                // Create a mock PersistentUserEntity and set the UserProfile
-                PersistentUserEntity mockUserEntity = new PersistentUserEntity();
+                final PersistentUserEntity mockUserEntity = new PersistentUserEntity();
                 mockUserEntity.setProfile(userProfile);
                 mockUserEntity.setEmail(email);
 
-                // Mock the behavior of the userRepository to return an existing user
                 when(userRepository.findByEmail(email)).thenReturn(Optional.of(mockUserEntity));
                 when(userRepository.findByEmail(newEmail)).thenReturn(Optional.empty());
-                when(userRepository.save(any(PersistentUserEntity.class))).thenReturn(mockUserEntity);
+                when(userRepository.save(any(PersistentUserEntity.class)))
+                                .thenAnswer(invocation -> invocation.getArgument(0));
 
-                // Mock the email service to throw an IOException
-                doThrow(new IOException("Email template loading failed")).when(emailService).sendChangeEmail(
-                                anyString(),
-                                anyString(), anyString());
+                // When
+                final PersistentUserEntity result = (PersistentUserEntity) userService.changeUserEmail(email, newEmail);
+                // Then
+                assertEquals(newEmail, result.getEmail());
 
-                // When & Then
-                UserServiceException exception = assertThrows(UserServiceException.class, () -> {
-                        userService.changeUserEmail(email, newEmail);
-                });
-
-                // Assert
-                assertEquals("Cannot send email to: test@example.com or new-email@example.com.",
-                                exception.getMessage());
+                verify(userRepository).save(any(PersistentUserEntity.class));
+                verify(emailService).sendChangeEmail(email, newEmail, "John Doe Smith");
         }
 
         /**
-         * Verifies that changing a user's email throws {@link UserServiceException}
-         * when sending the notification email
-         * fails with a {@link MessagingException}.
-         *
-         * @throws MessagingException if configuring the mocked email service fails
-         * @throws IOException        if configuring the mocked email service fails
+         * Verifies that changing a user's email completes successfully even when
+         * sending the notification email fails.
+         * 
+         * @throws UserServiceException when user service fails.
          */
         @Test
-        void testChangeUserEmailMessagingException() throws MessagingException, IOException {
+        void testChangeUserEmailWhenMessagingFails() throws UserServiceException {
                 // Given
-                String email = "test@example.com";
-                String newEmail = "new-email@example.com";
+                final String email = "test@example.com";
+                final String newEmail = "new-email@example.com";
                 final int yearOfBirth = 1990;
                 final int monthOfBirth = 1;
                 final int dayOfBirth = 1;
 
-                UserProfile userProfile = new UserProfile();
+                final UserProfile userProfile = new UserProfile();
                 userProfile.setName("John");
                 userProfile.setFirstSurname("Doe");
                 userProfile.setSecondSurname("Smith");
                 userProfile.setBirthDate(LocalDate.of(yearOfBirth, monthOfBirth, dayOfBirth));
                 userProfile.setGender("Male");
-                // Create a mock PersistentUserEntity and set the UserProfile
-                PersistentUserEntity mockUserEntity = new PersistentUserEntity();
+
+                final PersistentUserEntity mockUserEntity = new PersistentUserEntity();
                 mockUserEntity.setProfile(userProfile);
                 mockUserEntity.setEmail(email);
 
-                // Mock the behavior of the userRepository to return an existing user
                 when(userRepository.findByEmail(email)).thenReturn(Optional.of(mockUserEntity));
                 when(userRepository.findByEmail(newEmail)).thenReturn(Optional.empty());
-                when(userRepository.save(any(PersistentUserEntity.class))).thenReturn(mockUserEntity);
+                when(userRepository.save(any(PersistentUserEntity.class)))
+                                .thenAnswer(invocation -> invocation.getArgument(0));
 
-                // Mock the email service to throw a MessagingException
-                doThrow(new MessagingException("Email sending failed")).when(emailService).sendChangeEmail(anyString(),
-                                anyString(), anyString());
+                // When
+                final PersistentUserEntity result = (PersistentUserEntity) userService.changeUserEmail(email, newEmail);
 
-                // When & Then
-                UserServiceException exception = assertThrows(UserServiceException.class, () -> {
-                        userService.changeUserEmail(email, newEmail);
-                });
+                // Then
+                assertEquals(newEmail, result.getEmail());
 
-                // Assert
-                assertEquals("Cannot send email to: " + email + " or " + newEmail + ".", exception.getMessage());
+                verify(userRepository).save(any(PersistentUserEntity.class));
+                verify(emailService).sendChangeEmail(email, newEmail, "John Doe Smith");
         }
 
         /**

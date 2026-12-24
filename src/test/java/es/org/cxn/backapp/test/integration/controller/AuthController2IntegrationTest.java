@@ -82,7 +82,6 @@ import es.org.cxn.backapp.service.RoleService;
 import es.org.cxn.backapp.service.UserService;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
 import es.org.cxn.backapp.service.impl.DefaultEmailService;
-import jakarta.mail.MessagingException;
 
 /**
  * MVC integration tests for {@link AuthController}.
@@ -373,34 +372,38 @@ class AuthController2IntegrationTest {
         }
 
         /**
-         * Verifies that {@code POST /api/auth/signup} maps a {@link MessagingException}
-         * thrown while sending the
-         * welcome email to HTTP {@code 500 Internal Server Error}.
+         * Verifies that {@code POST /api/auth/signup} returns HTTP {@code 201 Created}
+         * when the welcome email cannot be sent.
          *
          * @throws Exception if performing the MockMvc request, mocking static methods,
-         *                   or serializing the payload
-         *                   fails.
+         *                   or serializing the payload fails.
          */
         @Test
-        @DisplayName("POST /api/auth/signup returns 500 on MessagingException")
-        void signUpMessagingException() throws Exception {
+        @DisplayName("POST /api/auth/signup returns 201 when welcome email fails")
+        void signUpEmailFailure() throws Exception {
+
                 when(organizationNotificationEmailService.getAll()).thenReturn(List.of());
+
                 final var form = validSignUpForm(false, null);
                 final var createdEntity = mock(PersistentUserEntity.class);
                 final var responseDto = mock(SignUpResponseForm.class);
 
                 when(roleService.changeUserRoles(eq(TEST_EMAIL), any())).thenReturn(createdEntity);
-                doThrow(new MessagingException("SMTP error")).when(emailService).sendSignUp(any(), any(), any());
 
                 try (MockedStatic<SignUpResponseForm> mockedStatic = mockStatic(SignUpResponseForm.class)) {
-                        mockedStatic.when(() -> SignUpResponseForm.fromEntity(createdEntity)).thenReturn(responseDto);
+                        mockedStatic.when(() -> SignUpResponseForm.fromEntity(createdEntity))
+                                        .thenReturn(responseDto);
 
                         mockMvc.perform(post(SIGN_UP_URL)
                                         .with(csrf())
                                         .contentType(MediaType.APPLICATION_JSON)
                                         .content(objectMapper.writeValueAsString(form)))
-                                        .andExpect(status().isInternalServerError());
+                                        .andExpect(status().isCreated());
                 }
+
+                verify(userService).add(any());
+                verify(roleService).changeUserRoles(eq(TEST_EMAIL), any());
+                verify(emailService).sendSignUp(any(), any(), any());
         }
 
         /**

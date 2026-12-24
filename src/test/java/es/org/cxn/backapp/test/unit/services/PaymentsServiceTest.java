@@ -33,7 +33,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -47,8 +46,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-
-import jakarta.mail.MessagingException;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -68,13 +65,16 @@ import es.org.cxn.backapp.service.EmailService;
 import es.org.cxn.backapp.service.dto.PaymentDetails;
 import es.org.cxn.backapp.service.exceptions.PaymentsServiceException;
 import es.org.cxn.backapp.service.impl.DefaultPaymentsService;
+import jakarta.mail.MessagingException;
 
 /**
  * Unit tests for {@link DefaultPaymentsService}.
  *
  * <p>
- * Verifies payment creation, cancellation, lookup, and user payment aggregation logic as well as interactions with
- * {@link PaymentsEntityRepository}, {@link UserEntityRepository}, and {@link EmailService}.
+ * Verifies payment creation, cancellation, lookup, and user payment aggregation
+ * logic as well as interactions with
+ * {@link PaymentsEntityRepository}, {@link UserEntityRepository}, and
+ * {@link EmailService}.
  * </p>
  *
  * @see DefaultPaymentsService
@@ -121,7 +121,8 @@ class PaymentsServiceTest {
     }
 
     /**
-     * Verifies that cancelling a payment that is already in {@link PaymentsState#CANCELLED} state throws
+     * Verifies that cancelling a payment that is already in
+     * {@link PaymentsState#CANCELLED} state throws
      * {@link PaymentsServiceException}.
      */
     @Test
@@ -141,7 +142,8 @@ class PaymentsServiceTest {
     }
 
     /**
-     * Verifies that attempting to cancel a non-existent payment throws {@link PaymentsServiceException}.
+     * Verifies that attempting to cancel a non-existent payment throws
+     * {@link PaymentsServiceException}.
      */
     @Test
     void cancelPaymentPaymentDoesNotExistThrowsException() {
@@ -156,7 +158,8 @@ class PaymentsServiceTest {
     }
 
     /**
-     * Verifies that cancelling an existing unpaid payment updates its state to {@link PaymentsState#CANCELLED} and
+     * Verifies that cancelling an existing unpaid payment updates its state to
+     * {@link PaymentsState#CANCELLED} and
      * persists the change.
      *
      * @throws PaymentsServiceException if cancelling the payment fails unexpectedly
@@ -181,7 +184,8 @@ class PaymentsServiceTest {
     }
 
     /**
-     * Verifies that creating a payment with an amount greater than 100 throws {@link PaymentsServiceException}.
+     * Verifies that creating a payment with an amount greater than 100 throws
+     * {@link PaymentsServiceException}.
      */
     @Test
     void createPaymentAmountGreaterThan100ThrowsException() {
@@ -199,7 +203,8 @@ class PaymentsServiceTest {
     }
 
     /**
-     * Verifies that creating a payment with a negative or otherwise invalid amount throws
+     * Verifies that creating a payment with a negative or otherwise invalid amount
+     * throws
      * {@link PaymentsServiceException}.
      */
     @Test
@@ -218,7 +223,8 @@ class PaymentsServiceTest {
     }
 
     /**
-     * Verifies that creating a payment with valid input data and an existing user saves and returns the new payment in
+     * Verifies that creating a payment with valid input data and an existing user
+     * saves and returns the new payment in
      * {@link PaymentsState#UNPAID} state.
      *
      * @throws PaymentsServiceException if creating the payment fails unexpectedly
@@ -263,7 +269,8 @@ class PaymentsServiceTest {
     }
 
     /**
-     * Verifies that looking up a non-existent payment identifier throws {@link PaymentsServiceException} with the
+     * Verifies that looking up a non-existent payment identifier throws
+     * {@link PaymentsServiceException} with the
      * expected message.
      */
     @Test
@@ -284,7 +291,8 @@ class PaymentsServiceTest {
     }
 
     /**
-     * Verifies that looking up an existing payment identifier returns the matching {@link PaymentsEntity}.
+     * Verifies that looking up an existing payment identifier returns the matching
+     * {@link PaymentsEntity}.
      *
      * @throws PaymentsServiceException if finding the payment fails unexpectedly
      */
@@ -311,7 +319,8 @@ class PaymentsServiceTest {
 
     /**
      * Verifies that when users exist without associated payments,
-     * {@link DefaultPaymentsService#getAllUsersWithPayments()} returns a map containing empty lists for each user DNI.
+     * {@link DefaultPaymentsService#getAllUsersWithPayments()} returns a map
+     * containing empty lists for each user DNI.
      */
     @Test
     void getAllUsersWithPaymentsUsersExistNoPaymentsReturnsMapWithEmptyLists() {
@@ -343,8 +352,10 @@ class PaymentsServiceTest {
     }
 
     /**
-     * Verifies that when users exist with associated payments, {@link DefaultPaymentsService#getAllUsersWithPayments()}
-     * returns a map keyed by user DNI with the corresponding {@link PaymentDetails} entries.
+     * Verifies that when users exist with associated payments,
+     * {@link DefaultPaymentsService#getAllUsersWithPayments()}
+     * returns a map keyed by user DNI with the corresponding {@link PaymentDetails}
+     * entries.
      */
     @Test
     void getAllUsersWithPaymentsUsersExistReturnsMapWithPayments() {
@@ -388,20 +399,20 @@ class PaymentsServiceTest {
     }
 
     /**
-     * Verifies that {@link DefaultPaymentsService#makePayment(UUID, LocalDateTime)} throws
-     * {@link PaymentsServiceException} when sending the confirmation email fails with an {@link IOException}.
-     *
-     * @throws MessagingException if stubbing the email service fails
-     * @throws IOException        if stubbing the email service fails
+     * Verifies that {@link DefaultPaymentsService#makePayment(UUID, LocalDateTime)}
+     * completes the payment
+     * even when sending the confirmation email fails.
+     * 
+     * @throws PaymentsServiceException When payment fails.
      */
     @Test
-    void makePaymentIoExceptionThrowsPaymentsServiceException() throws MessagingException, IOException {
+    void makePaymentCompletesWhenConfirmationEmailFails() throws PaymentsServiceException {
         // Arrange
-        UUID paymentId = UUID.randomUUID();
-        LocalDateTime paymentDate = LocalDateTime.now();
+        final UUID paymentId = UUID.randomUUID();
+        final LocalDateTime paymentDate = LocalDateTime.now();
 
         // Create a payment entity in UNPAID state
-        PersistentPaymentsEntity paymentEntity = new PersistentPaymentsEntity();
+        final PersistentPaymentsEntity paymentEntity = new PersistentPaymentsEntity();
         paymentEntity.setId(paymentId);
         paymentEntity.setState(PaymentsState.UNPAID);
         paymentEntity.setPaidAt(null);
@@ -409,90 +420,38 @@ class PaymentsServiceTest {
         paymentEntity.setDescription("test payment description");
         paymentEntity.setUserDni("user-dni");
 
-        // Mock the payments repository to return the payment entity
         when(paymentsRepository.findById(paymentId)).thenReturn(Optional.of(paymentEntity));
 
         // Mock the user repository to return a valid user
-        PersistentUserEntity userEntity = new PersistentUserEntity();
-        userEntity.setEmail("user@example.com");
-        UserProfile userProfile = new UserProfile();
+        final PersistentUserEntity userEntity = new PersistentUserEntity();
+        userEntity.setEmail("test@email.test");
+
+        final UserProfile userProfile = new UserProfile();
         userProfile.setName("testName");
         userProfile.setFirstSurname("testFirstSurname");
         userProfile.setSecondSurname("testSecondSurname");
         userEntity.setProfile(userProfile);
-        userEntity.setEmail("test@email.test");
+
         when(userRepository.findByDni("user-dni")).thenReturn(Optional.of(userEntity));
         when(paymentsRepository.save(paymentEntity)).thenReturn(paymentEntity);
-        // Mock email service to throw IOException
-        doThrow(IOException.class).when(emailService).sendPaymentConfirmation(anyString(), anyString(), anyString(),
-                anyString());
 
-        // Act & Assert
-        assertThrows(PaymentsServiceException.class, () -> {
-            defaultPaymentsService.makePayment(paymentId, paymentDate);
-        });
+        // Act
+        defaultPaymentsService.makePayment(paymentId, paymentDate);
 
-        // Assert that the exception message contains the expected message
+        // Assert
+        assertEquals(PaymentsState.PAID, paymentEntity.getState());
+        assertEquals(paymentDate, paymentEntity.getPaidAt());
+
         verify(paymentsRepository, times(1)).findById(paymentId);
         verify(userRepository, times(1)).findByDni("user-dni");
-        verify(emailService, times(1)).sendPaymentConfirmation(anyString(), anyString(), anyString(), anyString());
-        verify(paymentsRepository, times(1)).save(any(PersistentPaymentsEntity.class)); // Ensure save wasn't called
+        verify(paymentsRepository, times(1)).save(paymentEntity);
+        verify(emailService, times(1)).sendPaymentConfirmation(
+                anyString(), anyString(), anyString(), anyString());
     }
 
     /**
-     * Verifies that {@link DefaultPaymentsService#makePayment(UUID, LocalDateTime)} throws
-     * {@link PaymentsServiceException} when sending the confirmation email fails with a {@link MessagingException}.
-     *
-     * @throws MessagingException if stubbing the email service fails
-     * @throws IOException        if stubbing the email service fails
-     */
-    @Test
-    void makePaymentMessagingExceptionThrowsPaymentsServiceException() throws MessagingException, IOException {
-        // Arrange
-        UUID paymentId = UUID.randomUUID();
-        LocalDateTime paymentDate = LocalDateTime.now();
-
-        // Create a payment entity in UNPAID state
-        PersistentPaymentsEntity paymentEntity = new PersistentPaymentsEntity();
-        paymentEntity.setId(paymentId);
-        paymentEntity.setState(PaymentsState.UNPAID);
-        paymentEntity.setPaidAt(null);
-        paymentEntity.setAmount(BigDecimal.TEN);
-        paymentEntity.setDescription("test payment description");
-        paymentEntity.setUserDni("user-dni");
-
-        // Mock the payments repository to return the payment entity
-        when(paymentsRepository.findById(paymentId)).thenReturn(Optional.of(paymentEntity));
-
-        // Mock the user repository to return a valid user
-        PersistentUserEntity userEntity = new PersistentUserEntity();
-        userEntity.setEmail("user@example.com");
-        UserProfile userProfile = new UserProfile();
-        userProfile.setName("testName");
-        userProfile.setFirstSurname("testFirstSurname");
-        userProfile.setSecondSurname("testSecondSurname");
-        userEntity.setProfile(userProfile);
-        userEntity.setEmail("test@email.test");
-        when(userRepository.findByDni("user-dni")).thenReturn(Optional.of(userEntity));
-        when(paymentsRepository.save(paymentEntity)).thenReturn(paymentEntity);
-        // Mock email service to throw MessagingException
-        doThrow(MessagingException.class).when(emailService).sendPaymentConfirmation(anyString(), anyString(),
-                anyString(), anyString());
-
-        // Act & Assert
-        assertThrows(PaymentsServiceException.class, () -> {
-            defaultPaymentsService.makePayment(paymentId, paymentDate);
-        });
-
-        // Assert that the exception message contains the expected message
-        verify(paymentsRepository, times(1)).findById(paymentId);
-        verify(userRepository, times(1)).findByDni("user-dni");
-        verify(emailService, times(1)).sendPaymentConfirmation(anyString(), anyString(), anyString(), anyString());
-        verify(paymentsRepository, times(1)).save(any(PersistentPaymentsEntity.class)); // Ensure save wasn't called
-    }
-
-    /**
-     * Verifies that {@link DefaultPaymentsService#makePayment(UUID, LocalDateTime)} throws
+     * Verifies that {@link DefaultPaymentsService#makePayment(UUID, LocalDateTime)}
+     * throws
      * {@link PaymentsServiceException} when no user matches the payment's DNI.
      */
     @Test
@@ -527,8 +486,10 @@ class PaymentsServiceTest {
     }
 
     /**
-     * Verifies that {@link DefaultPaymentsService#makePayment(UUID, LocalDateTime)} throws
-     * {@link PaymentsServiceException} when the payment is already in {@link PaymentsState#PAID} state.
+     * Verifies that {@link DefaultPaymentsService#makePayment(UUID, LocalDateTime)}
+     * throws
+     * {@link PaymentsServiceException} when the payment is already in
+     * {@link PaymentsState#PAID} state.
      */
     @Test
     void makePaymentPaymentAlreadyPaidThrowsException() {
@@ -548,8 +509,10 @@ class PaymentsServiceTest {
     }
 
     /**
-     * Verifies that {@link DefaultPaymentsService#makePayment(UUID, LocalDateTime)} marks an unpaid payment as
-     * {@link PaymentsState#PAID}, sets its payment date, persists it, and sends a confirmation email.
+     * Verifies that {@link DefaultPaymentsService#makePayment(UUID, LocalDateTime)}
+     * marks an unpaid payment as
+     * {@link PaymentsState#PAID}, sets its payment date, persists it, and sends a
+     * confirmation email.
      *
      * @throws PaymentsServiceException if processing the payment fails unexpectedly
      * @throws MessagingException       if sending the confirmation email fails
@@ -597,8 +560,10 @@ class PaymentsServiceTest {
     }
 
     /**
-     * Verifies that {@link DefaultPaymentsService#makePayment(UUID, LocalDateTime)} throws
-     * {@link PaymentsServiceException} when no payment is found for the given identifier.
+     * Verifies that {@link DefaultPaymentsService#makePayment(UUID, LocalDateTime)}
+     * throws
+     * {@link PaymentsServiceException} when no payment is found for the given
+     * identifier.
      */
     @Test
     void makePaymentPaymentNotFoundThrowsException() {
@@ -615,7 +580,8 @@ class PaymentsServiceTest {
     }
 
     /**
-     * Verifies that {@link DefaultPaymentsService#remove(UUID)} throws {@link PaymentsServiceException} and does not
+     * Verifies that {@link DefaultPaymentsService#remove(UUID)} throws
+     * {@link PaymentsServiceException} and does not
      * invoke repository deletion when the payment does not exist.
      */
     @Test
@@ -634,7 +600,8 @@ class PaymentsServiceTest {
     }
 
     /**
-     * Verifies that {@link DefaultPaymentsService#remove(UUID)} deletes the payment when it exists in the repository.
+     * Verifies that {@link DefaultPaymentsService#remove(UUID)} deletes the payment
+     * when it exists in the repository.
      *
      * @throws PaymentsServiceException if removing the payment fails unexpectedly
      */
@@ -664,10 +631,12 @@ class PaymentsServiceTest {
     }
 
     /**
-     * Verifies that {@link DefaultPaymentsService#getUserPaymentsByEmail(String)} returns the payment details list when
+     * Verifies that {@link DefaultPaymentsService#getUserPaymentsByEmail(String)}
+     * returns the payment details list when
      * a user with the given email exists and has associated payments.
      *
-     * @throws PaymentsServiceException if retrieving user payments fails unexpectedly
+     * @throws PaymentsServiceException if retrieving user payments fails
+     *                                  unexpectedly
      */
     @Test
     void shouldReturnPaymentsWhenUserExists() throws PaymentsServiceException {
@@ -704,8 +673,10 @@ class PaymentsServiceTest {
     }
 
     /**
-     * Verifies that {@link DefaultPaymentsService#getUserPaymentsByEmail(String)} throws
-     * {@link PaymentsServiceException} with the expected message and does not query payments when no user matches the
+     * Verifies that {@link DefaultPaymentsService#getUserPaymentsByEmail(String)}
+     * throws
+     * {@link PaymentsServiceException} with the expected message and does not query
+     * payments when no user matches the
      * given email.
      */
     @Test

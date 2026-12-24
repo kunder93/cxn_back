@@ -1,13 +1,11 @@
 
 package es.org.cxn.backapp.service.impl;
 
-import static es.org.cxn.backapp.util.LogUtils.sanitizeForLog;
-
 /*-
  * #%L
  * CXN-back-app
  * %%
- * Copyright (C) 2022 - 2025 Círculo Xadrez Narón
+ * Copyright (C) 2022 - 2026 Círculo Xadrez Narón
  * %%
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -15,10 +13,10 @@ import static es.org.cxn.backapp.util.LogUtils.sanitizeForLog;
  * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
- *
+ * 
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- *
+ * 
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -29,7 +27,8 @@ import static es.org.cxn.backapp.util.LogUtils.sanitizeForLog;
  * #L%
  */
 
-import java.io.IOException;
+import static es.org.cxn.backapp.util.LogUtils.sanitizeForLog;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -69,7 +68,6 @@ import es.org.cxn.backapp.service.dto.UserRegistrationDetailsDto;
 import es.org.cxn.backapp.service.dto.UserServiceUpdateDto;
 import es.org.cxn.backapp.service.exceptions.PaymentsServiceException;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
-import jakarta.mail.MessagingException;
 
 /**
  * Default implementation of the {@link UserService}.
@@ -551,35 +549,30 @@ public final class DefaultUserService implements UserService {
      * {@inheritDoc}
      */
     @Override
-    @Transactional(rollbackFor = UserServiceException.class) // Ensure rollback on UserServiceException
+    @Transactional(rollbackFor = UserServiceException.class)
     public UserEntity changeUserEmail(final String email, final String newEmail) throws UserServiceException {
-        final var normalizedNewEmail = normalizeEmail(newEmail); // Normalize new email
+        final var normalizedNewEmail = normalizeEmail(newEmail);
         final var userWithNewEmail = userRepository.findByEmail(normalizedNewEmail);
+
         if (userWithNewEmail.isPresent()) {
             throw new UserServiceException("User with email: " + normalizedNewEmail + " exists.");
         }
 
         final var userEntity = findByEmail(email);
         userEntity.setEmail(normalizedNewEmail);
-        // Guardar la entidad de usuario actualizada en la base de datos
+
         final var persistentUserEntity = asPersistentUserEntity(userEntity);
+        final PersistentUserEntity result;
 
         try {
-            // Attempt to save the updated user entity
-            final var result = userRepository.save(persistentUserEntity);
-
-            // Send the email about the email change
-            emailService.sendChangeEmail(email, newEmail, result.getCompleteName());
-
-            return result;
+            result = userRepository.save(persistentUserEntity);
         } catch (DataAccessException e) {
-            // Handle the failure to save the user entity (rollback happens automatically)
             throw new UserServiceException("Failed to save user entity after changing email.", e);
-        } catch (MessagingException | IOException e) {
-            // Handle the failure in sending the email and rollback the transaction
-            // Rethrow as UserServiceException to trigger rollback
-            throw new UserServiceException("Cannot send email to: " + email + " or " + newEmail + ".", e);
         }
+
+        emailService.sendChangeEmail(email, newEmail, result.getCompleteName());
+
+        return result;
     }
 
     /**
@@ -625,12 +618,8 @@ public final class DefaultUserService implements UserService {
     @Override
     public void delete(final String userEmail) throws UserServiceException {
         final var userEntity = findByEmail(userEmail);
-        try {
-            userRepository.delete((PersistentUserEntity) userEntity);
-            emailService.sendDeletedUser(userEntity.getEmail(), userEntity.getCompleteName());
-        } catch (Exception e) {
-            throw new UserServiceException("Error sending email to user: " + userEntity.getDni(), e);
-        }
+        userRepository.delete((PersistentUserEntity) userEntity);
+        emailService.sendDeletedUser(userEntity.getEmail(), userEntity.getCompleteName());
     }
 
     @Override
@@ -711,17 +700,6 @@ public final class DefaultUserService implements UserService {
 
     /**
      * Asynchronously processes post-acceptance actions for a user.
-     * <p>
-     * This method is executed asynchronously using Spring's {@code @Async} support.
-     * It performs two main tasks after a
-     * user is accepted:
-     * <ul>
-     * <li>Sends a welcome email to the user's email address.</li>
-     * <li>Generates a payment record for the accepted user.</li>
-     * </ul>
-     * All operations are wrapped in a try-catch block to handle and log any
-     * exceptions without interrupting the
-     * execution flow.
      *
      * @param user The {@link UserEntity} instance representing the accepted user.
      *             Must not be {@code null}.
@@ -732,18 +710,20 @@ public final class DefaultUserService implements UserService {
 
         try {
             emailService.sendWelcome(user.getEmail(), user.getCompleteName());
-            LOGGER.info("processPostAcceptAsync: Email de bienvenida enviado a {}",
+            LOGGER.info("processPostAcceptAsync: Solicitud de bienvenida procesada para {}",
                     sanitizeForLog(user.getEmail()));
+        } catch (RuntimeException e) {
+            LOGGER.error("Error processing welcome email for user {}.",
+                    sanitizeForLog(user.getDni()), e);
+        }
 
+        try {
             generatePaymentForAcceptedUser(user);
             LOGGER.info("processPostAcceptAsync: Pago generado para userDni={}",
                     sanitizeForLog(user.getDni()));
-
-        } catch (Exception e) {
-            LOGGER.error("Error en procesamiento asíncrono post-aceptación de usuario {}: {}",
-                    sanitizeForLog(user.getDni()),
-                    sanitizeForLog(e.getMessage()),
-                    e);
+        } catch (PaymentsServiceException | RuntimeException e) {
+            LOGGER.error("Error generating payment for user {}.",
+                    sanitizeForLog(user.getDni()), e);
         }
 
         LOGGER.info("processPostAcceptAsync: Finalizado para userDni={}", sanitizeForLog(user.getDni()));
@@ -776,11 +756,7 @@ public final class DefaultUserService implements UserService {
             userEntity.setEnabled(false);
             userEntity.setUnsubscribeDate(LocalDateTime.now());
             userRepository.save(userEntity);
-            try {
-                emailService.sendUnsubscribe(userEntity.getEmail(), userEntity.getCompleteName());
-            } catch (MessagingException | IOException e) {
-                throw new UserServiceException("Error sending email to user: " + userEntity.getDni(), e);
-            }
+            emailService.sendUnsubscribe(userEntity.getEmail(), userEntity.getCompleteName());
         } else {
             throw new UserServiceException("Password provided is not valid.");
         }

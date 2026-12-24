@@ -97,13 +97,9 @@ public class DefaultEmailService implements EmailService {
      * @param oldEmail   The old email address.
      * @param newEmail   The new email address.
      * @param memberName The name of the member.
-     * @throws MessagingException If there is an error while composing or sending
-     *                            the email.
-     * @throws IOException        If there is an error reading the email template.
      */
     @Override
-    public void sendChangeEmail(final String oldEmail, final String newEmail, final String memberName)
-            throws MessagingException, IOException {
+    public void sendChangeEmail(final String oldEmail, final String newEmail, final String memberName) {
         if (mailSender.isEmpty()) {
             return;
         }
@@ -117,7 +113,7 @@ public class DefaultEmailService implements EmailService {
     }
 
     @Override
-    public void sendDeletedUser(final String toEmail, final String memberName) throws MessagingException, IOException {
+    public void sendDeletedUser(final String toEmail, final String memberName) {
         sendEmail(toEmail, "CXN: Usuario eliminado", "mailTemplates/DeletedMemberEmail.html",
                 Map.of("name", memberName));
     }
@@ -125,30 +121,33 @@ public class DefaultEmailService implements EmailService {
     /**
      * Sends an email with the specified details.
      *
-     * @param toEmail      The recipient's email address.
-     * @param subject      The subject of the email.
-     * @param templatePath The path to the email template.
-     * @param placeholders A map of placeholders to replace in the template.
-     * @throws MessagingException If there is an error while composing or sending
-     *                            the email.
-     * @throws IOException        If there is an error reading the email template.
+     * @param toEmail      the recipient's email address.
+     * @param subject      the subject of the email.
+     * @param templatePath the path to the email template.
+     * @param placeholders the placeholders to replace in the template.
      */
     private void sendEmail(final String toEmail, final String subject, final String templatePath,
-            final Map<String, String> placeholders) throws MessagingException, IOException {
+            final Map<String, String> placeholders) {
+
         if (mailSender.isEmpty()) {
             return;
         }
 
-        final var message = mailSender.get().createMimeMessage();
-        message.setFrom(new InternetAddress("principal@xadreznaron.es", "Xadrez Narón"));
-        message.setRecipients(RecipientType.TO, toEmail);
-        message.setSubject(subject);
+        try {
+            final var message = mailSender.get().createMimeMessage();
+            message.setFrom(new InternetAddress("principal@xadreznaron.es", "Xadrez Narón"));
+            message.setRecipients(RecipientType.TO, toEmail);
+            message.setSubject(subject);
 
-        final String htmlTemplate = loadEmailTemplate(templatePath);
-        final String formattedHtml = StringSubstitutor.replace(htmlTemplate, placeholders);
+            final String htmlTemplate = loadEmailTemplate(templatePath);
+            final String formattedHtml = StringSubstitutor.replace(htmlTemplate, placeholders);
 
-        message.setContent(formattedHtml, "text/html; charset=utf-8");
-        mailSender.get().send(message);
+            message.setContent(formattedHtml, "text/html; charset=utf-8");
+            mailSender.get().send(message);
+
+        } catch (MessagingException | IOException | RuntimeException ex) {
+            LOGGER.error("Failed to send email. Recipient: {}, subject: {}", toEmail, subject, ex);
+        }
     }
 
     /**
@@ -157,13 +156,10 @@ public class DefaultEmailService implements EmailService {
      *
      * @param toEmail    The recipient's email address.
      * @param memberName The complete name of the member.
-     * @throws MessagingException If there is an error while composing or sending
-     *                            the email.
-     * @throws IOException        If there is an error reading the email template.
      */
     @Override
     public void sendGeneratedPayment(final String toEmail, final String memberName, final String paymentTitle,
-            final String paymentDescription, final String paymentAmount) throws MessagingException, IOException {
+            final String paymentDescription, final String paymentAmount) {
         sendEmail(toEmail, "CXN: Pago generado", "mailTemplates/GeneratedPaymentEmail.html",
                 Map.of("name", memberName, "paymentTitle", paymentTitle, "paymentDescription", paymentDescription,
                         "paymentAmount", paymentAmount));
@@ -176,20 +172,16 @@ public class DefaultEmailService implements EmailService {
      * @param memberName      The name of the member.
      * @param paymentQuantity The amount paid.
      * @param reason          The reason for the payment.
-     * @throws MessagingException If there is an error while composing or sending
-     *                            the email.
-     * @throws IOException        If there is an error reading the email template.
      */
     @Override
     public void sendPaymentConfirmation(final String toEmail, final String memberName, final String paymentQuantity,
-            final String reason) throws MessagingException, IOException {
+            final String reason) {
         sendEmail(toEmail, "CXN: Confirmación de pago", "mailTemplates/PaymentConfirmedEmail.html",
                 Map.of("name", memberName, "motivo", reason, "cantidad", paymentQuantity));
     }
 
     @Override
-    public void sendRecoverPasswordEmail(final String toEmail, final String completeName, final String magicLink)
-            throws MessagingException, IOException {
+    public void sendRecoverPasswordEmail(final String toEmail, final String completeName, final String magicLink) {
         sendEmail(toEmail, "CXN: Recuperar contraseña", "mailTemplates/RecoverPasswordEmail.html",
                 Map.of("name", completeName, "tokenCode", magicLink, "supportEmail", "soporte@xadreznaron.es"));
     }
@@ -200,19 +192,15 @@ public class DefaultEmailService implements EmailService {
      * @param toEmail    The recipient's email address.
      * @param memberName The name of the member.
      * @param body       The body content of the email.
-     * @throws MessagingException If there is an error while composing or sending
-     *                            the email.
-     * @throws IOException        If there is an error reading the email template.
      */
     @Override
-    public void sendSignUp(final String toEmail, final String memberName, final String body)
-            throws MessagingException, IOException {
+    public void sendSignUp(final String toEmail, final String memberName, final String body) {
         sendEmail(toEmail, "Hola, " + memberName + "!", "mailTemplates/SignUpWelcomeEmail.html",
                 Map.of("name", memberName));
     }
 
     @Override
-    public void sendUnsubscribe(final String toEmail, final String memberName) throws MessagingException, IOException {
+    public void sendUnsubscribe(final String toEmail, final String memberName) {
         sendEmail(toEmail, "CXN: Dado de baja.", "mailTemplates/UnsubscribeMemberEmail.html",
                 Map.of("name", memberName));
     }
@@ -222,12 +210,9 @@ public class DefaultEmailService implements EmailService {
      *
      * @param toEmail    The recipient's email address.
      * @param memberName The name of the member.
-     * @throws MessagingException If there is an error while composing or sending
-     *                            the email.
-     * @throws IOException        If there is an error reading the email template.
      */
     @Override
-    public void sendWelcome(final String toEmail, final String memberName) throws MessagingException, IOException {
+    public void sendWelcome(final String toEmail, final String memberName) {
         sendEmail(toEmail, "CXN: Ya eres socio", "mailTemplates/AcceptedMemberEmail.html", Map.of("name", memberName));
     }
 
@@ -238,14 +223,12 @@ public class DefaultEmailService implements EmailService {
      *                    notifications.
      * @param memberName  the full name of the newly registered user.
      * @param memberEmail the email address of the newly registered user.
-     * @throws MessagingException if there is an error sending the notification.
-     * @throws IOException        if there is an error loading the email template.
      */
     @Override
     public void sendNewUserNotification(
             final List<String> recipients,
             final String memberName,
-            final String memberEmail) throws MessagingException, IOException {
+            final String memberEmail) {
 
         if (mailSender.isEmpty() || recipients.isEmpty()) {
             return;
@@ -256,15 +239,11 @@ public class DefaultEmailService implements EmailService {
                 "email", memberEmail);
 
         for (final String recipient : recipients) {
-            try {
-                sendEmail(
-                        recipient,
-                        "CXN: Nuevo usuario registrado",
-                        "mailTemplates/NewUserNotificationEmail.html",
-                        placeholders);
-            } catch (MessagingException | IOException | RuntimeException e) {
-                LOGGER.error("Failed to send new user notification to recipient {}.", recipient, e);
-            }
+            sendEmail(
+                    recipient,
+                    "CXN: Nuevo usuario registrado",
+                    "mailTemplates/NewUserNotificationEmail.html",
+                    placeholders);
         }
     }
 }

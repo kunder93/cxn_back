@@ -1,11 +1,10 @@
-
 package es.org.cxn.backapp.service;
 
 /*-
  * #%L
- * back-app
+ * CXN-back-app
  * %%
- * Copyright (C) 2022 - 2025 Circulo Xadrez Naron
+ * Copyright (C) 2022 - 2026 Círculo Xadrez Narón
  * %%
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -13,10 +12,10 @@ package es.org.cxn.backapp.service;
  * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
- *
+ * 
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- *
+ * 
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -27,126 +26,93 @@ package es.org.cxn.backapp.service;
  * #L%
  */
 
-import java.io.IOException;
 import java.util.List;
 
-import jakarta.mail.MessagingException;
-
 /**
- * Interface for sending emails. Provides a method for sending simple emails.
+ * Interface for sending emails. Email delivery failures are logged and do not
+ * propagate to business operations.
  */
 public interface EmailService {
 
         /**
-         * Sends a message to old and new member email.
+         * Sends a message to the old and new member email addresses.
          *
-         * @param oldEmail   The member's old email.
-         * @param newEmail   The member's new email.
-         * @param memberName The member's complete name.
-         * @throws MessagingException When message fails.
-         * @throws IOException        When fails cause cannot load mail template file.
+         * @param oldEmail   the member's old email.
+         * @param newEmail   the member's new email.
+         * @param memberName the member's complete name.
          */
-        void sendChangeEmail(String oldEmail, String newEmail, String memberName)
-                        throws MessagingException, IOException;
+        void sendChangeEmail(String oldEmail, String newEmail, String memberName);
 
         /**
-         * Send email to user who has been deleted.
+         * Sends an email to a user who has been deleted.
          *
-         * @param toEmail    Email from user.
-         * @param memberName The member complete name.
-         * @throws MessagingException When message fails.
-         * @throws IOException        When fails cause cannot load mail template file.
+         * @param toEmail    the user's email.
+         * @param memberName the member's complete name.
          */
-        void sendDeletedUser(String toEmail, String memberName) throws MessagingException, IOException;
+        void sendDeletedUser(String toEmail, String memberName);
 
         /**
-         * Sends a generated payment notification to the specified email address. The
-         * method formats a message
-         * containing the payment details and sends it via email.
+         * Sends a generated payment notification.
          *
-         * @param toEmail            the email address of the recipient
-         * @param memberName         the name of the member for whom the payment is
-         *                           generated
-         * @param paymentTitle       the title or subject of the payment
-         * @param paymentDescription a brief description of the payment
-         * @param paymentAmount      the amount of the payment
-         * @throws MessagingException if there is an error while sending the email
-         * @throws IOException        if there is an error with input/output during the
-         *                            process
+         * @param toEmail            the recipient's email address.
+         * @param memberName         the member's name.
+         * @param paymentTitle       the payment title.
+         * @param paymentDescription the payment description.
+         * @param paymentAmount      the payment amount.
          */
         void sendGeneratedPayment(String toEmail, String memberName, String paymentTitle,
-                        String paymentDescription,
-                        String paymentAmount) throws MessagingException, IOException;
+                        String paymentDescription, String paymentAmount);
 
         /**
-         * Sends a confirmation payment received email to member.
+         * Sends a payment confirmation email.
          *
-         * @param toEmail         the recipient's email address
-         * @param memberName      the name of the member
-         * @param paymentQuantity the amount of the payment.
-         * @param reason          the reason or description of payment.
-         * @throws MessagingException When message fails.
-         * @throws IOException        When fails cause cannot load mail template file.
+         * @param toEmail         the recipient's email address.
+         * @param memberName      the member's name.
+         * @param paymentQuantity the payment amount.
+         * @param reason          the payment description.
          */
-        void sendPaymentConfirmation(String toEmail, String memberName, String paymentQuantity,
-                        String reason)
-                        throws MessagingException, IOException;
+        void sendPaymentConfirmation(String toEmail, String memberName, String paymentQuantity, String reason);
 
         /**
-         * Sends a password recovery to email to the specified recipient.
+         * Sends a password recovery email.
          *
-         * @param toEmail      The email address of the recipient.
-         * @param completeName The full name of the user receiving the email.
-         * @param magicLink    The link for log in user for change password.
-         * @throws MessagingException If there is an error in sending the email.
-         * @throws IOException        If there is an input/output error while processing
-         *                            the email content.
+         * @param toEmail      the recipient's email address.
+         * @param completeName the user's full name.
+         * @param magicLink    the password recovery link.
          */
-        void sendRecoverPasswordEmail(String toEmail, String completeName, String magicLink)
-                        throws MessagingException, IOException;
+        void sendRecoverPasswordEmail(String toEmail, String completeName, String magicLink);
 
         /**
-         * Sends a sign up email.
+         * Sends a sign-up email.
          *
-         * @param toEmail the recipient's email address
-         * @param subject the subject of the email
-         * @param body    the body of the email
-         * @throws MessagingException When message fails.
-         * @throws IOException        When fails cause cannot load mail template file.
+         * @param toEmail the recipient's email address.
+         * @param subject the email subject.
+         * @param body    the email body.
          */
-        void sendSignUp(String toEmail, String subject, String body) throws MessagingException, IOException;
+        void sendSignUp(String toEmail, String subject, String body);
 
         /**
-         * Sends a unsubscribe email.
+         * Sends an unsubscribe email.
          *
-         * @param toEmail    the recipient's email address
-         * @param memberName the complete name of the member
-         * @throws MessagingException When message fails.
-         * @throws IOException        When fails cause cannot load mail template file.
+         * @param toEmail    the recipient's email address.
+         * @param memberName the member's complete name.
          */
-        void sendUnsubscribe(String toEmail, String memberName) throws MessagingException, IOException;
+        void sendUnsubscribe(String toEmail, String memberName);
 
         /**
          * Sends a welcome email to newly approved members.
          *
-         * @param toEmail    the recipient's email address
-         * @param memberName the name of the member
-         * @throws MessagingException When message fails.
-         * @throws IOException        When fails cause cannot load mail template file.
+         * @param toEmail    the recipient's email address.
+         * @param memberName the member's name.
          */
-        void sendWelcome(String toEmail, String memberName) throws MessagingException, IOException;
+        void sendWelcome(String toEmail, String memberName);
 
         /**
          * Sends an organization notification when a new user registers.
          *
-         * @param recipients  email addresses configured to receive organization
-         *                    notifications.
-         * @param memberName  the full name of the newly registered user.
-         * @param memberEmail the email address of the newly registered user.
-         * @throws MessagingException if there is an error sending the notification.
-         * @throws IOException        if there is an error loading the email template.
+         * @param recipients  the configured notification email addresses.
+         * @param memberName  the newly registered user's full name.
+         * @param memberEmail the newly registered user's email address.
          */
-        void sendNewUserNotification(List<String> recipients, String memberName, String memberEmail)
-                        throws MessagingException, IOException;
-
+        void sendNewUserNotification(List<String> recipients, String memberName, String memberEmail);
 }
