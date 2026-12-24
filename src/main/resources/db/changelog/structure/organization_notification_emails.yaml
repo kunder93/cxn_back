@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_organization_notification_emails_table
+      author: Santiago
+      changes:
+        - createTable:
+            tableName: organization_notification_emails
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_organization_notification_emails
+                    nullable: false
+              - column:
+                  name: email
+                  type: VARCHAR(254)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_organization_notification_emails_email
