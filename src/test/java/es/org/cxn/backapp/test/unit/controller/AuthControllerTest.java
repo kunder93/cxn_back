@@ -76,6 +76,7 @@ import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
 import es.org.cxn.backapp.model.persistence.user.UserType;
 import es.org.cxn.backapp.security.DefaultJwtUtils;
 import es.org.cxn.backapp.security.MyPrincipalUser;
+import es.org.cxn.backapp.service.OrganizationNotificationEmailService;
 import es.org.cxn.backapp.service.RoleService;
 import es.org.cxn.backapp.service.UserService;
 import es.org.cxn.backapp.service.dto.UserRegistrationDetailsDto;
@@ -168,6 +169,10 @@ class AuthControllerTest {
         /** Mocked Spring Security authentication manager. */
         @Mock
         private AuthenticationManager authManager;
+
+        /** Mocked organization notification email service. */
+        @Mock
+        private OrganizationNotificationEmailService organizationNotificationEmailService;
 
         /** Mocked user details loader used to build JWT claims. */
         @Mock
@@ -365,6 +370,7 @@ class AuthControllerTest {
                 final var form = buildSignUpForm();
                 final var createdEntity = mock(PersistentUserEntity.class);
                 final var expectedResponse = mock(SignUpResponseForm.class);
+                when(organizationNotificationEmailService.getAll()).thenReturn(List.of());
 
                 when(roleService.changeUserRoles(eq(TEST_EMAIL), any())).thenReturn(createdEntity);
                 doNothing().when(emailService).sendSignUp(eq(TEST_EMAIL), eq(TEST_FIRST_NAME), any());

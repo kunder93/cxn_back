@@ -44,8 +44,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.LocalDate;
 import java.util.List;
 
-import jakarta.mail.MessagingException;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
@@ -79,16 +77,19 @@ import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
 import es.org.cxn.backapp.model.persistence.user.UserType;
 import es.org.cxn.backapp.security.DefaultJwtUtils;
 import es.org.cxn.backapp.security.MyPrincipalUser;
+import es.org.cxn.backapp.service.OrganizationNotificationEmailService;
 import es.org.cxn.backapp.service.RoleService;
 import es.org.cxn.backapp.service.UserService;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
 import es.org.cxn.backapp.service.impl.DefaultEmailService;
+import jakarta.mail.MessagingException;
 
 /**
  * MVC integration tests for {@link AuthController}.
  *
  * <p>
- * Verifies HTTP route bindings, request body deserialization, Bean Validation constraints, security context handling,
+ * Verifies HTTP route bindings, request body deserialization, Bean Validation
+ * constraints, security context handling,
  * and status code mapping.
  * </p>
  */
@@ -169,6 +170,10 @@ class AuthController2IntegrationTest {
         @MockitoBean
         private AuthenticationManager authManager;
 
+        /** Mocked organization notification email service bean. */
+        @MockitoBean
+        private OrganizationNotificationEmailService organizationNotificationEmailService;
+
         /** Mocked user details service bean. */
         @MockitoBean
         private UserDetailsService userDetailsService;
@@ -198,10 +203,12 @@ class AuthController2IntegrationTest {
         }
 
         /**
-         * Verifies that {@code POST /api/auth/signinn} authenticates valid credentials and returns HTTP {@code 200 OK}
+         * Verifies that {@code POST /api/auth/signinn} authenticates valid credentials
+         * and returns HTTP {@code 200 OK}
          * with the serialized JWT token.
          *
-         * @throws Exception if performing the MockMvc request or serializing the payload fails.
+         * @throws Exception if performing the MockMvc request or serializing the
+         *                   payload fails.
          */
         @Test
         @DisplayName("POST /api/auth/signinn returns 200 OK with JWT token")
@@ -223,7 +230,8 @@ class AuthController2IntegrationTest {
         }
 
         /**
-         * Verifies that {@code POST /api/auth/signinn} rejects malformed request payloads with HTTP
+         * Verifies that {@code POST /api/auth/signinn} rejects malformed request
+         * payloads with HTTP
          * {@code 400 Bad Request} without invoking {@code authManager.authenticate}.
          *
          * @throws Exception if performing the MockMvc request fails.
@@ -241,10 +249,12 @@ class AuthController2IntegrationTest {
         }
 
         /**
-         * Verifies that {@code POST /api/auth/signinn} maps a {@link BadCredentialsException} to HTTP
+         * Verifies that {@code POST /api/auth/signinn} maps a
+         * {@link BadCredentialsException} to HTTP
          * {@code 401 Unauthorized}.
          *
-         * @throws Exception if performing the MockMvc request or serializing the payload fails.
+         * @throws Exception if performing the MockMvc request or serializing the
+         *                   payload fails.
          */
         @Test
         @DisplayName("POST /api/auth/signinn returns 401 on invalid credentials")
@@ -262,9 +272,11 @@ class AuthController2IntegrationTest {
         }
 
         /**
-         * Verifies that {@code POST /api/auth/signinn} maps a {@link LockedException} to HTTP {@code 423 Locked}.
+         * Verifies that {@code POST /api/auth/signinn} maps a {@link LockedException}
+         * to HTTP {@code 423 Locked}.
          *
-         * @throws Exception if performing the MockMvc request or serializing the payload fails.
+         * @throws Exception if performing the MockMvc request or serializing the
+         *                   payload fails.
          */
         @Test
         @DisplayName("POST /api/auth/signinn returns 423 on locked account")
@@ -281,15 +293,18 @@ class AuthController2IntegrationTest {
         }
 
         /**
-         * Verifies that {@code POST /api/auth/signup} creates the user, assigns {@code ROLE_CANDIDATO_SOCIO}, sends the
+         * Verifies that {@code POST /api/auth/signup} creates the user, assigns
+         * {@code ROLE_CANDIDATO_SOCIO}, sends the
          * welcome email, and returns HTTP {@code 201 Created}.
          *
-         * @throws Exception if performing the MockMvc request, mocking static methods, or serializing the payload
+         * @throws Exception if performing the MockMvc request, mocking static methods,
+         *                   or serializing the payload
          *                   fails.
          */
         @Test
         @DisplayName("POST /api/auth/signup returns 201 CREATED for valid payload")
         void signUpSuccess() throws Exception {
+                when(organizationNotificationEmailService.getAll()).thenReturn(List.of());
                 final var form = validSignUpForm(false, null);
                 final var createdEntity = mock(PersistentUserEntity.class);
                 final var responseDto = mock(SignUpResponseForm.class);
@@ -313,11 +328,14 @@ class AuthController2IntegrationTest {
         }
 
         /**
-         * Verifies that the {@code @AssertTrue} constraint on {@code SignUpRequestForm} rejects dependent family
-         * members without a non-blank sponsor name, returning HTTP {@code 400 Bad Request} without invoking
+         * Verifies that the {@code @AssertTrue} constraint on {@code SignUpRequestForm}
+         * rejects dependent family
+         * members without a non-blank sponsor name, returning HTTP
+         * {@code 400 Bad Request} without invoking
          * {@code userService.add}.
          *
-         * @throws Exception if performing the MockMvc request or serializing the payload fails.
+         * @throws Exception if performing the MockMvc request or serializing the
+         *                   payload fails.
          */
         @Test
         @DisplayName("POST /api/auth/signup returns 400 when dependent member lacks sponsor")
@@ -334,10 +352,12 @@ class AuthController2IntegrationTest {
         }
 
         /**
-         * Verifies that {@code POST /api/auth/signup} maps a {@link UserServiceException} thrown during registration to
+         * Verifies that {@code POST /api/auth/signup} maps a
+         * {@link UserServiceException} thrown during registration to
          * HTTP {@code 400 Bad Request}.
          *
-         * @throws Exception if performing the MockMvc request or serializing the payload fails.
+         * @throws Exception if performing the MockMvc request or serializing the
+         *                   payload fails.
          */
         @Test
         @DisplayName("POST /api/auth/signup returns 400 on UserServiceException")
@@ -353,15 +373,18 @@ class AuthController2IntegrationTest {
         }
 
         /**
-         * Verifies that {@code POST /api/auth/signup} maps a {@link MessagingException} thrown while sending the
+         * Verifies that {@code POST /api/auth/signup} maps a {@link MessagingException}
+         * thrown while sending the
          * welcome email to HTTP {@code 500 Internal Server Error}.
          *
-         * @throws Exception if performing the MockMvc request, mocking static methods, or serializing the payload
+         * @throws Exception if performing the MockMvc request, mocking static methods,
+         *                   or serializing the payload
          *                   fails.
          */
         @Test
         @DisplayName("POST /api/auth/signup returns 500 on MessagingException")
         void signUpMessagingException() throws Exception {
+                when(organizationNotificationEmailService.getAll()).thenReturn(List.of());
                 final var form = validSignUpForm(false, null);
                 final var createdEntity = mock(PersistentUserEntity.class);
                 final var responseDto = mock(SignUpResponseForm.class);
@@ -381,10 +404,12 @@ class AuthController2IntegrationTest {
         }
 
         /**
-         * Verifies that {@code PATCH /api/auth/unsubscribe} unsubscribes the authenticated user and returns HTTP
+         * Verifies that {@code PATCH /api/auth/unsubscribe} unsubscribes the
+         * authenticated user and returns HTTP
          * {@code 200 OK}.
          *
-         * @throws Exception if performing the MockMvc request or serializing the payload fails.
+         * @throws Exception if performing the MockMvc request or serializing the
+         *                   payload fails.
          */
         @Test
         @WithMockUser(username = TEST_EMAIL)
@@ -402,10 +427,12 @@ class AuthController2IntegrationTest {
         }
 
         /**
-         * Verifies that {@code PATCH /api/auth/unsubscribe} rejects anonymous users with HTTP {@code 401 Unauthorized}
+         * Verifies that {@code PATCH /api/auth/unsubscribe} rejects anonymous users
+         * with HTTP {@code 401 Unauthorized}
          * without invoking {@code userService.unsubscribe}.
          *
-         * @throws Exception if performing the MockMvc request or serializing the payload fails.
+         * @throws Exception if performing the MockMvc request or serializing the
+         *                   payload fails.
          */
         @Test
         @WithAnonymousUser
@@ -423,10 +450,12 @@ class AuthController2IntegrationTest {
         }
 
         /**
-         * Verifies that {@code PATCH /api/auth/unsubscribe} maps a {@link UserServiceException} thrown during
+         * Verifies that {@code PATCH /api/auth/unsubscribe} maps a
+         * {@link UserServiceException} thrown during
          * unsubscription to HTTP {@code 400 Bad Request}.
          *
-         * @throws Exception if performing the MockMvc request or serializing the payload fails.
+         * @throws Exception if performing the MockMvc request or serializing the
+         *                   payload fails.
          */
         @Test
         @WithMockUser(username = TEST_EMAIL, authorities = "ROLE_USER")
@@ -446,8 +475,10 @@ class AuthController2IntegrationTest {
         /**
          * Builds a valid {@link SignUpRequestForm} fixture for integration tests.
          *
-         * @param dependentFamilyMember whether the user requests dependent family member status
-         * @param sponsorFullName       full name of the sponsor member when applying as a dependent member
+         * @param dependentFamilyMember whether the user requests dependent family
+         *                              member status
+         * @param sponsorFullName       full name of the sponsor member when applying as
+         *                              a dependent member
          * @return a populated {@link SignUpRequestForm} instance
          */
         private static SignUpRequestForm validSignUpForm(

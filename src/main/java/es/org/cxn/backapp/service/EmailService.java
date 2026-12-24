@@ -28,6 +28,7 @@ package es.org.cxn.backapp.service;
  */
 
 import java.io.IOException;
+import java.util.List;
 
 import jakarta.mail.MessagingException;
 
@@ -59,16 +60,19 @@ public interface EmailService {
         void sendDeletedUser(String toEmail, String memberName) throws MessagingException, IOException;
 
         /**
-         * Sends a generated payment notification to the specified email address. The method formats a message
+         * Sends a generated payment notification to the specified email address. The
+         * method formats a message
          * containing the payment details and sends it via email.
          *
          * @param toEmail            the email address of the recipient
-         * @param memberName         the name of the member for whom the payment is generated
+         * @param memberName         the name of the member for whom the payment is
+         *                           generated
          * @param paymentTitle       the title or subject of the payment
          * @param paymentDescription a brief description of the payment
          * @param paymentAmount      the amount of the payment
          * @throws MessagingException if there is an error while sending the email
-         * @throws IOException        if there is an error with input/output during the process
+         * @throws IOException        if there is an error with input/output during the
+         *                            process
          */
         void sendGeneratedPayment(String toEmail, String memberName, String paymentTitle,
                         String paymentDescription,
@@ -95,7 +99,8 @@ public interface EmailService {
          * @param completeName The full name of the user receiving the email.
          * @param magicLink    The link for log in user for change password.
          * @throws MessagingException If there is an error in sending the email.
-         * @throws IOException        If there is an input/output error while processing the email content.
+         * @throws IOException        If there is an input/output error while processing
+         *                            the email content.
          */
         void sendRecoverPasswordEmail(String toEmail, String completeName, String magicLink)
                         throws MessagingException, IOException;
@@ -130,5 +135,18 @@ public interface EmailService {
          * @throws IOException        When fails cause cannot load mail template file.
          */
         void sendWelcome(String toEmail, String memberName) throws MessagingException, IOException;
+
+        /**
+         * Sends an organization notification when a new user registers.
+         *
+         * @param recipients  email addresses configured to receive organization
+         *                    notifications.
+         * @param memberName  the full name of the newly registered user.
+         * @param memberEmail the email address of the newly registered user.
+         * @throws MessagingException if there is an error sending the notification.
+         * @throws IOException        if there is an error loading the email template.
+         */
+        void sendNewUserNotification(List<String> recipients, String memberName, String memberEmail)
+                        throws MessagingException, IOException;
 
 }
