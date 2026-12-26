@@ -36,8 +36,6 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import es.org.cxn.backapp.model.PaymentsEntity;
@@ -69,11 +67,6 @@ import jakarta.transaction.Transactional;
  */
 @Service
 public final class DefaultPaymentsService implements PaymentsService {
-
-    /**
-     * The logger.
-     */
-    private static final Logger LOGGER = LoggerFactory.getLogger(DefaultPaymentsService.class);
 
     /**
      * The repository used for saving and retrieving payment entities.

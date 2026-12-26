@@ -34,6 +34,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.apache.commons.text.StringEscapeUtils;
 import org.apache.commons.text.StringSubstitutor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -246,4 +247,41 @@ public class DefaultEmailService implements EmailService {
                     placeholders);
         }
     }
+
+    /**
+     * Sends an organization notification when a new chess question is submitted.
+     *
+     * @param recipients  the configured notification email addresses.
+     * @param senderEmail the email address of the person submitting the question.
+     * @param category    the question category.
+     * @param topic       the question topic.
+     * @param message     the question content.
+     */
+    @Override
+    public void sendNewChessQuestionNotification(
+            final List<String> recipients,
+            final String senderEmail,
+            final String category,
+            final String topic,
+            final String message) {
+
+        if (mailSender.isEmpty() || recipients.isEmpty()) {
+            return;
+        }
+
+        final Map<String, String> placeholders = Map.of(
+                "email", StringEscapeUtils.escapeHtml4(senderEmail),
+                "category", StringEscapeUtils.escapeHtml4(category),
+                "topic", StringEscapeUtils.escapeHtml4(topic),
+                "message", StringEscapeUtils.escapeHtml4(message));
+
+        for (final String recipient : recipients) {
+            sendEmail(
+                    recipient,
+                    "CXN: Nueva pregunta recibida",
+                    "mailTemplates/NewChessQuestionNotificationEmail.html",
+                    placeholders);
+        }
+    }
+
 }

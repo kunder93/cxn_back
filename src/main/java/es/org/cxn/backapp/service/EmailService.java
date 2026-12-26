@@ -115,4 +115,21 @@ public interface EmailService {
          * @param memberEmail the newly registered user's email address.
          */
         void sendNewUserNotification(List<String> recipients, String memberName, String memberEmail);
+
+        /**
+         * Sends an organization notification when a new chess question is submitted.
+         *
+         * @param recipients  the configured notification email addresses.
+         * @param senderEmail the email address of the person submitting the question.
+         * @param category    the question category.
+         * @param topic       the question topic.
+         * @param message     the question content.
+         */
+        void sendNewChessQuestionNotification(
+                        List<String> recipients,
+                        String senderEmail,
+                        String category,
+                        String topic,
+                        String message);
+
 }
