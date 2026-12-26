@@ -36,6 +36,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Assertions;
@@ -47,6 +48,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import es.org.cxn.backapp.model.persistence.PersistentChessQuestionEntity;
 import es.org.cxn.backapp.repository.ChessQuestionEntityRepository;
+import es.org.cxn.backapp.service.EmailService;
+import es.org.cxn.backapp.service.OrganizationNotificationEmailService;
 import es.org.cxn.backapp.service.exceptions.ChessQuestionServiceException;
 import es.org.cxn.backapp.service.impl.DefaultChessQuestionService;
 
@@ -118,6 +121,12 @@ class ChessQuestionServiceTest {
       @InjectMocks
       private DefaultChessQuestionService chessQuestionService;
 
+      @Mock
+      private EmailService mockEmailService;
+
+      @Mock
+      private OrganizationNotificationEmailService mockOrganizationNotificationEmailService;
+
       /**
        * Default constructor for the test class.
        */
@@ -141,34 +150,39 @@ class ChessQuestionServiceTest {
       /**
        * Verifies that {@link DefaultChessQuestionService#add} persists a new
        * {@link PersistentChessQuestionEntity} with the supplied fields and returns
-       * the
-       * saved entity.
+       * the saved entity.
        */
       @Test
       void testAdd() {
+            // Arrange
             var expectedEntity = createTestEntity();
 
             when(mockRepository.save(any(PersistentChessQuestionEntity.class)))
                         .thenReturn(expectedEntity);
+            when(mockOrganizationNotificationEmailService.getAll()).thenReturn(List.of());
 
+            // Act
             var actualEntity = chessQuestionService.add(
                         CHESS_QUESTION_EMAIL, CHESS_QUESTION_CATEGORY, CHESS_QUESTION_TOPIC,
                         CHESS_QUESTION_MESSAGE);
 
+            // Assert
             assertThat(actualEntity).as(
                         "The returned entity should match the expected entity with "
                                     + "email: %s, category: %s, topic: %s, and message: %s",
                         CHESS_QUESTION_EMAIL, CHESS_QUESTION_CATEGORY, CHESS_QUESTION_TOPIC,
                         CHESS_QUESTION_MESSAGE).isEqualTo(expectedEntity);
-            verify(mockRepository, times(1))
-                        .save(
-                                    argThat(
-                                                entity -> CHESS_QUESTION_EMAIL.equals(entity.getEmail())
-                                                            && CHESS_QUESTION_CATEGORY
-                                                                        .equals(entity.getCategory())
-                                                            && CHESS_QUESTION_TOPIC.equals(entity.getTopic())
-                                                            && CHESS_QUESTION_MESSAGE
-                                                                        .equals(entity.getMessage())));
+
+            verify(mockRepository).save(
+                        argThat(
+                                    entity -> CHESS_QUESTION_EMAIL.equals(entity.getEmail())
+                                                && CHESS_QUESTION_CATEGORY.equals(entity.getCategory())
+                                                && CHESS_QUESTION_TOPIC.equals(entity.getTopic())
+                                                && CHESS_QUESTION_MESSAGE.equals(entity.getMessage())));
+
+            verify(mockOrganizationNotificationEmailService).getAll();
+            verify(mockEmailService, never()).sendNewChessQuestionNotification(
+                        any(), any(), any(), any(), any());
       }
 
       /**

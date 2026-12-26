@@ -4,7 +4,7 @@ package es.org.cxn.backapp.service.impl;
  * #%L
  * CXN-back-app
  * %%
- * Copyright (C) 2022 - 2025 Círculo Xadrez Narón
+ * Copyright (C) 2022 - 2026 Círculo Xadrez Narón
  * %%
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -26,10 +26,7 @@ package es.org.cxn.backapp.service.impl;
  * #L%
  */
 
-import java.io.IOException;
 import java.util.Locale;
-
-import jakarta.mail.MessagingException;
 
 import org.springframework.security.authentication.ott.GenerateOneTimeTokenRequest;
 import org.springframework.security.authentication.ott.OneTimeToken;
@@ -46,7 +43,8 @@ import es.org.cxn.backapp.service.exceptions.RecoverPasswordServiceException;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
 
 /**
- * Default implementation of {@link RecoverPasswordService} using one-time tokens.
+ * Default implementation of {@link RecoverPasswordService} using one-time
+ * tokens.
  */
 @Service
 public final class DefaultRecoverPasswordService implements RecoverPasswordService {
@@ -67,7 +65,8 @@ public final class DefaultRecoverPasswordService implements RecoverPasswordServi
     private final UserService userService;
 
     /**
-     * Constructs a {@code DefaultRecoverPasswordService} with required dependencies.
+     * Constructs a {@code DefaultRecoverPasswordService} with required
+     * dependencies.
      *
      * @param oneTimeTokenServ Service for generating and consuming one-time tokens.
      * @param emailServ        Service for sending recovery emails.
@@ -83,10 +82,12 @@ public final class DefaultRecoverPasswordService implements RecoverPasswordServi
     }
 
     /**
-     * Normalizes an email address by trimming whitespace and converting to lowercase.
+     * Normalizes an email address by trimming whitespace and converting to
+     * lowercase.
      *
      * @param email Raw email address.
-     * @return Normalized email address, or {@code null} if {@code email} is {@code null}.
+     * @return Normalized email address, or {@code null} if {@code email} is
+     *         {@code null}.
      */
     private String normalizeEmail(final String email) {
         return email != null ? email.trim().toLowerCase(Locale.ROOT) : null;
@@ -118,12 +119,16 @@ public final class DefaultRecoverPasswordService implements RecoverPasswordServi
             final var normEmail = normalizeEmail(email);
             final var userByEmail = userService.findByEmail(normEmail);
             final var userByDni = userService.findByDni(userDni);
+
             if (!userByEmail.equals(userByDni)) {
                 throw new RecoverPasswordServiceException("User dni and user email not equals.");
             }
+
             final OneTimeToken token = oneTimeTokenService.generate(new GenerateOneTimeTokenRequest(normEmail));
+
             emailService.sendRecoverPasswordEmail(normEmail, userDni, token.getTokenValue());
-        } catch (MessagingException | IOException | UserServiceException e) {
+
+        } catch (UserServiceException e) {
             throw new RecoverPasswordServiceException("Cannot send token.", e);
         }
     }

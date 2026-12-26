@@ -29,27 +29,36 @@ package es.org.cxn.backapp.service.impl;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import jakarta.mail.Message.RecipientType;
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.InternetAddress;
-
+import org.apache.commons.text.StringEscapeUtils;
 import org.apache.commons.text.StringSubstitutor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
 import es.org.cxn.backapp.service.EmailService;
+import jakarta.mail.Message.RecipientType;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.InternetAddress;
 
 /**
- * Implementation of {@link EmailService} for sending email's. Provides a method to send simple email's using
+ * Implementation of {@link EmailService} for sending email's. Provides a method
+ * to send simple email's using
  * {@link JavaMailSender}.
  */
 @Service
 public class DefaultEmailService implements EmailService {
+
+    /**
+     * The logger.
+     */
+    private static final Logger LOGGER = LoggerFactory.getLogger(DefaultEmailService.class);
 
     /**
      * The JavaMailSender instance used for sending emails.
@@ -59,7 +68,8 @@ public class DefaultEmailService implements EmailService {
     /**
      * Main service constructor.
      *
-     * @param mailSender The mail java mail sender implementation.Can be null when no email service is provided by
+     * @param mailSender The mail java mail sender implementation.Can be null when
+     *                   no email service is provided by
      *                   JavaMail config.
      */
     public DefaultEmailService(final Optional<JavaMailSender> mailSender) {
@@ -88,12 +98,9 @@ public class DefaultEmailService implements EmailService {
      * @param oldEmail   The old email address.
      * @param newEmail   The new email address.
      * @param memberName The name of the member.
-     * @throws MessagingException If there is an error while composing or sending the email.
-     * @throws IOException        If there is an error reading the email template.
      */
     @Override
-    public void sendChangeEmail(final String oldEmail, final String newEmail, final String memberName)
-            throws MessagingException, IOException {
+    public void sendChangeEmail(final String oldEmail, final String newEmail, final String memberName) {
         if (mailSender.isEmpty()) {
             return;
         }
@@ -107,7 +114,7 @@ public class DefaultEmailService implements EmailService {
     }
 
     @Override
-    public void sendDeletedUser(final String toEmail, final String memberName) throws MessagingException, IOException {
+    public void sendDeletedUser(final String toEmail, final String memberName) {
         sendEmail(toEmail, "CXN: Usuario eliminado", "mailTemplates/DeletedMemberEmail.html",
                 Map.of("name", memberName));
     }
@@ -115,42 +122,45 @@ public class DefaultEmailService implements EmailService {
     /**
      * Sends an email with the specified details.
      *
-     * @param toEmail      The recipient's email address.
-     * @param subject      The subject of the email.
-     * @param templatePath The path to the email template.
-     * @param placeholders A map of placeholders to replace in the template.
-     * @throws MessagingException If there is an error while composing or sending the email.
-     * @throws IOException        If there is an error reading the email template.
+     * @param toEmail      the recipient's email address.
+     * @param subject      the subject of the email.
+     * @param templatePath the path to the email template.
+     * @param placeholders the placeholders to replace in the template.
      */
     private void sendEmail(final String toEmail, final String subject, final String templatePath,
-            final Map<String, String> placeholders) throws MessagingException, IOException {
+            final Map<String, String> placeholders) {
+
         if (mailSender.isEmpty()) {
             return;
         }
 
-        final var message = mailSender.get().createMimeMessage();
-        message.setFrom(new InternetAddress("principal@xadreznaron.es", "Xadrez Narón"));
-        message.setRecipients(RecipientType.TO, toEmail);
-        message.setSubject(subject);
+        try {
+            final var message = mailSender.get().createMimeMessage();
+            message.setFrom(new InternetAddress("principal@xadreznaron.es", "Xadrez Narón"));
+            message.setRecipients(RecipientType.TO, toEmail);
+            message.setSubject(subject);
 
-        final String htmlTemplate = loadEmailTemplate(templatePath);
-        final String formattedHtml = StringSubstitutor.replace(htmlTemplate, placeholders);
+            final String htmlTemplate = loadEmailTemplate(templatePath);
+            final String formattedHtml = StringSubstitutor.replace(htmlTemplate, placeholders);
 
-        message.setContent(formattedHtml, "text/html; charset=utf-8");
-        mailSender.get().send(message);
+            message.setContent(formattedHtml, "text/html; charset=utf-8");
+            mailSender.get().send(message);
+
+        } catch (MessagingException | IOException | RuntimeException ex) {
+            LOGGER.error("Failed to send email. Recipient: {}, subject: {}", toEmail, subject, ex);
+        }
     }
 
     /**
-     * Sends a payment generated email to the user after they become confirmed member.
+     * Sends a payment generated email to the user after they become confirmed
+     * member.
      *
      * @param toEmail    The recipient's email address.
      * @param memberName The complete name of the member.
-     * @throws MessagingException If there is an error while composing or sending the email.
-     * @throws IOException        If there is an error reading the email template.
      */
     @Override
     public void sendGeneratedPayment(final String toEmail, final String memberName, final String paymentTitle,
-            final String paymentDescription, final String paymentAmount) throws MessagingException, IOException {
+            final String paymentDescription, final String paymentAmount) {
         sendEmail(toEmail, "CXN: Pago generado", "mailTemplates/GeneratedPaymentEmail.html",
                 Map.of("name", memberName, "paymentTitle", paymentTitle, "paymentDescription", paymentDescription,
                         "paymentAmount", paymentAmount));
@@ -163,19 +173,16 @@ public class DefaultEmailService implements EmailService {
      * @param memberName      The name of the member.
      * @param paymentQuantity The amount paid.
      * @param reason          The reason for the payment.
-     * @throws MessagingException If there is an error while composing or sending the email.
-     * @throws IOException        If there is an error reading the email template.
      */
     @Override
     public void sendPaymentConfirmation(final String toEmail, final String memberName, final String paymentQuantity,
-            final String reason) throws MessagingException, IOException {
+            final String reason) {
         sendEmail(toEmail, "CXN: Confirmación de pago", "mailTemplates/PaymentConfirmedEmail.html",
                 Map.of("name", memberName, "motivo", reason, "cantidad", paymentQuantity));
     }
 
     @Override
-    public void sendRecoverPasswordEmail(final String toEmail, final String completeName, final String magicLink)
-            throws MessagingException, IOException {
+    public void sendRecoverPasswordEmail(final String toEmail, final String completeName, final String magicLink) {
         sendEmail(toEmail, "CXN: Recuperar contraseña", "mailTemplates/RecoverPasswordEmail.html",
                 Map.of("name", completeName, "tokenCode", magicLink, "supportEmail", "soporte@xadreznaron.es"));
     }
@@ -186,18 +193,15 @@ public class DefaultEmailService implements EmailService {
      * @param toEmail    The recipient's email address.
      * @param memberName The name of the member.
      * @param body       The body content of the email.
-     * @throws MessagingException If there is an error while composing or sending the email.
-     * @throws IOException        If there is an error reading the email template.
      */
     @Override
-    public void sendSignUp(final String toEmail, final String memberName, final String body)
-            throws MessagingException, IOException {
+    public void sendSignUp(final String toEmail, final String memberName, final String body) {
         sendEmail(toEmail, "Hola, " + memberName + "!", "mailTemplates/SignUpWelcomeEmail.html",
                 Map.of("name", memberName));
     }
 
     @Override
-    public void sendUnsubscribe(final String toEmail, final String memberName) throws MessagingException, IOException {
+    public void sendUnsubscribe(final String toEmail, final String memberName) {
         sendEmail(toEmail, "CXN: Dado de baja.", "mailTemplates/UnsubscribeMemberEmail.html",
                 Map.of("name", memberName));
     }
@@ -207,12 +211,77 @@ public class DefaultEmailService implements EmailService {
      *
      * @param toEmail    The recipient's email address.
      * @param memberName The name of the member.
-     * @throws MessagingException If there is an error while composing or sending the email.
-     * @throws IOException        If there is an error reading the email template.
      */
     @Override
-    public void sendWelcome(final String toEmail, final String memberName) throws MessagingException, IOException {
+    public void sendWelcome(final String toEmail, final String memberName) {
         sendEmail(toEmail, "CXN: Ya eres socio", "mailTemplates/AcceptedMemberEmail.html", Map.of("name", memberName));
+    }
+
+    /**
+     * Sends an organization notification when a new user registers.
+     *
+     * @param recipients  email addresses configured to receive organization
+     *                    notifications.
+     * @param memberName  the full name of the newly registered user.
+     * @param memberEmail the email address of the newly registered user.
+     */
+    @Override
+    public void sendNewUserNotification(
+            final List<String> recipients,
+            final String memberName,
+            final String memberEmail) {
+
+        if (mailSender.isEmpty() || recipients.isEmpty()) {
+            return;
+        }
+
+        final Map<String, String> placeholders = Map.of(
+                "name", memberName,
+                "email", memberEmail);
+
+        for (final String recipient : recipients) {
+            sendEmail(
+                    recipient,
+                    "CXN: Nuevo usuario registrado",
+                    "mailTemplates/NewUserNotificationEmail.html",
+                    placeholders);
+        }
+    }
+
+    /**
+     * Sends an organization notification when a new chess question is submitted.
+     *
+     * @param recipients  the configured notification email addresses.
+     * @param senderEmail the email address of the person submitting the question.
+     * @param category    the question category.
+     * @param topic       the question topic.
+     * @param message     the question content.
+     */
+    @Override
+    public void sendNewChessQuestionNotification(
+            final List<String> recipients,
+            final String senderEmail,
+            final String category,
+            final String topic,
+            final String message) {
+
+        if (mailSender.isEmpty() || recipients.isEmpty()) {
+            return;
+        }
+
+        final Map<String, String> placeholders = Map.of(
+                "email", StringEscapeUtils.escapeHtml4(senderEmail),
+                "category", StringEscapeUtils.escapeHtml4(category),
+                "topic", StringEscapeUtils.escapeHtml4(topic),
+                "message", StringEscapeUtils.escapeHtml4(message));
+
+        for (final String recipient : recipients) {
+            sendEmail(
+                    recipient,
+                    "CXN: Nueva pregunta recibida",
+                    "mailTemplates/NewChessQuestionNotificationEmail.html",
+                    placeholders);
+        }
     }
 
 }

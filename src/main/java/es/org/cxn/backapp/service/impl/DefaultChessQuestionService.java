@@ -34,9 +34,12 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import es.org.cxn.backapp.model.ChessQuestionEntity;
+import es.org.cxn.backapp.model.OrganizationNotificationEmailEntity;
 import es.org.cxn.backapp.model.persistence.PersistentChessQuestionEntity;
 import es.org.cxn.backapp.repository.ChessQuestionEntityRepository;
 import es.org.cxn.backapp.service.ChessQuestionsService;
+import es.org.cxn.backapp.service.EmailService;
+import es.org.cxn.backapp.service.OrganizationNotificationEmailService;
 import es.org.cxn.backapp.service.exceptions.ChessQuestionServiceException;
 
 /**
@@ -59,23 +62,57 @@ public final class DefaultChessQuestionService implements ChessQuestionsService 
     private final ChessQuestionEntityRepository chessQuestionRepository;
 
     /**
+     * The email service.
+     */
+    private final EmailService emailService;
+
+    /**
+     * The Organization notification email service.
+     */
+    private final OrganizationNotificationEmailService organizationNotificationEmailService;
+
+    /**
      * Constructs an entities service with the specified repositories.
      *
      * @param repo The chess questions repository.
      *             {@link ChessQuestionEntityRepository}
      */
-    public DefaultChessQuestionService(final ChessQuestionEntityRepository repo) {
+    public DefaultChessQuestionService(final ChessQuestionEntityRepository repo, final EmailService emailServ,
+            final OrganizationNotificationEmailService orgNotifEmailServ) {
         super();
         chessQuestionRepository = repo;
+        emailService = emailServ;
+        organizationNotificationEmailService = orgNotifEmailServ;
     }
 
     @Override
     public ChessQuestionEntity add(final String email, final String category, final String topic,
             final String message) {
-        final var chessQuestionEntity = PersistentChessQuestionEntity.builder().email(email).category(category)
-                .topic(topic).message(message).seen(false).date(LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS))
+        final var chessQuestionEntity = PersistentChessQuestionEntity.builder()
+                .email(email)
+                .category(category)
+                .topic(topic)
+                .message(message)
+                .seen(false)
+                .date(LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS))
                 .build();
-        return chessQuestionRepository.save(chessQuestionEntity);
+
+        final var savedQuestion = chessQuestionRepository.save(chessQuestionEntity);
+
+        final var recipients = organizationNotificationEmailService.getAll().stream()
+                .map(OrganizationNotificationEmailEntity::getEmail)
+                .toList();
+
+        if (!recipients.isEmpty()) {
+            emailService.sendNewChessQuestionNotification(
+                    recipients,
+                    savedQuestion.getEmail(),
+                    savedQuestion.getCategory(),
+                    savedQuestion.getTopic(),
+                    savedQuestion.getMessage());
+        }
+
+        return savedQuestion;
     }
 
     @Override

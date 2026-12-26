@@ -47,6 +47,9 @@ databaseChangeLog:
   - include:
       file: structure/archive_chess_questions.yaml
       relativeToChangelogFile: true
+  - include:
+      file: structure/organization_notification_emails.yaml
+      relativeToChangelogFile: true
   - changeSet:
       id: initial_data
       author: Santiago

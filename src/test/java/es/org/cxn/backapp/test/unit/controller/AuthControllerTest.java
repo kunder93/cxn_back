@@ -76,12 +76,12 @@ import es.org.cxn.backapp.model.persistence.user.PersistentUserEntity;
 import es.org.cxn.backapp.model.persistence.user.UserType;
 import es.org.cxn.backapp.security.DefaultJwtUtils;
 import es.org.cxn.backapp.security.MyPrincipalUser;
+import es.org.cxn.backapp.service.OrganizationNotificationEmailService;
 import es.org.cxn.backapp.service.RoleService;
 import es.org.cxn.backapp.service.UserService;
 import es.org.cxn.backapp.service.dto.UserRegistrationDetailsDto;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
 import es.org.cxn.backapp.service.impl.DefaultEmailService;
-import jakarta.mail.MessagingException;
 
 /**
  * Unit tests for {@link AuthController}.
@@ -168,6 +168,10 @@ class AuthControllerTest {
         /** Mocked Spring Security authentication manager. */
         @Mock
         private AuthenticationManager authManager;
+
+        /** Mocked organization notification email service. */
+        @Mock
+        private OrganizationNotificationEmailService organizationNotificationEmailService;
 
         /** Mocked user details loader used to build JWT claims. */
         @Mock
@@ -365,6 +369,7 @@ class AuthControllerTest {
                 final var form = buildSignUpForm();
                 final var createdEntity = mock(PersistentUserEntity.class);
                 final var expectedResponse = mock(SignUpResponseForm.class);
+                when(organizationNotificationEmailService.getAll()).thenReturn(List.of());
 
                 when(roleService.changeUserRoles(eq(TEST_EMAIL), any())).thenReturn(createdEntity);
                 doNothing().when(emailService).sendSignUp(eq(TEST_EMAIL), eq(TEST_FIRST_NAME), any());
@@ -453,33 +458,29 @@ class AuthControllerTest {
         }
 
         /**
-         * Verifies that {@code registerUser} translates a {@link MessagingException}
-         * from the email service into HTTP
-         * {@code 500 Internal Server Error} after persisting the user and assigning the
-         * default role.
+         * Verifies that {@code registerUser} completes registration and returns HTTP
+         * {@code 201 Created}.
          *
          * @throws Exception if stubbing, static mocking, or controller invocation fails
          */
         @Test
-        @DisplayName("registerUser throws 500 on MessagingException")
-        void registerUserMessagingException() throws Exception {
+        @DisplayName("registerUser returns 201")
+        void registerUser() throws Exception {
                 final var form = buildSignUpForm();
                 final var createdEntity = mock(PersistentUserEntity.class);
                 final var expectedResponse = mock(SignUpResponseForm.class);
 
                 when(roleService.changeUserRoles(eq(TEST_EMAIL), any())).thenReturn(createdEntity);
-                doThrow(new MessagingException("SMTP failure"))
-                                .when(emailService).sendSignUp(any(), any(), any());
+                when(organizationNotificationEmailService.getAll()).thenReturn(List.of());
 
                 try (MockedStatic<SignUpResponseForm> mockedStatic = mockStatic(SignUpResponseForm.class)) {
                         mockedStatic.when(() -> SignUpResponseForm.fromEntity(createdEntity))
                                         .thenReturn(expectedResponse);
 
-                        final ResponseStatusException ex = assertThrows(
-                                        ResponseStatusException.class,
-                                        () -> authController.registerUser(form));
+                        final ResponseEntity<SignUpResponseForm> response = authController.registerUser(form);
 
-                        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, ex.getStatusCode());
+                        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+                        assertEquals(expectedResponse, response.getBody());
                 }
 
                 verify(userService).add(any());
