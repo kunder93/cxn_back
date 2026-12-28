@@ -1,0 +1,31 @@
+databaseChangeLog:
+  - changeSet:
+      id: createClassSchedulePosterTable
+      author: Santiago
+      changes:
+        - createTable:
+            tableName: class_schedule_poster
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_class_schedule_poster
+                    nullable: false
+              - column:
+                  name: season
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: file_path
+                  type: varchar(512)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: file_type
+                  type: varchar(100)
+                  constraints:
+                    nullable: false

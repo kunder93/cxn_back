@@ -60,7 +60,8 @@ import es.org.cxn.backapp.security.DefaultJwtUtils;
 /**
  * Security configuration for the application.
  * <p>
- * This class configures Spring Security settings, including JWT authentication, CORS policies, password encoding, and
+ * This class configures Spring Security settings, including JWT authentication,
+ * CORS policies, password encoding, and
  * access control for various endpoints.
  *
  * <p>
@@ -89,12 +90,14 @@ public class SecurityConfiguration {
         private final EnableUserRequestFilter enableUserRequestFilter;
 
         /**
-         * Utility class for working with JWT tokens. Provides methods for token validation and user extraction.
+         * Utility class for working with JWT tokens. Provides methods for token
+         * validation and user extraction.
          */
         private final DefaultJwtUtils jwtUtils;
 
         /**
-         * Service to load user details based on the username from the authentication request.
+         * Service to load user details based on the username from the authentication
+         * request.
          */
         private final UserDetailsService userDetailsService;
 
@@ -120,7 +123,8 @@ public class SecurityConfiguration {
          *
          * @param authConfig The authentication configuration.
          * @return The authentication manager instance.
-         * @throws Exception if an error occurs while retrieving the authentication manager.
+         * @throws Exception if an error occurs while retrieving the authentication
+         *                   manager.
          */
         @Bean
         public AuthenticationManager authenticationManager(final AuthenticationConfiguration authConfig)
@@ -191,6 +195,11 @@ public class SecurityConfiguration {
                                                 .permitAll()
                                                 .requestMatchers(HttpMethod.GET, "/api/*/lichessAuth")
                                                 .permitAll()
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/classes/poster",
+                                                                "/api/classes/poster/file")
+                                                .permitAll()
                                                 .requestMatchers("/api/ott/my-generate-url")
                                                 .permitAll()
                                                 .requestMatchers("/api/ott/my-generate-url/password/reset")
@@ -233,7 +242,8 @@ public class SecurityConfiguration {
         }
 
         /**
-         * Configures web security to ignore specific endpoints such as H2 Console and API documentation.
+         * Configures web security to ignore specific endpoints such as H2 Console and
+         * API documentation.
          *
          * @return A {@link WebSecurityCustomizer} instance.
          */
@@ -246,11 +256,14 @@ public class SecurityConfiguration {
         }
 
         /**
-         * Registra el filtro JWT en el contenedor de servlets deshabilitado por defecto para evitar su ejecución
+         * Registra el filtro JWT en el contenedor de servlets deshabilitado por defecto
+         * para evitar su ejecución
          * automática fuera de la cadena de filtros configurada.
          *
-         * @param filter instancia de {@link JwtRequestFilter} que se envolverá en el registro
-         * @return la configuración de registro de filtro deshabilitada para {@link JwtRequestFilter}
+         * @param filter instancia de {@link JwtRequestFilter} que se envolverá en el
+         *               registro
+         * @return la configuración de registro de filtro deshabilitada para
+         *         {@link JwtRequestFilter}
          */
         @Bean
         public FilterRegistrationBean<JwtRequestFilter> jwtFilterRegistration(
@@ -264,11 +277,13 @@ public class SecurityConfiguration {
         }
 
         /**
-         * Registers the {@link EnableUserRequestFilter} with servlet auto-registration disabled so it only runs inside
+         * Registers the {@link EnableUserRequestFilter} with servlet auto-registration
+         * disabled so it only runs inside
          * the configured Spring Security filter chain.
          *
          * @param filter The {@link EnableUserRequestFilter} instance to register.
-         * @return A disabled {@link FilterRegistrationBean} for {@link EnableUserRequestFilter}.
+         * @return A disabled {@link FilterRegistrationBean} for
+         *         {@link EnableUserRequestFilter}.
          */
         @Bean
         public FilterRegistrationBean<EnableUserRequestFilter> enableUserFilterRegistration(
