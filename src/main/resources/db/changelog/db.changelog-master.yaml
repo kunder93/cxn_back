@@ -50,6 +50,9 @@ databaseChangeLog:
   - include:
       file: structure/organization_notification_emails.yaml
       relativeToChangelogFile: true
+  - include:
+      file: structure/class_schedule_poster.yaml
+      relativeToChangelogFile: true
   - changeSet:
       id: initial_data
       author: Santiago

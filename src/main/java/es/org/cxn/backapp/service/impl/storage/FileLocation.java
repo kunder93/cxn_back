@@ -65,7 +65,12 @@ public enum FileLocation {
     /**
      * Directory for storing magazine cover images.
      */
-    MAGAZINE_COVERS("magazine_covers");
+    MAGAZINE_COVERS("magazine_covers"),
+
+    /**
+     * Directory for storing class schedule posters.
+     */
+    CLASS_SCHEDULE_POSTERS("class_schedule_posters");
 
     /**
      * The directory key representing the storage location.
