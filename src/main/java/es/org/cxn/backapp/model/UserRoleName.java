@@ -34,12 +34,13 @@ package es.org.cxn.backapp.model;
  * <p>
  * Roles include:
  * <ul>
- *   <li>ROLE_ADMIN - Grants all privileges within the system.</li>
- *   <li>ROLE_PRESIDENTE - Role of the president.</li>
- *   <li>ROLE_SECRETARIO - Role of the secretary.</li>
- *   <li>ROLE_TESORERO - Role of the treasurer.</li>
- *   <li>ROLE_SOCIO - Role of a regular member.</li>
- *   <li>ROLE_CANDIDATO_SOCIO - Role of a candidate for membership.</li>
+ * <li>ROLE_ADMIN - Grants all privileges within the system.</li>
+ * <li>ROLE_PRESIDENTE - Role of the president.</li>
+ * <li>ROLE_SECRETARIO - Role of the secretary.</li>
+ * <li>ROLE_TESORERO - Role of the treasurer.</li>
+ * <li>ROLE_VOCAL - Role of a board member.</li>
+ * <li>ROLE_SOCIO - Role of a regular member.</li>
+ * <li>ROLE_CANDIDATO_SOCIO - Role of a candidate for membership.</li>
  * </ul>
  *
  * <p>
@@ -68,6 +69,11 @@ public enum UserRoleName {
    * Role of the treasurer.
    */
   ROLE_TESORERO,
+
+  /**
+   * Role of a board member.
+   */
+  ROLE_VOCAL,
 
   /**
    * Role of a regular member.
