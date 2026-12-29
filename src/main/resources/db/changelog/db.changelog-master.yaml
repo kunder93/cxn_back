@@ -64,6 +64,16 @@ databaseChangeLog:
             splitStatements: true
             stripComments: true
   - changeSet:
+      id: insert_vocal_role
+      author: Santiago
+      changes:
+        - sqlFile:
+            encoding: UTF-8
+            path: data/insertVocalRole.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+            stripComments: true
+  - changeSet:
       id: countries_data
       author: Santiago
       changes:
