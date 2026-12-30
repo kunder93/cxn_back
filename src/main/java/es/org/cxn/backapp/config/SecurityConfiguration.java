@@ -204,6 +204,12 @@ public class SecurityConfiguration {
                                                 .permitAll()
                                                 .requestMatchers("/api/ott/my-generate-url/password/reset")
                                                 .permitAll()
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/boardOfDirectors",
+                                                                "/api/boardOfDirectors/image")
+                                                .permitAll()
+                                                .requestMatchers(HttpMethod.GET, "/api/user/role").permitAll()
                                                 .requestMatchers(HttpMethod.POST, "/api/lichessAuth")
                                                 .authenticated()
                                                 .anyRequest()

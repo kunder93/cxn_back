@@ -167,7 +167,10 @@ class PersistentRoleEntityTest {
     void testToString() {
         roleEntity.setIdentifier(1);
         roleEntity.setName(UserRoleName.ROLE_ADMIN);
-        String expectedString = "PersistentRoleEntity(identifier=1, name=ROLE_ADMIN, users=[])";
+
+        String expectedString = "PersistentRoleEntity(identifier=1, name=ROLE_ADMIN, users=[], "
+                + "boardPosition=false, minMembers=0, maxMembers=null)";
+
         assertEquals(expectedString, roleEntity.toString(),
                 "toString should return the correct string representation.");
     }

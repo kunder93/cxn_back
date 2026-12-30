@@ -38,12 +38,13 @@ import es.org.cxn.backapp.model.persistence.PersistentRoleEntity;
 import es.org.cxn.backapp.model.persistence.team.PersistentTeamEntity;
 import es.org.cxn.backapp.model.persistence.user.UserProfile;
 import es.org.cxn.backapp.model.persistence.user.UserType;
-
 import lombok.NonNull;
 
 /**
- * Represents a user entity with various personal and account details. This interface defines the methods to access and
- * modify user information such as identifiers, names, roles, and associated address.
+ * Represents a user entity with various personal and account details. This
+ * interface defines the methods to access and
+ * modify user information such as identifiers, names, roles, and associated
+ * address.
  *
  * @author Santiago Paz Perez
  */
@@ -53,7 +54,8 @@ public interface UserEntity extends Serializable {
      * Adds a role to the user.
      *
      * @param role The role to add.
-     * @return {@code true} if the role was added successfully, {@code false} otherwise.
+     * @return {@code true} if the role was added successfully, {@code false}
+     *         otherwise.
      */
     boolean addRole(@NonNull PersistentRoleEntity role);
 
@@ -110,7 +112,8 @@ public interface UserEntity extends Serializable {
      * Retrieves the user's profile information.
      *
      * <p>
-     * The profile contains personal details such as the user's name, surname, birthdate, gender, and dependent family
+     * The profile contains personal details such as the user's name, surname,
+     * birthdate, gender, and dependent family
      * member metadata.
      * </p>
      *
@@ -164,7 +167,8 @@ public interface UserEntity extends Serializable {
      * Removes a role from the user.
      *
      * @param role The role to remove.
-     * @return {@code true} if the role was removed successfully, {@code false} otherwise.
+     * @return {@code true} if the role was removed successfully, {@code false}
+     *         otherwise.
      */
     boolean removeRole(@NonNull PersistentRoleEntity role);
 
@@ -228,7 +232,8 @@ public interface UserEntity extends Serializable {
      * Sets the user's profile information.
      *
      * <p>
-     * The profile should include personal details such as the user's name, surname, birthdate, gender, and dependent
+     * The profile should include personal details such as the user's name, surname,
+     * birthdate, gender, and dependent
      * family member metadata.
      * </p>
      *
@@ -271,4 +276,18 @@ public interface UserEntity extends Serializable {
      */
     void setUnsubscribeDate(LocalDateTime date);
 
+    /**
+     * Retrieves the board member information associated with this user.
+     *
+     * @return the board member entity, or {@code null} if the user is not a board
+     *         member.
+     */
+    BoardMemberEntity getBoardMember();
+
+    /**
+     * Sets the board member information associated with this user.
+     *
+     * @param boardMember the board member entity to associate.
+     */
+    void setBoardMember(BoardMemberEntity boardMember);
 }

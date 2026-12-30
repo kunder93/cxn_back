@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_board_of_directors_table
+      author: Santiago
+      changes:
+        - createTable:
+            tableName: directivos
+            columns:
+              - column:
+                  name: user_dni
+                  type: varchar(9)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_board_of_directors
+              - column:
+                  name: description
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: image_path
+                  type: varchar(150)
+                  constraints:
+                    nullable: true
+
+        - addForeignKeyConstraint:
+            baseTableName: directivos
+            baseColumnNames: user_dni
+            constraintName: fk_board_of_directors_user
+            referencedTableName: users
+            referencedColumnNames: dni
+            onDelete: CASCADE
