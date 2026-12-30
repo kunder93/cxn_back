@@ -168,7 +168,7 @@ class RoleControllerIntegrationIT {
         void testChangeRolesToLessRolesCheckRoles() throws Exception {
                 var userRolesList = new ArrayList<UserRoleName>();
                 userRolesList.add(UserRoleName.ROLE_SOCIO);
-                userRolesList.add(UserRoleName.ROLE_TESORERO);
+                userRolesList.add(UserRoleName.ROLE_VOCAL);
                 var userARequest = UsersControllerFactory.getSignUpRequestFormUserA();
                 var userARequestJson = gson.toJson(userARequest);
                 // Register user correctly
@@ -238,7 +238,7 @@ class RoleControllerIntegrationIT {
         @WithMockUser(username = "santi@santi.es", roles = { "ADMIN" })
         void testUserChangeRolesToMoreRolesCheckRoles() throws Exception {
                 List<UserRoleName> userRoleListToSet = new ArrayList<>();
-                userRoleListToSet.add(UserRoleName.ROLE_TESORERO);
+                userRoleListToSet.add(UserRoleName.ROLE_VOCAL);
                 userRoleListToSet.add(UserRoleName.ROLE_SOCIO);
                 var userARequest = UsersControllerFactory.getSignUpRequestFormUserA();
                 var userARequestJson = gson.toJson(userARequest);
@@ -257,7 +257,7 @@ class RoleControllerIntegrationIT {
                 var addRoleResponse = gson.fromJson(addRoleResponseJson, UserChangeRoleResponse.class);
 
                 Assertions.assertEquals(addRoleResponse.userRoles().size(), Integer.valueOf(2), "User have 2 roles.");
-                Assertions.assertTrue(addRoleResponse.userRoles().contains(UserRoleName.ROLE_TESORERO),
+                Assertions.assertTrue(addRoleResponse.userRoles().contains(UserRoleName.ROLE_VOCAL),
                                 "response have userRoles list and contains role_tesorero");
                 Assertions.assertTrue(addRoleResponse.userRoles().contains(UserRoleName.ROLE_SOCIO),
                                 "response have userRoles list and contains role_socio");

@@ -62,7 +62,8 @@ import es.org.cxn.backapp.service.exceptions.UserServiceException;
 import es.org.cxn.backapp.test.utils.UsersControllerFactory;
 
 /**
- * Integration tests for the user management endpoints in {@code UserController}, covering member acceptance and
+ * Integration tests for the user management endpoints in
+ * {@code UserController}, covering member acceptance and
  * permanent user deletion across roles and authentication states.
  */
 @SpringBootTest
@@ -70,7 +71,9 @@ import es.org.cxn.backapp.test.utils.UsersControllerFactory;
 @ActiveProfiles("test")
 class UserControllerTwoIntegrationIT {
 
-        /** Email address of the seeded administrator account used for authentication. */
+        /**
+         * Email address of the seeded administrator account used for authentication.
+         */
         private static final String ADMIN_EMAIL = "santi@santi.es";
 
         /** Password for the seeded administrator account. */
@@ -97,7 +100,9 @@ class UserControllerTwoIntegrationIT {
         /** Default city used in candidate test fixtures. */
         private static final String CANDIDATE_CITY = "A Coruña";
 
-        /** MockMvc client for performing HTTP requests against the application context. */
+        /**
+         * MockMvc client for performing HTTP requests against the application context.
+         */
         @Autowired
         private MockMvc mockMvc;
 
@@ -195,7 +200,8 @@ class UserControllerTwoIntegrationIT {
         // acceptUserAsMember
         // -------------------------------------------------------------------------
         /**
-         * Verifies that an admin user can accept a registered candidate as a member, returning HTTP 200 OK and
+         * Verifies that an admin user can accept a registered candidate as a member,
+         * returning HTTP 200 OK and
          * assigning only the {@code ROLE_SOCIO} role.
          *
          * @throws Exception if an error occurs while performing the MockMvc request
@@ -221,7 +227,8 @@ class UserControllerTwoIntegrationIT {
         }
 
         /**
-         * Verifies that a president user can accept a registered candidate as a member, returning HTTP 200 OK and
+         * Verifies that a president user can accept a registered candidate as a member,
+         * returning HTTP 200 OK and
          * assigning only the {@code ROLE_SOCIO} role.
          *
          * @throws Exception if an error occurs while performing the MockMvc request
@@ -247,7 +254,8 @@ class UserControllerTwoIntegrationIT {
         }
 
         /**
-         * Verifies that attempting to accept a user who already holds {@code ROLE_SOCIO} as a member is rejected with
+         * Verifies that attempting to accept a user who already holds
+         * {@code ROLE_SOCIO} as a member is rejected with
          * HTTP 400 Bad Request.
          *
          * @throws Exception if an error occurs while performing the MockMvc request
@@ -269,7 +277,8 @@ class UserControllerTwoIntegrationIT {
         }
 
         /**
-         * Verifies that attempting to accept a non-existent user as a member returns HTTP 400 Bad Request.
+         * Verifies that attempting to accept a non-existent user as a member returns
+         * HTTP 400 Bad Request.
          *
          * @throws Exception if an error occurs while performing the MockMvc request
          */
@@ -283,7 +292,8 @@ class UserControllerTwoIntegrationIT {
         }
 
         /**
-         * Verifies that a user with {@code ROLE_SOCIO} is forbidden from accepting a candidate as a member, receiving
+         * Verifies that a user with {@code ROLE_SOCIO} is forbidden from accepting a
+         * candidate as a member, receiving
          * HTTP 403 Forbidden.
          *
          * @throws Exception if an error occurs while performing the MockMvc request
@@ -298,7 +308,8 @@ class UserControllerTwoIntegrationIT {
         }
 
         /**
-         * Verifies that a user with {@code ROLE_SECRETARIO} is forbidden from accepting a candidate as a member,
+         * Verifies that a user with {@code ROLE_SECRETARIO} is forbidden from accepting
+         * a candidate as a member,
          * receiving HTTP 403 Forbidden.
          *
          * @throws Exception if an error occurs while performing the MockMvc request
@@ -313,14 +324,15 @@ class UserControllerTwoIntegrationIT {
         }
 
         /**
-         * Verifies that a user with {@code ROLE_TESORERO} is forbidden from accepting a candidate as a member,
+         * Verifies that a user with {@code ROLE_VOCAL} is forbidden from accepting a
+         * candidate as a member,
          * receiving HTTP 403 Forbidden.
          *
          * @throws Exception if an error occurs while performing the MockMvc request
          */
         @Test
         void testAcceptUserAsMemberAsTreasurerForbidden() throws Exception {
-                final String token = authenticateAs(UserRoleName.ROLE_TESORERO);
+                final String token = authenticateAs(UserRoleName.ROLE_VOCAL);
 
                 mockMvc.perform(patch("/api/user/acceptAsMember/{userDni}", USER_DNI)
                                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
@@ -328,7 +340,8 @@ class UserControllerTwoIntegrationIT {
         }
 
         /**
-         * Verifies that an unauthenticated request to accept a candidate as a member is rejected with HTTP 401
+         * Verifies that an unauthenticated request to accept a candidate as a member is
+         * rejected with HTTP 401
          * Unauthorized.
          *
          * @throws Exception if an error occurs while performing the MockMvc request
@@ -344,8 +357,10 @@ class UserControllerTwoIntegrationIT {
         // -------------------------------------------------------------------------
 
         /**
-         * Verifies that an admin user can permanently delete a registered user, returning HTTP 200 OK with a
-         * confirmation message and removing the user so subsequent lookups throw {@link UserServiceException}.
+         * Verifies that an admin user can permanently delete a registered user,
+         * returning HTTP 200 OK with a
+         * confirmation message and removing the user so subsequent lookups throw
+         * {@link UserServiceException}.
          *
          * @throws Exception if an error occurs while performing the MockMvc request
          */
@@ -369,7 +384,8 @@ class UserControllerTwoIntegrationIT {
         }
 
         /**
-         * Verifies that a president user can permanently delete a registered user, returning HTTP 200 OK and removing
+         * Verifies that a president user can permanently delete a registered user,
+         * returning HTTP 200 OK and removing
          * the user so subsequent lookups throw {@link UserServiceException}.
          *
          * @throws Exception if an error occurs while performing the MockMvc request
@@ -391,7 +407,8 @@ class UserControllerTwoIntegrationIT {
         }
 
         /**
-         * Verifies that attempting to permanently delete a non-existent user returns HTTP 404 Not Found.
+         * Verifies that attempting to permanently delete a non-existent user returns
+         * HTTP 404 Not Found.
          *
          * @throws Exception if an error occurs while performing the MockMvc request
          */
@@ -405,7 +422,8 @@ class UserControllerTwoIntegrationIT {
         }
 
         /**
-         * Verifies that a user with {@code ROLE_SOCIO} is forbidden from deleting a user account, receiving HTTP 403
+         * Verifies that a user with {@code ROLE_SOCIO} is forbidden from deleting a
+         * user account, receiving HTTP 403
          * Forbidden.
          *
          * @throws Exception if an error occurs while performing the MockMvc request
@@ -420,7 +438,8 @@ class UserControllerTwoIntegrationIT {
         }
 
         /**
-         * Verifies that a user with {@code ROLE_SECRETARIO} is forbidden from deleting a user account, receiving HTTP
+         * Verifies that a user with {@code ROLE_SECRETARIO} is forbidden from deleting
+         * a user account, receiving HTTP
          * 403 Forbidden.
          *
          * @throws Exception if an error occurs while performing the MockMvc request
@@ -435,14 +454,15 @@ class UserControllerTwoIntegrationIT {
         }
 
         /**
-         * Verifies that a user with {@code ROLE_TESORERO} is forbidden from deleting a user account, receiving HTTP 403
+         * Verifies that a user with {@code ROLE_VOCAL} is forbidden from deleting a
+         * user account, receiving HTTP 403
          * Forbidden.
          *
          * @throws Exception if an error occurs while performing the MockMvc request
          */
         @Test
         void testDeleteUserAsTreasurerForbidden() throws Exception {
-                final String token = authenticateAs(UserRoleName.ROLE_TESORERO);
+                final String token = authenticateAs(UserRoleName.ROLE_VOCAL);
 
                 mockMvc.perform(delete("/api/user/{userEmail}", USER_EMAIL)
                                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
@@ -450,7 +470,8 @@ class UserControllerTwoIntegrationIT {
         }
 
         /**
-         * Verifies that an unauthenticated request to delete a user account is rejected with HTTP 401 Unauthorized.
+         * Verifies that an unauthenticated request to delete a user account is rejected
+         * with HTTP 401 Unauthorized.
          *
          * @throws Exception if an error occurs while performing the MockMvc request
          */

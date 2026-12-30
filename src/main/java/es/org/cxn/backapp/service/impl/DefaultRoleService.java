@@ -41,6 +41,7 @@ import es.org.cxn.backapp.exceptions.RoleNameNotFoundException;
 import es.org.cxn.backapp.model.RoleEntity;
 import es.org.cxn.backapp.model.UserEntity;
 import es.org.cxn.backapp.model.UserRoleName;
+import es.org.cxn.backapp.model.persistence.PersistentBoardMemberEntity;
 import es.org.cxn.backapp.model.persistence.PersistentRoleEntity;
 import es.org.cxn.backapp.repository.RoleEntityRepository;
 import es.org.cxn.backapp.repository.UserEntityRepository;
@@ -70,6 +71,58 @@ public final class DefaultRoleService implements RoleService {
      * Repository for the user entities handled by the service.
      */
     private final UserEntityRepository userRepository;
+
+    /**
+     * Roles that represent a position in the board of directors.
+     */
+    private static final Set<UserRoleName> BOARD_ROLES = Set.of(
+            UserRoleName.ROLE_PRESIDENTE,
+            UserRoleName.ROLE_SECRETARIO,
+            UserRoleName.ROLE_TESORERO,
+            UserRoleName.ROLE_VOCAL);
+
+    /**
+     * Board positions that can only be assigned to one user.
+     */
+    private static final Set<UserRoleName> UNIQUE_BOARD_ROLES = Set.of(
+            UserRoleName.ROLE_PRESIDENTE,
+            UserRoleName.ROLE_SECRETARIO,
+            UserRoleName.ROLE_TESORERO);
+
+    /**
+     * Validates the board of directors roles assigned to a user.
+     *
+     * @param user  the user whose roles are being changed
+     * @param roles the roles that will be assigned
+     * @throws UserServiceException if the board of directors rules are violated
+     */
+    private void validateBoardRoles(final UserEntity user, final Set<PersistentRoleEntity> roles)
+            throws UserServiceException {
+
+        final var boardRoles = roles.stream()
+                .map(PersistentRoleEntity::getName)
+                .filter(BOARD_ROLES::contains)
+                .toList();
+
+        if (boardRoles.size() > 1) {
+            throw new UserServiceException("A user cannot have more than one board of directors role.");
+        }
+
+        for (final var role : roles) {
+            final var roleName = role.getName();
+
+            if (!UNIQUE_BOARD_ROLES.contains(roleName)) {
+                continue;
+            }
+
+            final boolean alreadyAssigned = role.getUsers().stream()
+                    .anyMatch(assignedUser -> !Objects.equals(assignedUser.getDni(), user.getDni()));
+
+            if (alreadyAssigned) {
+                throw new UserServiceException("The role " + roleName + " is already assigned to another user.");
+            }
+        }
+    }
 
     /**
      * Constructs an entities service with the specified repository.
@@ -117,8 +170,11 @@ public final class DefaultRoleService implements RoleService {
                 throw new UserServiceException(ROLE_NOT_FOUND_MESSAGE);
             }
             rolesSet.add(role.get());
-
         }
+
+        validateBoardRoles(userEntity, rolesSet);
+        synchronizeBoardMember(userEntity, rolesSet);
+
         userEntity.setRoles(rolesSet);
         return userRepository.save(userEntity);
     }
@@ -126,7 +182,8 @@ public final class DefaultRoleService implements RoleService {
     /**
      * Returns an entity with the given id.
      * <p>
-     * If no instance exists with that id then an entity with a negative id is returned.
+     * If no instance exists with that id then an entity with a negative id is
+     * returned.
      *
      * @param identifier identifier of the entity to find
      * @return the entity for the given id
@@ -172,6 +229,26 @@ public final class DefaultRoleService implements RoleService {
             throw new RoleNameNotFoundException(name);
         }
         roleRepository.delete(delete.get());
+    }
+
+    /**
+     * Synchronizes the board member entity with the user's assigned board roles.
+     *
+     * @param user  the user whose roles have changed
+     * @param roles the roles that will be assigned
+     */
+    private void synchronizeBoardMember(final UserEntity user, final Set<PersistentRoleEntity> roles) {
+        final boolean hasBoardRole = roles.stream()
+                .map(PersistentRoleEntity::getName)
+                .anyMatch(BOARD_ROLES::contains);
+
+        if (hasBoardRole && user.getBoardMember() == null) {
+            final var boardMember = new PersistentBoardMemberEntity();
+            boardMember.setDescription("");
+            user.setBoardMember(boardMember);
+        } else if (!hasBoardRole && user.getBoardMember() != null) {
+            user.setBoardMember(null);
+        }
     }
 
 }

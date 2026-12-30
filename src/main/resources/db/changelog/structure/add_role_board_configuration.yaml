@@ -1,0 +1,52 @@
+
+databaseChangeLog:
+  - changeSet:
+      id: add_role_board_configuration
+      author: Santiago
+      changes:
+        - addColumn:
+            tableName: roles
+            columns:
+              - column:
+                  name: is_board_position
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: min_members
+                  type: integer
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: max_members
+                  type: integer
+
+        - update:
+            tableName: roles
+            columns:
+              - column:
+                  name: is_board_position
+                  valueBoolean: true
+              - column:
+                  name: min_members
+                  valueNumeric: 1
+              - column:
+                  name: max_members
+                  valueNumeric: 1
+            where: "name IN ('ROLE_PRESIDENTE', 'ROLE_SECRETARIO', 'ROLE_TESORERO')"
+
+        - update:
+            tableName: roles
+            columns:
+              - column:
+                  name: is_board_position
+                  valueBoolean: true
+              - column:
+                  name: min_members
+                  valueNumeric: 0
+              - column:
+                  name: max_members
+                  valueComputed: NULL
+            where: "name = 'ROLE_VOCAL'"

@@ -33,6 +33,17 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
+import es.org.cxn.backapp.model.BoardMemberEntity;
+import es.org.cxn.backapp.model.FederateState;
+import es.org.cxn.backapp.model.UserEntity;
+import es.org.cxn.backapp.model.persistence.PersistentAddressEntity;
+import es.org.cxn.backapp.model.persistence.PersistentBoardMemberEntity;
+import es.org.cxn.backapp.model.persistence.PersistentFederateStateEntity;
+import es.org.cxn.backapp.model.persistence.PersistentLichessAuthEntity;
+import es.org.cxn.backapp.model.persistence.PersistentOAuthAuthorizationRequestEntity;
+import es.org.cxn.backapp.model.persistence.PersistentProfileImageEntity;
+import es.org.cxn.backapp.model.persistence.PersistentRoleEntity;
+import es.org.cxn.backapp.model.persistence.team.PersistentTeamEntity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -48,17 +59,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
-
-import es.org.cxn.backapp.model.FederateState;
-import es.org.cxn.backapp.model.UserEntity;
-import es.org.cxn.backapp.model.persistence.PersistentAddressEntity;
-import es.org.cxn.backapp.model.persistence.PersistentFederateStateEntity;
-import es.org.cxn.backapp.model.persistence.PersistentLichessAuthEntity;
-import es.org.cxn.backapp.model.persistence.PersistentOAuthAuthorizationRequestEntity;
-import es.org.cxn.backapp.model.persistence.PersistentProfileImageEntity;
-import es.org.cxn.backapp.model.persistence.PersistentRoleEntity;
-import es.org.cxn.backapp.model.persistence.team.PersistentTeamEntity;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -96,8 +96,10 @@ public class PersistentUserEntity implements UserEntity {
      * The user's profile details, including name, surname, birthdate, and gender.
      *
      * <p>
-     * This field is marked as {@code @Embedded}, meaning it is part of the {@code PersistentUserEntity} and will be
-     * stored in the same table. It is also annotated with {@code @NonNull}, ensuring that this field cannot be null.
+     * This field is marked as {@code @Embedded}, meaning it is part of the
+     * {@code PersistentUserEntity} and will be
+     * stored in the same table. It is also annotated with {@code @NonNull},
+     * ensuring that this field cannot be null.
      * </p>
      */
     @Embedded
@@ -141,8 +143,7 @@ public class PersistentUserEntity implements UserEntity {
      * Roles associated with this user.
      */
     @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(name = "role_users", joinColumns = @JoinColumn(name = "user_dni"),
-            inverseJoinColumns = @JoinColumn(name = "role_id"))
+    @JoinTable(name = "role_users", joinColumns = @JoinColumn(name = "user_dni"), inverseJoinColumns = @JoinColumn(name = "role_id"))
     private Set<PersistentRoleEntity> roles;
 
     /**
@@ -164,14 +165,16 @@ public class PersistentUserEntity implements UserEntity {
     private PersistentOAuthAuthorizationRequestEntity oauthAuthorizationRequest;
 
     /**
-     * The associated profile image entity. This establishes a one-to-one relationship between the user and their
+     * The associated profile image entity. This establishes a one-to-one
+     * relationship between the user and their
      * profile image.
      */
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private PersistentProfileImageEntity profileImage;
 
     /**
-     * The associated profile image entity. This establishes a one-to-one relationship between the user and their
+     * The associated profile image entity. This establishes a one-to-one
+     * relationship between the user and their
      * profile image.
      */
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY, optional = false)
@@ -191,8 +194,12 @@ public class PersistentUserEntity implements UserEntity {
     @JoinColumn(name = "preferred_team_name", referencedColumnName = "name", nullable = true)
     private PersistentTeamEntity teamPreferred;
 
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    private PersistentBoardMemberEntity boardMember;
+
     /**
-     * No-args constructor. If use remember change values of federateState cause it needs valid user dni.
+     * No-args constructor. If use remember change values of federateState cause it
+     * needs valid user dni.
      */
     public PersistentUserEntity() {
         this.roles = new HashSet<>();
@@ -209,19 +216,26 @@ public class PersistentUserEntity implements UserEntity {
      * Custom constructor for Lombok's {@code @Builder} to initialize a user entity.
      *
      * <p>
-     * This constructor ensures that the {@code federateState} is initialized based on the provided {@code dni}. If the
-     * {@code dni} is non-null and non-empty, a new {@link PersistentFederateStateEntity} is created with initial
+     * This constructor ensures that the {@code federateState} is initialized based
+     * on the provided {@code dni}. If the
+     * {@code dni} is non-null and non-empty, a new
+     * {@link PersistentFederateStateEntity} is created with initial
      * values.
      * </p>
      *
-     * @param dni        the user's DNI (identification number). Must not be null or empty if {@code federateState} is
+     * @param dni        the user's DNI (identification number). Must not be null or
+     *                   empty if {@code federateState} is
      *                   to be initialized.
-     * @param profile    the user's profile details including name, surname, birthdate, and gender. Must not be null.
+     * @param profile    the user's profile details including name, surname,
+     *                   birthdate, and gender. Must not be null.
      * @param password   the user's password. Must not be null.
      * @param email      the user's email address. Must not be null.
-     * @param kindMember the user's membership type. Can be null; defaults to {@code UserType.SOCIO_NUMERO}.
-     * @param enabled    indicates whether the user account is enabled. Must not be null.
-     * @param roles      a set of roles associated with the user. Can be null; defaults to an empty set.
+     * @param kindMember the user's membership type. Can be null; defaults to
+     *                   {@code UserType.SOCIO_NUMERO}.
+     * @param enabled    indicates whether the user account is enabled. Must not be
+     *                   null.
+     * @param roles      a set of roles associated with the user. Can be null;
+     *                   defaults to an empty set.
      */
     @Builder
     public PersistentUserEntity(final String dni, final UserProfile profile, final String password,
@@ -305,7 +319,8 @@ public class PersistentUserEntity implements UserEntity {
     }
 
     /**
-     * Sets the initial federate state for the current entity based on the provided DNI.
+     * Sets the initial federate state for the current entity based on the provided
+     * DNI.
      */
     public void setInitialFederateState() {
         if (this.dni != null && !this.dni.isEmpty()) {
@@ -316,6 +331,24 @@ public class PersistentUserEntity implements UserEntity {
                     false, // Initial value for automaticRenewal
                     LocalDate.now(), // Set dniLastUpdate to current date
                     FederateState.NO_FEDERATE);
+        }
+    }
+
+    /**
+     * Sets the associated board member entity and synchronizes the relationship.
+     *
+     * @param value the board member entity.
+     */
+    @Override
+    public void setBoardMember(final BoardMemberEntity value) {
+        if (value != null && !(value instanceof PersistentBoardMemberEntity)) {
+            throw new IllegalArgumentException("Unsupported board member entity implementation.");
+        }
+
+        this.boardMember = (PersistentBoardMemberEntity) value;
+
+        if (this.boardMember != null) {
+            this.boardMember.setUser(this);
         }
     }
 }

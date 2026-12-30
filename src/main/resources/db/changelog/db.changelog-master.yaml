@@ -53,6 +53,12 @@ databaseChangeLog:
   - include:
       file: structure/class_schedule_poster.yaml
       relativeToChangelogFile: true
+  - include:
+      file: structure/board_of_directors.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: structure/add_role_board_configuration.yaml
+      relativeToChangelogFile: true
   - changeSet:
       id: initial_data
       author: Santiago

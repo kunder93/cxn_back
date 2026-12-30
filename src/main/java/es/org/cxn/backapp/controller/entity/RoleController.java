@@ -1,6 +1,8 @@
 
 package es.org.cxn.backapp.controller.entity;
 
+import java.util.List;
+
 /*-
  * #%L
  * CXN-back-app
@@ -30,6 +32,7 @@ package es.org.cxn.backapp.controller.entity;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -37,6 +40,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import es.org.cxn.backapp.model.form.requests.UserChangeRoleRequest;
+import es.org.cxn.backapp.model.form.responses.user.RoleResponse;
 import es.org.cxn.backapp.model.form.responses.user.UserChangeRoleResponse;
 import es.org.cxn.backapp.service.RoleService;
 import es.org.cxn.backapp.service.exceptions.UserServiceException;
@@ -69,6 +73,24 @@ public class RoleController {
         super();
 
         roleService = serv;
+    }
+
+    /**
+     * Returns all available roles and their configuration.
+     *
+     * @return the list of available roles
+     */
+    @GetMapping
+    public ResponseEntity<List<RoleResponse>> getAllRoles() {
+        final var roles = roleService.getAllRoles().stream()
+                .map(role -> new RoleResponse(
+                        role.getName().name(),
+                        role.isBoardPosition(),
+                        role.getMinMembers(),
+                        role.getMaxMembers()))
+                .toList();
+
+        return ResponseEntity.ok(roles);
     }
 
     /**

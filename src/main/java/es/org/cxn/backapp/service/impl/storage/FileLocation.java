@@ -70,7 +70,12 @@ public enum FileLocation {
     /**
      * Directory for storing class schedule posters.
      */
-    CLASS_SCHEDULE_POSTERS("class_schedule_posters");
+    CLASS_SCHEDULE_POSTERS("class_schedule_posters"),
+
+    /**
+     * Directory for storing board member images.
+     */
+    BOARD_MEMBER_IMAGES("board_member_images");
 
     /**
      * The directory key representing the storage location.
